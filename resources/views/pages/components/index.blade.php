@@ -5,8 +5,7 @@
     // Di mode gelap docs pratinjaunya ikut gelap: komponen dengan prop
     // `dark-mode` menerimanya, sedangkan tiruan statis dan komponen yang
     // mengikuti tema pembungkus (Avatar, Clipboard, Table of Contents) memakai
-    // `data-theme` di kotaknya. Modal belum punya desain gelap, jadi kerangkanya tetap terang,
-    // dan Button kit Livewire belum punya `dark-mode`.
+    // `data-theme` di kotaknya.
     $docsDark = Theme::dark();
 
     // Ikon sosial yang sama dengan footer situs, urutannya mengikuti kartu Footer di docs React.
@@ -47,6 +46,13 @@
                 </div>
             </x-docs.overview-card>
 
+            <x-docs.overview-card route="components.clipboard" name="Clipboard" desc="Nilai hanya-baca yang dapat disalin melalui tombol aksi.">
+                {{-- Clipboard mengikuti tema pembungkusnya lewat `data-theme`, sama seperti di docs React. --}}
+                <div @if ($docsDark) data-theme="dark" @endif class="rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
+                    <x-ceplok::clipboard value="INV-2026-001" aria-label="Nomor referensi" />
+                </div>
+            </x-docs.overview-card>
+
             <x-docs.overview-card route="components.badge" name="Badge" desc="Label status ringkas dengan lima variant warna semantik.">
                 <div class="flex flex-wrap items-center gap-2 rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
                     <x-ceplok::badge variant="success" :icon="svg('ceplok-o-check-circle')" :dark-mode="$docsDark">Aktif</x-ceplok::badge>
@@ -75,13 +81,6 @@
             <x-docs.overview-card route="components.spinner" name="Spinner" desc="Indikator proses berputar dalam ukuran default dan large.">
                 <div class="flex items-center justify-center rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
                     <x-ceplok::spinner aria-label="Memuat preview" />
-                </div>
-            </x-docs.overview-card>
-
-            <x-docs.overview-card route="components.clipboard" name="Clipboard" desc="Nilai hanya-baca yang dapat disalin melalui tombol aksi.">
-                {{-- Clipboard mengikuti tema pembungkusnya lewat `data-theme`, sama seperti di docs React. --}}
-                <div @if ($docsDark) data-theme="dark" @endif class="rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
-                    <x-ceplok::clipboard value="INV-2026-001" aria-label="Nomor referensi" />
                 </div>
             </x-docs.overview-card>
 
@@ -135,19 +134,43 @@
             </x-docs.overview-card>
 
             <x-docs.overview-card route="components.modal" name="Modal" desc="Dialog terkontrol untuk informasi atau tindakan yang harus diselesaikan sebelum kembali ke halaman utama.">
-                {{-- Modal belum punya desain gelap, jadi kerangkanya tetap terang di mode gelap docs. --}}
-                <div class="rounded-xl bg-gray-900/40 p-5">
-                    <div class="mx-auto max-w-[240px] overflow-hidden rounded-lg border border-border bg-white shadow-xl">
-                        <div class="flex items-center justify-between border-b border-border px-4 py-3">
-                            <div class="h-2.5 w-24 rounded bg-gray-300"></div>
-                            <div class="size-3 rounded bg-gray-200"></div>
+                <div class="rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
+                    <div class="mx-auto max-w-[240px] overflow-hidden rounded-lg border border-border bg-white shadow-xl dark:border-gray-700 dark:bg-gray-800">
+                        <div class="flex items-center justify-between border-b border-border px-4 py-3 dark:border-gray-700">
+                            <div class="h-2.5 w-24 rounded bg-gray-300 dark:bg-gray-600"></div>
+                            <div class="size-3 rounded bg-gray-200 dark:bg-gray-700"></div>
                         </div>
                         <div class="space-y-2 px-4 py-5">
-                            <div class="h-1.5 w-full rounded bg-gray-200"></div>
-                            <div class="h-1.5 w-2/3 rounded bg-gray-200"></div>
+                            <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                            <div class="h-1.5 w-2/3 rounded bg-gray-200 dark:bg-gray-700"></div>
                         </div>
-                        <div class="border-t border-border px-4 py-3">
-                            <div class="h-6 w-20 rounded-lg bg-primary-700"></div>
+                        <div class="border-t border-border px-4 py-3 dark:border-gray-700">
+                            <div class="h-6 w-20 rounded-lg bg-primary-700 dark:bg-primary-600"></div>
+                        </div>
+                    </div>
+                </div>
+            </x-docs.overview-card>
+
+            <x-docs.overview-card route="components.drawer" name="Drawer" desc="Panel kontekstual di tepi layar (Side Sheet / Off-canvas) untuk form, filter, atau detail data.">
+                <div class="relative flex h-[264px] flex-col overflow-hidden rounded-xl bg-surface-subtle p-5 dark:bg-gray-900" aria-hidden="true">
+                    <div class="space-y-3 opacity-60">
+                        <div class="h-2 w-2/5 rounded bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="mt-6 h-2 w-1/3 rounded bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-1.5 w-4/6 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="mt-6 h-2 w-2/5 rounded bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                    </div>
+                    <div class="absolute inset-0 bg-gray-900/40"></div>
+                    {{-- Panel gelapnya bg-gray-800 bergaris gray-700, dengan item seperti NavItem Drawer ber-dark-mode. --}}
+                    <div class="absolute inset-y-0 right-0 flex w-48 flex-col border-l border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800">
+                        <div class="px-4 pt-5 pb-3 text-xs font-semibold tracking-wide text-gray-500">MENU</div>
+                        <div class="space-y-1 p-3 text-sm">
+                            <div class="rounded-lg bg-primary-50 px-3 py-2 text-primary-700 dark:bg-gray-700 dark:text-white">Beranda</div>
+                            <div class="px-3 py-2 text-gray-900 dark:text-gray-50">Layanan</div>
+                            <div class="px-3 py-2 text-gray-900 dark:text-gray-50">Laporan</div>
                         </div>
                     </div>
                 </div>
@@ -180,21 +203,82 @@
                 </div>
             </x-docs.overview-card>
 
-            <x-docs.overview-card route="components.breadcrumb" name="Breadcrumb" desc="Jejak lokasi halaman dengan pemisah chevron, dua ukuran teks, dan latar opsional.">
-                {{--
-                    Ukuran dipilih dari lebar kotak ini: ukuran base butuh 242px, di bawahnya
-                    sm (12px). Padding sampingnya diciutkan di kartu tersempit: ponsel di
-                    bawah 360px, dan 640–767px saat grid baru dua kolom.
-                --}}
-                <div class="@container flex items-center rounded-xl bg-surface-subtle p-5 max-[359px]:px-3 sm:max-md:px-3 dark:bg-gray-900">
-                    <div class="@min-[15.25rem]:hidden"><x-ceplok::breadcrumb size="sm" :items="[['label' => 'Beranda'], ['label' => 'Komponen'], ['label' => 'Breadcrumb']]" :dark-mode="$docsDark" /></div>
-                    <div class="hidden @min-[15.25rem]:block"><x-ceplok::breadcrumb :items="[['label' => 'Beranda'], ['label' => 'Komponen'], ['label' => 'Breadcrumb']]" :dark-mode="$docsDark" /></div>
+            <x-docs.overview-card route="components.sidebar" name="Sidebar" desc="Navigasi samping dengan grup menu, submenu, profil akun, dan mode ringkas.">
+                <div class="relative flex h-[264px] flex-col overflow-hidden rounded-xl bg-surface-subtle p-5 dark:bg-gray-900" aria-hidden="true">
+                    <div class="ml-56 hidden space-y-3 opacity-60 sm:block">
+                        <div class="h-2 w-2/5 rounded bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="mt-6 h-2 w-1/3 rounded bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-1.5 w-4/6 rounded bg-gray-200 dark:bg-gray-700"></div>
+                    </div>
+                    <div class="absolute inset-y-0 left-0 w-56 border-r border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-700">
+                        <div class="mb-8 flex items-center gap-2">
+                            <img src="/images/ceplok.svg" alt="" aria-hidden="true" class="size-8 shrink-0 object-contain">
+                            <span class="text-sm font-black tracking-tight text-gray-900 dark:text-white">CEPLOK</span>
+                        </div>
+                        <div class="space-y-1 text-sm">
+                            <div class="rounded-lg bg-gray-100 px-3 py-2.5 text-gray-900 dark:bg-gray-600 dark:text-white">Beranda</div>
+                            <div class="px-3 py-2.5 text-gray-900 dark:text-white">Layanan</div>
+                            <div class="px-3 py-2.5 text-gray-900 dark:text-white">Laporan</div>
+                            <div class="px-3 py-2.5 text-gray-900 dark:text-white">Pengaturan</div>
+                        </div>
+                    </div>
                 </div>
             </x-docs.overview-card>
 
-            <x-docs.overview-card route="components.pagination" name="Pagination" desc="Navigasi antar halaman daftar data, dengan tema warna mengikuti aplikasi.">
-                <div class="flex justify-center rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
-                    <x-ceplok::pagination :current-page="2" :total-pages="5" :dark-mode="$docsDark" />
+            <x-docs.overview-card route="components.table-of-contents" name="Table of Contents" desc="Daftar isi “On this page” yang menyorot bagian yang sedang dibaca.">
+                <div @if ($docsDark) data-theme="dark" @endif class="relative flex h-66 gap-6 overflow-hidden rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
+                    <div class="min-w-0 flex-1 space-y-3 rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800" aria-hidden="true">
+                        <div class="h-2 w-2/5 rounded bg-primary-300 dark:bg-primary-700"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="mt-6 h-2 w-1/3 rounded bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="h-1.5 w-4/6 rounded bg-gray-200 dark:bg-gray-700"></div>
+                        <div class="mt-6 h-2 w-1/4 rounded bg-gray-300 dark:bg-gray-600"></div>
+                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
+                    </div>
+                    <x-ceplok::table-of-contents
+                        class="w-36! shrink-0 bg-transparent! pt-1"
+                        layout="list"
+                        :anchor="false"
+                        :items="[
+                            ['id' => 'ov-dasar', 'label' => 'Tampilan dasar'],
+                            ['id' => 'ov-variasi', 'label' => 'Variasi'],
+                            ['id' => 'ov-dark', 'label' => 'Dark mode'],
+                            ['id' => 'ov-playground', 'label' => 'Playground'],
+                            ['id' => 'ov-props', 'label' => 'Properties'],
+                        ]"
+                    />
+                </div>
+            </x-docs.overview-card>
+
+            <x-docs.overview-card route="components.list-view" name="List View" desc="Kartu daftar berkas dan dokumen dengan wadah ikon, metadata ringkas, dan aksi cepat.">
+                <div class="flex flex-col justify-center gap-2 rounded-xl bg-surface-subtle p-3 dark:bg-gray-900">
+                    <x-ceplok::list-view size="s" title="Project brief" :metadata="['PDF', '2.4 MB']" action-label="Open" :dark-mode="$docsDark" />
+                    <x-ceplok::list-view size="s" title="Project brief" :metadata="['PDF', '2.4 MB']" action-label="Open" :dark-mode="$docsDark" />
+                </div>
+            </x-docs.overview-card>
+
+            <x-docs.overview-card route="components.timeline" name="Timeline View" desc="Riwayat kejadian berurutan dengan avatar, waktu, dan status di tiap langkah.">
+                <div class="rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
+                    <x-ceplok::timeline platform="mobile" size="small" :items="[
+                        ['name' => 'User 01', 'role' => 'Role / Department', 'time' => '2026-01-01 09:00'],
+                        ['name' => 'User 02', 'role' => 'Role / Department', 'time' => '2026-01-01 09:05', 'status' => ['label' => 'Badge', 'icon' => 'ceplok-s-clock', 'dismissible' => true]],
+                    ]" :dark-mode="$docsDark" />
+                </div>
+            </x-docs.overview-card>
+
+            <x-docs.overview-card route="components.navbar" name="Navbar" desc="Navigasi responsif dengan search, menu, guest actions, dan account controls.">
+                <div class="overflow-hidden rounded-xl bg-surface-subtle p-4 dark:bg-gray-900" aria-hidden="true">
+                    <div class="flex h-14 items-center gap-3 rounded-lg bg-white px-4 shadow-sm dark:bg-gray-700">
+                        <img src="/images/ceplok.svg" alt="" class="size-7 shrink-0 object-contain">
+                        <div class="h-7 min-w-0 flex-1 rounded-md bg-gray-100 dark:bg-gray-600"></div>
+                        <div class="hidden h-2 w-12 rounded bg-gray-300 sm:block dark:bg-gray-500"></div>
+                        <div class="h-8 w-16 rounded-lg bg-primary-700"></div>
+                    </div>
                 </div>
             </x-docs.overview-card>
 
@@ -214,6 +298,18 @@
                         :copyright="'© '.date('Y').' CEPLOK Design System'"
                         :socials="$footerSocials"
                     />
+                </div>
+            </x-docs.overview-card>
+
+            <x-docs.overview-card route="components.breadcrumb" name="Breadcrumb" desc="Jejak lokasi halaman dengan pemisah chevron, dua ukuran teks, dan latar opsional.">
+                {{--
+                    Ukuran dipilih dari lebar kotak ini: ukuran base butuh 242px, di bawahnya
+                    sm (12px). Padding sampingnya diciutkan di kartu tersempit: ponsel di
+                    bawah 360px, dan 640–767px saat grid baru dua kolom.
+                --}}
+                <div class="@container flex items-center rounded-xl bg-surface-subtle p-5 max-[359px]:px-3 sm:max-md:px-3 dark:bg-gray-900">
+                    <div class="@min-[15.25rem]:hidden"><x-ceplok::breadcrumb size="sm" :items="[['label' => 'Beranda'], ['label' => 'Komponen'], ['label' => 'Breadcrumb']]" :dark-mode="$docsDark" /></div>
+                    <div class="hidden @min-[15.25rem]:block"><x-ceplok::breadcrumb :items="[['label' => 'Beranda'], ['label' => 'Komponen'], ['label' => 'Breadcrumb']]" :dark-mode="$docsDark" /></div>
                 </div>
             </x-docs.overview-card>
 
@@ -285,100 +381,6 @@
                 </div>
             </x-docs.overview-card>
 
-            <x-docs.overview-card route="components.table-of-contents" name="Table of Contents" desc="Daftar isi “On this page” yang menyorot bagian yang sedang dibaca.">
-                {{-- Isi halamannya skeleton, seperti di overview React; daftar isinya komponen asli yang mengikuti `data-theme` kotaknya. --}}
-                <div @if ($docsDark) data-theme="dark" @endif class="relative flex h-66 gap-6 overflow-hidden rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
-                    <div class="min-w-0 flex-1 space-y-3 rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800" aria-hidden="true">
-                        <div class="h-2 w-2/5 rounded bg-primary-300 dark:bg-primary-700"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="mt-6 h-2 w-1/3 rounded bg-gray-300 dark:bg-gray-600"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="h-1.5 w-4/6 rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="mt-6 h-2 w-1/4 rounded bg-gray-300 dark:bg-gray-600"></div>
-                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
-                    </div>
-                    <x-ceplok::table-of-contents
-                        class="w-36! shrink-0 bg-transparent! pt-1"
-                        layout="list"
-                        :anchor="false"
-                        :items="[
-                            ['id' => 'ov-dasar', 'label' => 'Tampilan dasar'],
-                            ['id' => 'ov-variasi', 'label' => 'Variasi'],
-                            ['id' => 'ov-dark', 'label' => 'Dark mode'],
-                            ['id' => 'ov-playground', 'label' => 'Playground'],
-                            ['id' => 'ov-props', 'label' => 'Properties'],
-                        ]"
-                    />
-                </div>
-            </x-docs.overview-card>
-
-            <x-docs.overview-card route="components.drawer" name="Drawer" desc="Panel kontekstual di tepi layar (Side Sheet / Off-canvas) untuk form, filter, atau detail data.">
-                <div class="relative flex h-[264px] flex-col overflow-hidden rounded-xl bg-surface-subtle p-5 dark:bg-gray-900" aria-hidden="true">
-                    <div class="space-y-3 opacity-60">
-                        <div class="h-2 w-2/5 rounded bg-gray-300 dark:bg-gray-600"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="mt-6 h-2 w-1/3 rounded bg-gray-300 dark:bg-gray-600"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="h-1.5 w-4/6 rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="mt-6 h-2 w-2/5 rounded bg-gray-300 dark:bg-gray-600"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
-                    </div>
-                    <div class="absolute inset-0 bg-gray-900/40"></div>
-                    {{-- Panel gelapnya bg-gray-800 bergaris gray-700, dengan item seperti NavItem Drawer ber-dark-mode. --}}
-                    <div class="absolute inset-y-0 right-0 flex w-48 flex-col border-l border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-800">
-                        <div class="px-4 pt-5 pb-3 text-xs font-semibold tracking-wide text-gray-500">MENU</div>
-                        <div class="space-y-1 p-3 text-sm">
-                            <div class="rounded-lg bg-primary-50 px-3 py-2 text-primary-700 dark:bg-gray-700 dark:text-white">Beranda</div>
-                            <div class="px-3 py-2 text-gray-900 dark:text-gray-50">Layanan</div>
-                            <div class="px-3 py-2 text-gray-900 dark:text-gray-50">Laporan</div>
-                        </div>
-                    </div>
-                </div>
-            </x-docs.overview-card>
-
-            <x-docs.overview-card route="components.sidebar" name="Sidebar" desc="Navigasi samping dengan grup menu, submenu, profil akun, dan mode ringkas.">
-                <div class="relative flex h-[264px] flex-col overflow-hidden rounded-xl bg-surface-subtle p-5 dark:bg-gray-900" aria-hidden="true">
-                    <div class="ml-56 hidden space-y-3 opacity-60 sm:block">
-                        <div class="h-2 w-2/5 rounded bg-gray-300 dark:bg-gray-600"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="h-1.5 w-5/6 rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="mt-6 h-2 w-1/3 rounded bg-gray-300 dark:bg-gray-600"></div>
-                        <div class="h-1.5 w-full rounded bg-gray-200 dark:bg-gray-700"></div>
-                        <div class="h-1.5 w-4/6 rounded bg-gray-200 dark:bg-gray-700"></div>
-                    </div>
-                    {{-- Pembungkusnya sewarna Sidebar gelap (gray-700), dengan item aktif gray-600 seperti Sidebar ber-dark-mode. --}}
-                    <div class="absolute inset-y-0 left-0 w-56 border-r border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-700">
-                        <div class="mb-8 flex items-center gap-2">
-                            <img src="/images/ceplok.svg" alt="" aria-hidden="true" class="size-8 shrink-0 object-contain">
-                            <span class="text-sm font-black tracking-tight text-gray-900 dark:text-white">CEPLOK</span>
-                        </div>
-                        <div class="space-y-1 text-sm">
-                            <div class="rounded-lg bg-gray-100 px-3 py-2.5 text-gray-900 dark:bg-gray-600 dark:text-white">Beranda</div>
-                            <div class="px-3 py-2.5 text-gray-900 dark:text-white">Layanan</div>
-                            <div class="px-3 py-2.5 text-gray-900 dark:text-white">Laporan</div>
-                            <div class="px-3 py-2.5 text-gray-900 dark:text-white">Pengaturan</div>
-                        </div>
-                    </div>
-                </div>
-            </x-docs.overview-card>
-
-            <x-docs.overview-card route="components.list-view" name="List View" desc="Kartu daftar berkas dan dokumen dengan wadah ikon, metadata ringkas, dan aksi cepat.">
-                <div class="flex flex-col justify-center gap-2 rounded-xl bg-surface-subtle p-3 dark:bg-gray-900">
-                    <x-ceplok::list-view size="s" title="Project brief" :metadata="['PDF', '2.4 MB']" action-label="Open" :dark-mode="$docsDark" />
-                    <x-ceplok::list-view size="s" title="Project brief" :metadata="['PDF', '2.4 MB']" action-label="Open" :dark-mode="$docsDark" />
-                </div>
-            </x-docs.overview-card>
-
-            <x-docs.overview-card route="components.timeline" name="Timeline View" desc="Riwayat kejadian berurutan dengan avatar, waktu, dan status di tiap langkah.">
-                <div class="rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
-                    <x-ceplok::timeline platform="mobile" size="small" :items="[
-                        ['name' => 'User 01', 'role' => 'Role / Department', 'time' => '2026-01-01 09:00'],
-                        ['name' => 'User 02', 'role' => 'Role / Department', 'time' => '2026-01-01 09:05', 'status' => ['label' => 'Badge', 'icon' => 'ceplok-s-clock', 'dismissible' => true]],
-                    ]" :dark-mode="$docsDark" />
-                </div>
-            </x-docs.overview-card>
         </div>
     </div>
 </x-docs.layout>
