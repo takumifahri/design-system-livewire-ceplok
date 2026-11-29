@@ -41,8 +41,8 @@
 
             <x-docs.overview-card route="components.button" name="Button" desc="Aksi utama dengan variant filled atau outline, enam theme warna, dan lima ukuran.">
                 <div class="flex flex-wrap items-center gap-2 rounded-xl bg-surface-subtle p-5 dark:bg-gray-900">
-                    <x-ceplok::button variant="outline">Secondary</x-ceplok::button>
-                    <x-ceplok::button variant="filled">Primary</x-ceplok::button>
+                    <x-ceplok::button variant="outline" :dark-mode="$docsDark">Secondary</x-ceplok::button>
+                    <x-ceplok::button variant="filled" :dark-mode="$docsDark">Primary</x-ceplok::button>
                 </div>
             </x-docs.overview-card>
 
