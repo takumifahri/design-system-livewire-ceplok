@@ -35,6 +35,12 @@ new class extends Component
     /** Baris yang sudah dihapus lewat tombol Hapus Data. @var list<int> */
     public array $deleted = [];
 
+    /**
+     * Mode gelap docs, dari halaman saat mount; request pembaruan Livewire
+     * tidak membawa rutenya. Contoh `dark` selalu gelap.
+     */
+    public bool $dark = false;
+
     public function mount(): void
     {
         $this->selected = $this->example === 'data' ? [1] : [];
@@ -313,6 +319,7 @@ new class extends Component
                 :columns="$this->columns()"
                 :data="$this->rows()"
                 row-key="id"
+                :dark-mode="$dark"
                 selectable
                 :sort="$sort"
                 :search="['wire:model.live.debounce.300ms' => 'q']"
@@ -340,10 +347,10 @@ new class extends Component
         @case ('states')
             <div class="grid gap-5 lg:grid-cols-2">
                 <x-docs.demo label="Loading">
-                    <x-ceplok::table :columns="$this->columns()" :data="[]" row-key="id" loading />
+                    <x-ceplok::table :columns="$this->columns()" :data="[]" row-key="id" loading :dark-mode="$dark" />
                 </x-docs.demo>
                 <x-docs.demo label="Empty">
-                    <x-ceplok::table :columns="$this->columns()" :data="[]" row-key="id" />
+                    <x-ceplok::table :columns="$this->columns()" :data="[]" row-key="id" :dark-mode="$dark" />
                 </x-docs.demo>
             </div>
             @break
@@ -355,6 +362,7 @@ new class extends Component
                 :data="$this->rows()"
                 row-key="id"
                 size="compact"
+                :dark-mode="$dark"
                 :sort="$sort"
                 :search="['wire:model.live.debounce.300ms' => 'q']"
                 :filter="['default-hidden-columns' => $example === 'filter' ? ['pembayaran'] : []]"
@@ -395,13 +403,15 @@ new class extends Component
                     :columns="$this->columns()"
                     :data="$this->rows()"
                     row-key="id"
+                    :dark-mode="$dark"
                     :sort="$sort"
                     :search="['wire:model.live.debounce.300ms' => 'q']"
                     wire:sort-change="sortBy($event.detail.sort)"
                     wire:page-change="$set('page', $event.detail.page)"
                     wire:loading.class="opacity-60"
                 />
-                <div class="space-y-1 rounded-lg bg-gray-900 px-4 py-2.5 font-mono text-xs text-gray-300">
+                {{-- Kotak log sudah gelap; di mode gelap docs diberi garis supaya tidak lebur dengan latar halaman. --}}
+                <div class="space-y-1 rounded-lg border border-transparent bg-gray-900 px-4 py-2.5 font-mono text-xs text-gray-300 dark:border-gray-700">
                     <p>
                         <span class="text-gray-500">Request terakhir: </span>{{ $this->requestUrl() }}
                         <span wire:loading.delay class="text-yellow-300"> · menunggu jawaban server…</span>
@@ -418,6 +428,7 @@ new class extends Component
                 :sort="$sort"
                 :selectable="in_array($example, ['normal', 'zebra', 'group', 'scroll'], true)"
                 :striped="$example === 'zebra'"
+                :dark-mode="$dark"
                 wire:sort-change="sortBy($event.detail.sort)"
             />
     @endswitch

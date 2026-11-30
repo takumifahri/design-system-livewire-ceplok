@@ -10,6 +10,9 @@ new class extends Component
 {
     public ?string $terakhir = null;
 
+    /** Mengikuti mode docs halaman, diisi saat mount (lihat App\Docs\Theme). */
+    public bool $dark = false;
+
     public function duplikat(): void
     {
         $this->terakhir = 'Dokumen diduplikat.';
@@ -28,12 +31,12 @@ new class extends Component
 ?>
 
 <div class="flex min-h-56 w-full flex-col items-center gap-4 pt-3">
-    <x-ceplok::dropdown :items="[
+    <x-ceplok::dropdown :dark-mode="$dark" :items="[
         ['label' => 'Duplikat', 'attributes' => ['wire:click' => 'duplikat']],
         ['label' => 'Arsipkan', 'attributes' => ['wire:click' => 'arsipkan']],
         ['label' => 'Hapus', 'tone' => 'danger', 'attributes' => ['wire:click' => 'hapus']],
     ]">
-        <x-slot:trigger variant="outline">Aksi dokumen</x-slot:trigger>
+        <x-slot:trigger variant="outline" :dark-mode="$dark">Aksi dokumen</x-slot:trigger>
     </x-ceplok::dropdown>
-    <p class="text-body-sm text-gray-500" role="status">{{ $terakhir ?? 'Belum ada aksi.' }}</p>
+    <p class="text-body-sm text-gray-500 dark:text-gray-400" role="status">{{ $terakhir ?? 'Belum ada aksi.' }}</p>
 </div>

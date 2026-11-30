@@ -18,7 +18,8 @@ class FooterTest extends TestCase
             />
             BLADE), 'body > footer');
 
-        $this->assertHasClasses($footer, '@container bg-gray-800 text-gray-300');
+        // Warna dari token komponen footer, sama seperti kit React.
+        $this->assertHasClasses($footer, '@container bg-footer-surface text-footer-content');
         $this->assertHasClasses($this->find($footer, 'footer > div'), 'mx-auto max-w-7xl');
 
         $logo = $this->find($footer, 'img');

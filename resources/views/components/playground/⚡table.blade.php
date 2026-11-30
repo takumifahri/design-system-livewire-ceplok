@@ -74,6 +74,12 @@ new class extends Component
     public array $deleted = [];
 
     /** Data baru saat jumlahnya diganti, seperti `key={count}` di React. */
+    /** Mode awal mengikuti mode docs halaman; sesudahnya diatur kontrol Tampilan. */
+    public function mount(bool $dark = false): void
+    {
+        $this->mode = $dark ? 'dark' : 'light';
+    }
+
     public function updatedCount(): void
     {
         $this->reset('page', 'selected', 'deleted', 'sort');

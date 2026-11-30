@@ -98,7 +98,7 @@ class TableTest extends TestCase
         $this->assertHasClasses($toolbar, 'flex flex-wrap items-center gap-2 bg-table-toolbar p-4 @xl:gap-4');
         // Filter dan tombol aksi dua per baris di tabel sempit, kembali ke ukuran asli mulai 576px.
         $filter = $this->find($toolbar, '[x-data^="ceplokDropdown"]');
-        $this->assertHasClasses($filter, 'relative inline-block grow basis-[40%] @xl:grow-0 @xl:basis-auto');
+        $this->assertHasClasses($filter, 'inline-block grow basis-[40%] @xl:grow-0 @xl:basis-auto');
         $this->assertHasClasses($this->find($filter, 'button'), 'w-full');
         [, , $actions] = $this->childrenOf($toolbar);
         $this->assertHasClasses($actions, 'contents @xl:ml-auto @xl:flex [&>:not(dialog)]:grow [&>:not(dialog)]:basis-[40%] [&>.contents>:not(dialog)]:grow');
@@ -432,8 +432,9 @@ class TableTest extends TestCase
         $this->assertHasClasses($filter, 'border-gray-50 text-gray-50 w-full');
         $panels = $this->all($dom, '[popover]');
         $this->assertCount(2, $panels);
+        // Warna gelap panel datang dari token yang ikut data-theme Table.
         foreach ($panels as $panel) {
-            $this->assertHasClasses($panel, 'bg-gray-800 text-gray-300');
+            $this->assertHasClasses($panel, 'bg-dropdown-surface text-dropdown-content');
         }
         $this->assertHasClasses($this->find($dom, 'nav'), 'border-gray-600 bg-gray-700');
     }
