@@ -101,7 +101,7 @@ new class extends Component
         </x-docs.stage>
 
         <x-docs.controls>
-            <x-docs.control label="Mode">
+            <x-docs.control label="Tampilan">
                 <x-docs.segmented label="Pilih mode" model="dark" :value="$dark" :options="[
                     ['value' => false, 'label' => 'Terang'],
                     ['value' => true, 'label' => 'Gelap'],

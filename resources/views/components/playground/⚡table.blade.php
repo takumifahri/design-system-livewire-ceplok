@@ -73,13 +73,19 @@ new class extends Component
     /** @var list<int> */
     public array $deleted = [];
 
-    /** Data baru saat jumlahnya diganti, seperti `key={count}` di React. */
+    /** Baris yang menunggu konfirmasi hapus dari tombol aksi barisnya. */
+    public ?int $deleteId = null;
+
+    /** Modal konfirmasi hapus per baris, diikat `wire:model` ke Modal. */
+    public bool $confirmingDelete = false;
+
     /** Mode awal mengikuti mode docs halaman; sesudahnya diatur kontrol Tampilan. */
     public function mount(bool $dark = false): void
     {
         $this->mode = $dark ? 'dark' : 'light';
     }
 
+    /** Data baru saat jumlahnya diganti, seperti `key={count}` di React. */
     public function updatedCount(): void
     {
         $this->reset('page', 'selected', 'deleted', 'sort');
@@ -105,6 +111,30 @@ new class extends Component
     {
         $this->deleted = array_values(array_unique([...$this->deleted, ...$this->selected]));
         $this->selected = [];
+    }
+
+    /** Tombol hapus di baris: buka Modal konfirmasi, belum menghapus apa pun. */
+    public function askDeleteRow(int $id): void
+    {
+        $this->deleteId = $id;
+        $this->confirmingDelete = true;
+    }
+
+    /** "Ya, hapus data ini" di Modal. */
+    public function confirmDeleteRow(): void
+    {
+        if ($this->deleteId !== null) {
+            $this->deleteRow($this->deleteId);
+        }
+
+        $this->deleteId = null;
+        $this->confirmingDelete = false;
+    }
+
+    /** Nama baris yang menunggu konfirmasi, untuk pesan di Modal. */
+    public function pendingDeleteName(): string
+    {
+        return collect(self::pengajuan($this->count))->firstWhere('id', $this->deleteId)['nama'] ?? '';
     }
 
     public function deleteRow(int $id): void
@@ -167,8 +197,7 @@ new class extends Component
                 ['key' => 'unduh', 'icon' => 'ceplok-s-download', 'label' => 'Unduh'] + $style,
                 ['key' => 'cetak', 'icon' => 'ceplok-s-printer', 'label' => 'Cetak', 'theme' => 'green'] + $style,
                 ['key' => 'hapus', 'icon' => 'ceplok-s-trash-bin', 'label' => 'Hapus', 'theme' => 'orange', 'attributes' => fn ($row) => [
-                    'wire:click' => 'deleteRow('.$row['id'].')',
-                    'wire:confirm' => 'Apakah anda yakin ingin menghapus data '.$row['nama'].'?',
+                    'wire:click' => 'askDeleteRow('.$row['id'].')',
                 ]] + $style,
             ]]] : []),
         ];
@@ -191,6 +220,7 @@ new class extends Component
     public function usage(): string
     {
         $style = $this->iconSize === TableActionIconSize::Base ? '' : ", ⟦'icon-size'⟧ => '{$this->iconSize->value}'";
+        $darkModal = $this->mode === 'dark' ? ' ⟦dark-mode⟧' : '';
 
         return implode("\n", array_filter([
             '@php',
@@ -213,7 +243,7 @@ new class extends Component
             $this->rowActions ? "        ['key' => 'aksi', 'header' => 'Aksi', 'hideable' => false, ⟦'actions'⟧ => [" : null,
             $this->rowActions ? "            ['key' => 'ubah', 'icon' => 'ceplok-s-edit', 'label' => 'Ubah', 'theme' => 'yellow'{$style}]," : null,
             $this->rowActions ? "            ['key' => 'hapus', 'icon' => 'ceplok-s-trash-bin', 'label' => 'Hapus', 'theme' => 'orange'{$style}," : null,
-            $this->rowActions ? "                'attributes' => fn (\$row) => ['wire:click' => \"hapus({\$row->id})\"]]," : null,
+            $this->rowActions ? "                'attributes' => fn (\$row) => ['wire:click' => \"tanyaHapus({\$row->id})\"]]," : null,
             $this->rowActions ? '        ]],' : null,
             '    ];',
             '@endphp',
@@ -238,9 +268,23 @@ new class extends Component
             $this->toolbarActions ? '>' : '/>',
             $this->toolbarActions ? '    <x-slot:⟦actions⟧>' : null,
             $this->toolbarActions ? '        <x-ceplok::button size="s" :left-icon="svg(\'ceplok-o-plus\')">Tambah Data</x-ceplok::button>' : null,
-            $this->toolbarActions ? '        <x-ceplok::button size="s" theme="orange" wire:click="hapusTerpilih">Hapus Data</x-ceplok::button>' : null,
+            $this->toolbarActions ? '        <x-ceplok::modal variant="popup" aria-label="Konfirmasi hapus data"'.$darkModal.' :actions="[' : null,
+            $this->toolbarActions ? "            'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']]," : null,
+            $this->toolbarActions ? "            'danger' => ['label' => 'Ya, hapus data', 'attributes' => ['wire:click' => 'hapusTerpilih', 'x-on:click' => 'close()']]," : null,
+            $this->toolbarActions ? '        ]">' : null,
+            $this->toolbarActions ? '            <x-slot:⟦trigger⟧ size="s" theme="orange">Hapus Data</x-slot:trigger>' : null,
+            $this->toolbarActions ? '            <p>Apakah anda yakin ingin menghapus data terpilih?</p>' : null,
+            $this->toolbarActions ? '        </x-ceplok::modal>' : null,
             $this->toolbarActions ? '    </x-slot:actions>' : null,
             $this->toolbarActions ? '</x-ceplok::table>' : null,
+            $this->rowActions ? '' : null,
+            $this->rowActions ? '{{-- Konfirmasi hapus per baris: tanyaHapus($id) mengisi $hapusId dan $konfirmasiHapus = true. --}}' : null,
+            $this->rowActions ? '<x-ceplok::modal variant="popup" aria-label="Konfirmasi hapus data" ⟦wire:model⟧="konfirmasiHapus"'.$darkModal.' :actions="[' : null,
+            $this->rowActions ? "    'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']]," : null,
+            $this->rowActions ? "    'danger' => ['label' => 'Ya, hapus data ini', 'attributes' => ['wire:click' => 'hapus', 'x-on:click' => 'close()']]," : null,
+            $this->rowActions ? ']">' : null,
+            $this->rowActions ? '    <p>Apakah anda yakin ingin menghapus data ini?</p>' : null,
+            $this->rowActions ? '</x-ceplok::modal>' : null,
         ], fn (?string $line) => $line !== null));
     }
 };
@@ -276,92 +320,110 @@ new class extends Component
                 @if ($toolbarActions)
                     <x-slot:actions>
                         <x-ceplok::button size="s" :left-icon="svg('ceplok-o-plus')">Tambah Data</x-ceplok::button>
-                        <x-ceplok::button
-                            size="s"
-                            theme="orange"
-                            :left-icon="svg('ceplok-s-trash-bin')"
-                            :disabled="$selected === []"
-                            wire:click="deleteSelected"
-                            :wire:confirm="'Apakah anda yakin ingin menghapus '.count($selected).' data terpilih?'"
-                        >Hapus Data</x-ceplok::button>
+                        {{-- Konfirmasi hapus memakai Modal popup, seperti DeleteSelectedButton di docs React. --}}
+                        <x-ceplok::modal
+                            variant="popup"
+                            aria-label="Konfirmasi hapus data"
+                            :dark-mode="$mode === 'dark'"
+                            :actions="[
+                                'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],
+                                'danger' => ['label' => 'Ya, hapus '.count($selected).' data', 'attributes' => ['wire:click' => 'deleteSelected', 'x-on:click' => 'close()']],
+                            ]"
+                        >
+                            <x-slot:trigger size="s" theme="orange" :left-icon="svg('ceplok-s-trash-bin')" :disabled="$selected === []">Hapus Data</x-slot:trigger>
+                            <div class="text-center">
+                                <p class="mx-auto max-w-xs text-body font-medium text-content-subtle">Apakah anda yakin ingin menghapus {{ count($selected) }} data terpilih?</p>
+                            </div>
+                        </x-ceplok::modal>
                     </x-slot:actions>
                 @endif
             </x-ceplok::table>
+
+            {{-- Konfirmasi hapus dari tombol aksi baris: Modal terkontrol, dibuka askDeleteRow(). --}}
+            <x-ceplok::modal
+                variant="popup"
+                aria-label="Konfirmasi hapus data"
+                wire:model="confirmingDelete"
+                :dark-mode="$mode === 'dark'"
+                :actions="[
+                    'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],
+                    'danger' => ['label' => 'Ya, hapus data ini', 'attributes' => ['wire:click' => 'confirmDeleteRow', 'x-on:click' => 'close()']],
+                ]"
+            >
+                <div class="text-center">
+                    <p class="mx-auto max-w-xs text-body font-medium text-content-subtle">Apakah anda yakin ingin menghapus data {{ $this->pendingDeleteName() }}?</p>
+                </div>
+            </x-ceplok::modal>
         </x-docs.stage>
 
         @php
+            // Label, urutan, dan pilihannya sama dengan Playground Table di docs React.
             $onOff = [['value' => true, 'label' => 'On'], ['value' => false, 'label' => 'Off']];
+            $adaTidakAda = [['value' => true, 'label' => 'Ada'], ['value' => false, 'label' => 'Tidak ada']];
         @endphp
 
         <x-docs.controls>
-            <x-docs.control label="Mode">
+            <x-docs.control label="Tampilan">
                 <x-docs.segmented label="Pilih mode" model="mode" :value="$mode" :options="[['value' => 'light', 'label' => 'Light'], ['value' => 'dark', 'label' => 'Dark']]" />
             </x-docs.control>
             <x-docs.control label="Tampilan">
                 <x-docs.segmented label="Pilih tampilan" model="view" :value="$view" :options="[['value' => 'desktop', 'label' => 'Desktop'], ['value' => 'mobile', 'label' => 'Mobile']]" />
             </x-docs.control>
             <x-docs.control label="Jumlah data">
-                <x-docs.segmented label="Pilih jumlah data" model="count" :value="$count" :options="array_map(fn ($n) => ['value' => $n, 'label' => (string) $n], [50, 100, 1000])" />
+                <x-docs.segmented label="Jumlah data" model="count" :value="$count" :options="array_map(fn ($n) => ['value' => $n, 'label' => (string) $n], [50, 100, 1000])" />
             </x-docs.control>
             <x-docs.control label="Size">
                 <x-docs.segmented label="Pilih size" model="size" :value="$size" :options="[['value' => 'normal', 'label' => 'Normal'], ['value' => 'compact', 'label' => 'Compact']]" />
             </x-docs.control>
-            <x-docs.control label="Posisi judul">
-                <x-docs.segmented label="Pilih posisi judul" model="headerAlign" :value="$headerAlign" :options="[['value' => 'left', 'label' => 'Left'], ['value' => 'center', 'label' => 'Center'], ['value' => 'right', 'label' => 'Right']]" />
+            <x-docs.control label="Rata judul">
+                <x-docs.segmented label="Rata judul kolom" model="headerAlign" :value="$headerAlign" :options="[['value' => 'left', 'label' => 'Left'], ['value' => 'center', 'label' => 'Center'], ['value' => 'right', 'label' => 'Right']]" />
             </x-docs.control>
             <x-docs.control label="Baris zebra">
                 <x-docs.segmented label="Baris zebra" model="striped" :value="$striped" :options="$onOff" />
             </x-docs.control>
-            <x-docs.control label="Seleksi baris">
-                <x-docs.segmented label="Seleksi baris" model="selectable" :value="$selectable" :options="$onOff" />
+            <x-docs.control label="Checkbox baris">
+                <x-docs.segmented label="Checkbox baris" model="selectable" :value="$selectable" :options="$adaTidakAda" />
             </x-docs.control>
-            <x-docs.control label="Pencarian">
-                <x-docs.segmented label="Pencarian" model="search" :value="$search" :options="$onOff" />
+            <x-docs.control label="Search">
+                <x-docs.segmented label="Search" model="search" :value="$search" :options="$adaTidakAda" />
             </x-docs.control>
-            <x-docs.control label="Filter kolom">
-                <x-docs.segmented label="Filter kolom" model="filter" :value="$filter" :options="$onOff" />
+            <x-docs.control label="Filter">
+                <x-docs.segmented label="Filter" model="filter" :value="$filter" :options="$adaTidakAda" />
             </x-docs.control>
-            <x-docs.control label="Tombol toolbar">
-                <x-docs.segmented label="Tombol toolbar" model="toolbarActions" :value="$toolbarActions" :options="$onOff" />
+            <x-docs.control label="Tombol Tambah & Hapus">
+                <x-docs.segmented label="Tombol Tambah dan Hapus Data" model="toolbarActions" :value="$toolbarActions" :options="$adaTidakAda" />
+            </x-docs.control>
+            <x-docs.control label="Kolom aksi">
+                <x-docs.segmented label="Kolom aksi" model="rowActions" :value="$rowActions" :options="$adaTidakAda" />
+            </x-docs.control>
+            @if ($rowActions)
+                <x-docs.control label="Ukuran ikon aksi">
+                    <x-docs.segmented label="Ukuran ikon aksi" model="iconSize" :value="$iconSize" :options="[['value' => 's', 'label' => 'S'], ['value' => 'base', 'label' => 'Base'], ['value' => 'l', 'label' => 'L'], ['value' => 'xl', 'label' => 'XL']]" />
+                </x-docs.control>
+            @endif
+            <x-docs.control label="Pratinjau gambar">
+                <x-docs.segmented label="Pratinjau gambar" model="preview" :value="$preview" :options="$onOff" />
             </x-docs.control>
             <x-docs.control label="Kolom bertingkat">
                 <x-docs.segmented label="Kolom bertingkat" model="grouped" :value="$grouped" :options="$onOff" />
             </x-docs.control>
-            <x-docs.control label="Pratinjau gambar">
-                <x-docs.segmented label="Pratinjau gambar" model="preview" :value="$preview" :options="$onOff" />
-            </x-docs.control>
-            <x-docs.control label="Tombol aksi baris">
-                <x-docs.segmented label="Tombol aksi baris" model="rowActions" :value="$rowActions" :options="$onOff" />
-            </x-docs.control>
-            <x-docs.control label="Ukuran ikon aksi">
-                <x-docs.segmented
-                    label="Pilih ukuran ikon aksi"
-                    model="iconSize"
-                    :value="$iconSize"
-                    :disabled="! $rowActions"
-                    :options="[['value' => 's', 'label' => 'S'], ['value' => 'base', 'label' => 'Base'], ['value' => 'l', 'label' => 'L'], ['value' => 'xl', 'label' => 'XL']]"
-                />
-            </x-docs.control>
             <x-docs.control label="Pagination">
-                <x-docs.segmented label="Pagination" model="paginate" :value="$paginate" :options="$onOff" />
+                <x-docs.segmented label="Pagination" model="paginate" :value="$paginate" :options="$adaTidakAda" />
             </x-docs.control>
-            <x-docs.control label="Theme pagination">
-                <x-docs.segmented
-                    label="Pilih theme pagination"
-                    model="theme"
-                    :value="$theme"
-                    :disabled="! $paginate"
-                    :options="[['value' => 'default', 'label' => 'Default'], ['value' => 'primary', 'label' => 'Primary'], ['value' => 'purple', 'label' => 'Purple']]"
-                />
-            </x-docs.control>
+            @if ($paginate)
+                <x-docs.control label="Warna pagination">
+                    <x-docs.segmented label="Pilih warna pagination" model="theme" :value="$theme" :options="[['value' => 'default', 'label' => 'Default'], ['value' => 'primary', 'label' => 'Primary'], ['value' => 'purple', 'label' => 'Purple']]" />
+                </x-docs.control>
+            @endif
         </x-docs.controls>
     </x-docs.section>
 
     <x-docs.section id="penggunaan" title="Penggunaan">
         <x-docs.lead>
             Kode ini mengikuti pengaturan di Playground. Ubah pengaturannya, kodenya ikut berubah.
-            <span class="text-primary-500">$rows</span>, <span class="text-primary-500">$sort</span>,
-            <span class="text-primary-500">$page</span>, dan <span class="text-primary-500">$selected</span> adalah properti komponen Livewire Anda.
+            Pengaturan yang masih bawaan sengaja tidak ditulis.
+            <span class="text-primary-500 dark:text-primary-400">$rows</span>, <span class="text-primary-500 dark:text-primary-400">$sort</span>,
+            <span class="text-primary-500 dark:text-primary-400">$page</span>, dan <span class="text-primary-500 dark:text-primary-400">$selected</span> adalah properti komponen Livewire Anda.
         </x-docs.lead>
         <x-docs.code :code="$this->usage" flush />
     </x-docs.section>

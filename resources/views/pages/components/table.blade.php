@@ -12,7 +12,7 @@
         ['data', 'array | Collection | LengthAwarePaginator', '[]', 'Isi tabel. Dengan manual atau paginator, cukup baris halaman yang sedang tampil.'],
         ['row-key', 'string | Closure', '—', 'Field yang nilainya unik di tiap baris, biasanya "id".'],
         ['size', '"normal" | "compact"', 'normal', 'Ukuran tabel. compact lebih rapat dan teksnya lebih kecil. Di bawah lebar 640px (mobile) tabel otomatis compact.'],
-        ['search', 'array | bool | null', 'null', 'Menampilkan kotak pencarian di kiri atas. Isi array berisi atribut <input>, mis. placeholder dan wire:model.live.debounce.300ms.'],
+        ['search', 'array | bool | null', 'null', 'Menampilkan kotak pencarian (komponen Search, platform compact) di kiri atas. Isi array berisi atribut <input>, mis. placeholder dan wire:model.live.debounce.300ms; class ke pembungkusnya.'],
         ['filter', 'array | bool | null', 'null', 'Menampilkan tombol "Filter Data" untuk memilih kolom yang tampil. Isi [] untuk memakai pengaturan bawaan.'],
         ['actions', 'slot', '—', 'Tombol di kanan atas tabel, mis. "Tambah Data".'],
         ['selectable', 'bool', 'false', 'Menambahkan checkbox di tiap baris.'],
@@ -672,6 +672,7 @@
                         <li>Teks dan angka → tampil biasa</li>
                         <li><span class="{{ $hl }}">true</span> / <span class="{{ $hl }}">false</span> → tulisan "true" / "false"</li>
                         <li>Kosong atau <span class="{{ $hl }}">null</span> → "—"</li>
+                        <li>Semua kolom rata kiri, judul maupun isinya.</li>
                     </ul>
                 </div>
             </div>

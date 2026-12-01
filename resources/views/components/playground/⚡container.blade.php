@@ -120,10 +120,10 @@ new class extends Component
         <x-docs.lead>
             Kotak biru muda adalah ruang yang tersedia; garis putus-putus adalah
             tempat konten berhenti. Selisih keduanya itulah padding. Ganti
-            <strong class="text-gray-900">Varian</strong> untuk melihat batas
-            lebarnya, lalu <span class="text-primary-500">Mobile</span>/<span class="text-primary-500">Desktop</span> untuk melihat ambang
-            bawaannya — atau <span class="text-primary-500">Custom</span> untuk mengetik lebar sendiri. Yang
-            berganti di atas benar-benar komponen <span class="text-primary-500">Container</span>, bukan kotak
+            <strong class="text-gray-900 dark:text-white">Varian</strong> untuk melihat batas
+            lebarnya, lalu <span class="text-primary-500 dark:text-primary-400">Mobile</span>/<span class="text-primary-500 dark:text-primary-400">Desktop</span> untuk melihat ambang
+            bawaannya — atau <span class="text-primary-500 dark:text-primary-400">Custom</span> untuk mengetik lebar sendiri. Yang
+            berganti di atas benar-benar komponen <span class="text-primary-500 dark:text-primary-400">Container</span>, bukan kotak
             tiruan: angkanya diukur langsung dari elemen yang dirender.
         </x-docs.lead>
 
@@ -147,7 +147,7 @@ new class extends Component
         </div>
 
         <x-docs.controls :fonts="false">
-            <x-docs.control label="Mode">
+            <x-docs.control label="Tampilan">
                 <x-docs.segmented label="Pilih mode" model="dark" :value="$dark" :options="[
                     ['value' => false, 'label' => 'Terang'],
                     ['value' => true, 'label' => 'Gelap'],
@@ -184,7 +184,7 @@ new class extends Component
                             aria-label="Geser lebar container"
                             class="h-1.5 w-40 cursor-pointer appearance-none rounded-full bg-border accent-primary-600"
                         >
-                        <label class="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5">
+                        <label class="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800">
                             <input
                                 type="number"
                                 min="{{ $this::MIN_WIDTH }}"
@@ -192,11 +192,11 @@ new class extends Component
                                 x-bind:value="custom"
                                 x-on:input="custom = clamp($event.target.value)"
                                 aria-label="Lebar container dalam piksel"
-                                class="w-16 bg-transparent text-sm font-bold text-gray-900 outline-none"
+                                class="w-16 bg-transparent text-sm font-bold text-gray-900 dark:text-white outline-none"
                             >
-                            <span class="text-xs font-bold text-gray-500">px</span>
+                            <span class="text-xs font-bold text-gray-500 dark:text-gray-400">px</span>
                         </label>
-                        <span class="text-xs text-gray-500">{{ $this::MIN_WIDTH }}–{{ $this::MAX_WIDTH }}px</span>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ $this::MIN_WIDTH }}–{{ $this::MAX_WIDTH }}px</span>
                     </div>
                 </x-docs.control>
             @endif
@@ -206,7 +206,7 @@ new class extends Component
     <x-docs.section id="penggunaan" title="Penggunaan">
         <x-docs.lead>
             Contoh pertama bukan contoh tetap: ia dirakit ulang setiap kali pilihan
-            di Playground berubah — saat ini varian <span class="text-primary-500">{{ $size->value }}</span> ({{ $this::LIMITS[$size->value] }})
+            di Playground berubah — saat ini varian <span class="text-primary-500 dark:text-primary-400">{{ $size->value }}</span> ({{ $this::LIMITS[$size->value] }})
             pada
             @if ($view === 'custom')
                 ruang <span x-text="width">{{ $width }}</span>px,

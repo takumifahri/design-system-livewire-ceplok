@@ -346,6 +346,42 @@ class PlaygroundTest extends TestCase
         $this->assertStringContainsString('dark-mode', $this->code($dom));
     }
 
+    public function test_table_hapus_baris_menunggu_konfirmasi_modal(): void
+    {
+        $component = Livewire::test('playground.table')
+            ->call('askDeleteRow', 3)
+            ->assertSet('confirmingDelete', true)
+            ->assertSet('deleted', []);
+
+        // Modal popup terkontrol menyebut nama barisnya; belum ada yang terhapus.
+        $nama = $component->instance()->pendingDeleteName();
+        $this->assertNotSame('', $nama);
+        $dom = $this->domOf($component);
+        $dialog = $this->find($dom, 'dialog[aria-label="Konfirmasi hapus data"][data-open], [wire\\:model="confirmingDelete"] dialog');
+        $this->assertStringContainsString("menghapus data {$nama}?", $dialog->textContent);
+        $this->assertStringContainsString('Ya, hapus data ini', $dialog->textContent);
+        $this->assertNull($dom->querySelector('[wire\\:confirm]'));
+
+        $component->call('confirmDeleteRow')
+            ->assertSet('deleted', [3])
+            ->assertSet('confirmingDelete', false)
+            ->assertSet('deleteId', null);
+    }
+
+    public function test_table_hapus_data_terpilih_lewat_modal_toolbar(): void
+    {
+        $dom = $this->domOf(Livewire::test('playground.table')->set('toolbarActions', true)->set('selectable', true)->set('selected', [1, 2]));
+        $toolbar = $this->find($dom, '[x-data="ceplokTable"] > div:first-child');
+        $trigger = $this->find($toolbar, 'button[aria-haspopup="dialog"]');
+        $dialog = $this->find($toolbar, 'dialog[aria-label="Konfirmasi hapus data"]');
+
+        $this->assertStringContainsString('Hapus Data', $trigger->textContent);
+        $this->assertFalse($trigger->hasAttribute('disabled'));
+        $this->assertStringContainsString('menghapus 2 data terpilih?', $dialog->textContent);
+        $this->assertSame('deleteSelected', $this->find($dialog, 'button[wire\\:click]')->getAttribute('wire:click'));
+        $this->assertNull($dom->querySelector('[wire\\:confirm]'));
+    }
+
     public function test_contoh_table_gelap_empat_baris_per_halaman_dan_badge_ikut_gelap(): void
     {
         $dom = $this->domOf(Livewire::test('playground.table-demo', ['example' => 'dark']));

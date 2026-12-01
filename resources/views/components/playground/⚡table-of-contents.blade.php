@@ -93,13 +93,13 @@ new class extends Component
 
 <div class="space-y-16">
     <x-docs.section id="playground" title="Playground">
-        <p class="mb-6 text-body-sm text-gray-500">
+        <x-docs.lead>
             Satu daftar isi yang bisa Anda utak-atik lewat kontrol di bawahnya; bagian Penggunaan
             menuliskan kodenya. Isi bingkai berupa bagian yang bisa digulir: klik entri untuk melompat,
             atau gulir isinya dan lihat sorotan ikut berpindah. Di platform Mobile, ikon kiri navbar
             membuka menu sidebar, dan ikon kanan membuka menu navbar dengan daftar isi yang bisa dilipat
             di bawahnya.
-        </p>
+        </x-docs.lead>
 
         <x-docs.stage :max-width="$mobile ? 'max-w-[360px]' : 'max-w-full'" :dark="$dark">
             {{-- Bingkai diberi data-theme supaya token isinya ikut Tampilan, dan
@@ -116,7 +116,7 @@ new class extends Component
                      diberi `inert` supaya tidak bisa difokus. --}}
                 <div wire:key="pg-toc-lapis-d" class="{{ $lapis(! $mobile) }}" @if ($mobile) inert @endif>
                     <div class="flex h-full gap-8 pl-6">
-                        <div id="pg-toc-scroll-d" class="min-h-0 min-w-0 flex-1 overflow-y-auto py-6 pr-2">
+                        <div id="pg-toc-scroll-d" class="ds-scroll-y min-h-0 min-w-0 flex-1 overflow-y-auto py-6 pr-2">
                             <x-docs.toc-sections :items="$this->items('d')" scroll="pg-toc-scroll-d" :anchors="$anchor" />
                         </div>
                         <x-ceplok::table-of-contents
@@ -147,7 +147,7 @@ new class extends Component
                                 :offset="16"
                             />
                         </x-slot:toc>
-                        <div id="pg-toc-scroll-m" class="min-h-0 flex-1 overflow-y-auto p-4">
+                        <div id="pg-toc-scroll-m" class="ds-scroll-y min-h-0 flex-1 overflow-y-auto p-4">
                             <x-docs.toc-sections :items="$this->items('m')" scroll="pg-toc-scroll-m" :anchors="$anchor" />
                         </div>
                     </x-docs.toc-phone>
@@ -185,19 +185,19 @@ new class extends Component
     </x-docs.section>
 
     <x-docs.section id="penggunaan" title="Penggunaan">
-        <p class="mb-6 text-body-sm text-gray-500">
+        <x-docs.lead>
             Blok ini mengikuti kontrol di Playground. Prop yang nilainya masih bawaan sengaja tidak
-            ditulis. Di aplikasi, <span class="text-primary-500">layout</span> cukup dibiarkan
-            <span class="text-primary-500">auto</span>: daftar di layar 1024px ke atas, Drawer di bawahnya.
+            ditulis. Di aplikasi, <span class="text-primary-500 dark:text-primary-400">layout</span> cukup dibiarkan
+            <span class="text-primary-500 dark:text-primary-400">auto</span>: daftar di layar 1024px ke atas, Drawer di bawahnya.
             Untuk pola Mobile di Playground, daftar isinya diletakkan sendiri di menu navbar.
-        </p>
+        </x-docs.lead>
         <x-docs.code :code="$this->usage" flush />
 
-        <h3 class="mt-8 text-sm font-black text-gray-900">Menempel dan offset</h3>
-        <p class="mt-1 mb-3 max-w-2xl text-body-sm text-gray-500">
-            Komponen ini tidak menempel sendiri; beri <span class="text-primary-500">sticky top-*</span> lewat class. Beri
-            bagian yang dituju <span class="text-primary-500">scroll-mt-*</span> supaya judulnya tidak tertutup navbar. Untuk router
-            hash, bentuk alamatnya lewat <span class="text-primary-500">get-href</span>.
+        <h3 class="mt-8 text-sm font-black text-gray-900 dark:text-white">Menempel dan offset</h3>
+        <p class="mt-1 mb-3 max-w-2xl text-body-sm text-gray-500 dark:text-gray-400">
+            Komponen ini tidak menempel sendiri; beri <span class="text-primary-500 dark:text-primary-400">sticky top-*</span> lewat class. Beri
+            bagian yang dituju <span class="text-primary-500 dark:text-primary-400">scroll-mt-*</span> supaya judulnya tidak tertutup navbar. Untuk router
+            hash, bentuk alamatnya lewat <span class="text-primary-500 dark:text-primary-400">get-href</span>.
         </p>
         <x-docs.code flush>
             @verbatim

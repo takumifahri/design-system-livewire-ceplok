@@ -332,14 +332,21 @@ new class extends Component
             >
                 <x-slot:actions>
                     <x-ceplok::button size="s" :left-icon="svg('ceplok-o-plus')">Tambah Data</x-ceplok::button>
-                    <x-ceplok::button
-                        size="s"
-                        theme="orange"
-                        :left-icon="svg('ceplok-s-trash-bin')"
-                        :disabled="$selected === []"
-                        wire:click="deleteSelected"
-                        :wire:confirm="'Apakah anda yakin ingin menghapus '.count($selected).' data terpilih?'"
-                    >Hapus Data</x-ceplok::button>
+                    {{-- Konfirmasi hapus memakai Modal popup, seperti DeleteSelectedButton di docs React. --}}
+                    <x-ceplok::modal
+                        variant="popup"
+                        aria-label="Konfirmasi hapus data"
+                        :dark-mode="$dark"
+                        :actions="[
+                            'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],
+                            'danger' => ['label' => 'Ya, hapus '.count($selected).' data', 'attributes' => ['wire:click' => 'deleteSelected', 'x-on:click' => 'close()']],
+                        ]"
+                    >
+                        <x-slot:trigger size="s" theme="orange" :left-icon="svg('ceplok-s-trash-bin')" :disabled="$selected === []">Hapus Data</x-slot:trigger>
+                        <div class="text-center">
+                            <p class="mx-auto max-w-xs text-body font-medium text-content-subtle">Apakah anda yakin ingin menghapus {{ count($selected) }} data terpilih?</p>
+                        </div>
+                    </x-ceplok::modal>
                 </x-slot:actions>
             </x-ceplok::table>
             @break
