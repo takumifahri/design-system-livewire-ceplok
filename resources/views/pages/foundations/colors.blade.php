@@ -30,7 +30,7 @@
                 Delapan skala, sepuluh langkah masing-masing. Klik satu kotak untuk menyalin nilai HEX-nya.
             </x-docs.lead>
 
-            <span class="mb-6 inline-block w-fit rounded-full border border-primary-200 bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700">
+            <span class="mb-6 inline-block w-fit rounded-full border border-primary-200 bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary-700 dark:border-primary-800 dark:bg-primary-900 dark:text-primary-300">
                 8 palette · 80 tokens
             </span>
 
@@ -38,12 +38,12 @@
                 @foreach ($palettes as [$key, $name, $colors])
                     <article>
                         {{-- h3, bukan h2: judul bagian sudah dipegang <x-docs.section>. --}}
-                        <h3 class="text-heading-4 font-black text-gray-900">{{ $name }}</h3>
+                        <h3 class="text-heading-4 font-black text-gray-900 dark:text-white">{{ $name }}</h3>
                         <code class="mt-0.5 block text-sm text-gray-400">colors.{{ $key }}</code>
 
                         <div class="ds-scroll-x mt-4 overflow-x-auto pb-1">
                             <div class="min-w-184">
-                                <div class="grid grid-cols-10 overflow-hidden rounded-xl">
+                                <div class="grid grid-cols-10 overflow-hidden rounded-xl dark:ring-1 dark:ring-gray-700">
                                     @foreach ($colors as [$shade, $hex])
                                         @php $id = "{$key}-{$shade}"; @endphp
                                         <button
@@ -94,8 +94,8 @@
                         <div class="{{ $class }} {{ $textClass }} grid size-11 place-items-center rounded-xl">
                             <span class="size-3 rounded-full border-2 border-current"></span>
                         </div>
-                        <h3 class="mt-4 text-sm font-black text-gray-900">{{ $name }}</h3>
-                        <p class="mt-1 text-xs leading-5 text-gray-500">{{ $description }}</p>
+                        <h3 class="mt-4 text-sm font-black text-gray-900 dark:text-white">{{ $name }}</h3>
+                        <p class="mt-1 text-xs leading-5 text-gray-500 dark:text-gray-400">{{ $description }}</p>
                         <code class="mt-3 block text-[11px] font-bold text-gray-400">→ colors.{{ $source }}</code>
                     </div>
                 @endforeach

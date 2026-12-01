@@ -1,4 +1,6 @@
 @php
+    use App\Docs\Theme;
+
     $autoRows = [
         ['id' => 1, 'namaLayanan' => 'Pembuatan KTP', 'jenis_layanan' => 'Kependudukan', 'estimasiHari' => 3, 'aktif' => true],
         ['id' => 2, 'namaLayanan' => 'Akta Kelahiran', 'jenis_layanan' => 'Pencatatan Sipil', 'estimasiHari' => 7, 'aktif' => true],
@@ -9,7 +11,7 @@
         ['columns', 'array | null', 'dari data', 'Daftar kolom yang tampil. Kalau tidak diisi, kolom dibuat otomatis dari data.'],
         ['data', 'array | Collection | LengthAwarePaginator', '[]', 'Isi tabel. Dengan manual atau paginator, cukup baris halaman yang sedang tampil.'],
         ['row-key', 'string | Closure', '—', 'Field yang nilainya unik di tiap baris, biasanya "id".'],
-        ['size', '"normal" | "compact"', 'normal', 'Ukuran tabel. compact lebih rapat dan teksnya lebih kecil.'],
+        ['size', '"normal" | "compact"', 'normal', 'Ukuran tabel. compact lebih rapat dan teksnya lebih kecil. Di bawah lebar 640px (mobile) tabel otomatis compact.'],
         ['search', 'array | bool | null', 'null', 'Menampilkan kotak pencarian di kiri atas. Isi array berisi atribut <input>, mis. placeholder dan wire:model.live.debounce.300ms.'],
         ['filter', 'array | bool | null', 'null', 'Menampilkan tombol "Filter Data" untuk memilih kolom yang tampil. Isi [] untuk memakai pengaturan bawaan.'],
         ['actions', 'slot', '—', 'Tombol di kanan atas tabel, mis. "Tambah Data".'],
@@ -25,6 +27,7 @@
         ['wire:page-change', 'event', '—', 'Dipicu saat user pindah halaman, dengan $event.detail.page.'],
         ['manual', 'bool', 'false', 'Pasang kalau urutan dan halaman diurus server. Otomatis bila data berupa paginator.'],
         ['striped', 'bool', 'false', 'Baris zebra: baris genap diberi latar abu-abu muda.'],
+        ['dark-mode', 'bool', 'false', 'Tampilan gelap: toolbar gray-800, header gray-600, baris gray-700 (mobile gray-800), Pagination ikut gelap. Badge dan Button theme gray di sel ikut gelap otomatis; tombol gray di slot actions perlu dark-mode sendiri.'],
         ['loading', 'bool', 'false', 'Menampilkan ikon memuat sebagai ganti isi tabel.'],
         ['empty-text', 'string | slot', 'Tidak ada data', 'Tulisan yang tampil kalau data kosong.'],
     ];
@@ -72,7 +75,7 @@
     $imageProps = [
         ['src', 'Closure($row)', '—', 'Alamat gambar. Kalau kosong, sel berisi "—".'],
         ['alt', 'string | Closure($row)', "''", 'Keterangan gambar untuk pembaca layar.'],
-        ['caption', 'Closure($row)', 'null', 'Teks di bawah gambar, mis. nama file. Di size compact hanya tampil saat pratinjau dibuka.'],
+        ['caption', 'Closure($row)', 'null', 'Teks di bawah gambar, mis. nama file. Di size compact dan di mobile hanya tampil saat pratinjau dibuka.'],
         ['preview', 'bool', 'true', 'Klik gambar untuk melihatnya besar. Isi false kalau tidak perlu.'],
     ];
 
@@ -93,16 +96,21 @@
     $paginationProps = [
         ['page', 'int', '1', 'Halaman yang sedang tampil, biasanya properti Livewire.'],
         ['page-size', 'int', '10', 'Jumlah baris per halaman.'],
-        ['page-size-options', 'list<int>', 'null', 'Pilihan jumlah baris, mis. [5, 10, 25, 50, 100]. Kalau diisi, muncul pilihan "Baris per halaman" di samping pagination.'],
+        ['page-size-options', 'list<int>', 'null', 'Pilihan jumlah baris, mis. [5, 10, 25, 50, 100]. Kalau diisi, muncul pilihan "Menampilkan [n] Data" di kiri, pagination di kanan.'],
         ['wire:page-size-change', 'event', '—', 'Dipicu saat user mengganti jumlah baris, dengan $event.detail.pageSize, lalu page-change ke halaman 1. Pasang di tag Table.'],
         ['total', 'int', 'jumlah data', 'Jumlah seluruh data. Wajib diisi kalau memakai manual tanpa paginator.'],
         ['theme', 'PaginationTheme', 'primary', 'Warna tombol halaman yang aktif.'],
-        ['summary', 'Closure($from, $to, $total)', 'Menampilkan …', 'Ganti tulisan "Menampilkan 1–10 dari 50 data".'],
+        ['summary', 'Closure($from, $to, $total)', 'Menampilkan …', 'Belum berpengaruh: ringkasan "Menampilkan 1–10 dari 50 data" tidak tampil lagi di desain.'],
     ];
 
-    $hl = 'text-primary-500';
-    $points = 'mb-4 list-disc space-y-1 pl-5 text-body-sm text-gray-500';
-    $box = 'rounded-lg border border-gray-200 bg-white p-4 text-body-sm text-gray-500';
+    $hl = 'text-primary-500 dark:text-primary-400';
+    $points = 'mb-4 list-disc space-y-1 pl-5 text-body-sm text-gray-500 dark:text-gray-400';
+    $box = 'rounded-lg border border-gray-200 bg-white p-4 text-body-sm text-gray-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400';
+
+    // Contoh di halaman ini mengikuti mode docs: tabel memakai `dark-mode` dan
+    // cuplikannya menuliskannya lewat penanda ⟨…⟩. Bagian Dark mode tetap
+    // gelap di kedua mode (lihat App\Docs\Theme).
+    $docsDark = Theme::dark();
 @endphp
 
 <x-docs.layout title="Table">
@@ -116,6 +124,7 @@
             'states' => 'States',
             'size' => 'Size',
             'zebra' => 'Baris zebra',
+            'dark-mode' => 'Dark mode',
             'aksi' => 'Tombol aksi',
             'posisi' => 'Posisi judul',
             'gambar' => 'Gambar',
@@ -153,7 +162,7 @@
             </x-docs.lead>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="data" />
+                <livewire:playground.table-demo example="data" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -177,6 +186,7 @@
                     wire:sort-change="$set('sort', $event.detail.sort)"
                     :pagination="['page' => $page, 'page-size-options' => [5, 10, 25, 50, 100]]"
                     wire:page-change="$set('page', $event.detail.page)"
+                    ⟨dark-mode⟩
                 >
                     <x-slot:actions>
                         <x-ceplok::button size="s" :left-icon="svg('ceplok-o-plus')">Tambah Data</x-ceplok::button>
@@ -193,7 +203,7 @@
             </x-docs.lead>
             <div class="mb-6 grid gap-4 md:grid-cols-3">
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Livewire: data</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Livewire: data</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Menyimpan <span class="{{ $hl }}">$sort</span>, <span class="{{ $hl }}">$page</span>, dan kata pencarian sebagai properti.</li>
                         <li>Mengambil baris dari database, lalu merender ulang tabelnya.</li>
@@ -201,7 +211,7 @@
                     </ul>
                 </div>
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Alpine: tampilan</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Alpine: tampilan</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Centang baris dan "pilih semua", langsung tanpa menunggu server.</li>
                         <li>Kolom yang disembunyikan lewat Filter Data.</li>
@@ -209,7 +219,7 @@
                     </ul>
                 </div>
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Blaze: render</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Blaze: render</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Mengompilasi komponen kit menjadi fungsi PHP biasa.</li>
                         <li>Tabel 10 baris memanggil puluhan Checkbox, Badge, dan ikon; Blaze membuatnya tetap cepat.</li>
@@ -255,7 +265,7 @@
             </ul>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="states" />
+                <livewire:playground.table-demo example="states" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -274,10 +284,10 @@
 
             <div class="mb-4 grid gap-5">
                 <x-docs.demo label="Normal">
-                    <livewire:playground.table-demo example="normal" />
+                    <livewire:playground.table-demo example="normal" :dark="$docsDark" />
                 </x-docs.demo>
                 <x-docs.demo label="Compact">
-                    <livewire:playground.table-demo example="compact" />
+                    <livewire:playground.table-demo example="compact" :dark="$docsDark" />
                 </x-docs.demo>
             </div>
 
@@ -299,7 +309,7 @@
             </x-docs.lead>
 
             <x-docs.demo label="Normal" class="mb-4">
-                <livewire:playground.table-demo example="zebra" />
+                <livewire:playground.table-demo example="zebra" :dark="$docsDark" />
             </x-docs.demo>
 
             <x-docs.code>
@@ -308,6 +318,28 @@
                 @endverbatim
             </x-docs.code>
         </x-docs.section>
+
+        <x-docs.mode-section>
+            <x-slot:lead>
+                Isi <span class="{{ $hl }}">dark-mode</span> untuk tampilan gelap. Toolbar berlatar gray-800, header gray-600,
+                dan footer gray-700. Bila digabung dengan <span class="{{ $hl }}">striped</span>, baris mulai dari gray-700 lalu
+                gray-800. Pagination, tombol Filter, dan Dropdown ikut gelap, begitu juga Badge dan Button theme gray
+                di sel. Tombol gray di slot <span class="{{ $hl }}">actions</span> perlu <span class="{{ $hl }}">dark-mode</span> sendiri.
+            </x-slot:lead>
+
+            <x-docs.demo label="dark-mode" class="mb-4" dark>
+                <livewire:playground.table-demo example="dark" />
+            </x-docs.demo>
+
+            <x-docs.code>
+                @verbatim
+                <x-ceplok::table :columns="$columns" :data="$rows" row-key="id" striped ⟦dark-mode⟧ />
+
+                {{-- Warna bisa ditimpa lewat token, mis. di CSS project: --}}
+                {{-- [data-theme='dark'] { --color-table-toolbar: #1f2a37; } --}}
+                @endverbatim
+            </x-docs.code>
+        </x-docs.mode-section>
 
         <x-docs.section id="aksi" title="Tombol aksi">
             <x-docs.lead>
@@ -332,7 +364,7 @@
             </x-docs.lead>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="actions" />
+                <livewire:playground.table-demo example="actions" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -365,7 +397,7 @@
             </ul>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="align" />
+                <livewire:playground.table-demo example="align" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -392,7 +424,7 @@
             <x-docs.lead>Klik gambar di kolom "Dengan pratinjau" untuk mencobanya.</x-docs.lead>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="image" />
+                <livewire:playground.table-demo example="image" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -441,7 +473,7 @@
             </ul>
 
             <x-docs.demo label="Kolom file" class="mb-4">
-                <livewire:playground.table-demo example="files" />
+                <livewire:playground.table-demo example="files" :dark="$docsDark" />
             </x-docs.demo>
 
             <x-docs.code>
@@ -468,7 +500,7 @@
             </ul>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="group" />
+                <livewire:playground.table-demo example="group" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -531,7 +563,7 @@
             </x-docs.lead>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="sort" />
+                <livewire:playground.table-demo example="sort" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -569,7 +601,7 @@
             </x-docs.lead>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="filter" />
+                <livewire:playground.table-demo example="filter" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -584,6 +616,7 @@
                     :data="$rows"
                     row-key="id"
                     :⟦filter⟧="['⟦default-hidden-columns⟧' => ['pembayaran']]"
+                    ⟨dark-mode⟩
                 />
                 @endverbatim
             </x-docs.code>
@@ -601,7 +634,7 @@
             <x-docs.lead>Geser tabel di bawah ke kanan untuk mencobanya.</x-docs.lead>
 
             <div class="mb-4">
-                <livewire:playground.table-demo example="scroll" />
+                <livewire:playground.table-demo example="scroll" :dark="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -611,6 +644,7 @@
                     :data="$rows"
                     row-key="id"
                     selectable
+                    ⟨dark-mode⟩
                 />
                 @endverbatim
             </x-docs.code>
@@ -625,7 +659,7 @@
 
             <div class="mb-4 grid gap-4 md:grid-cols-2">
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Nama field → judul kolom</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Nama field → judul kolom</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li><span class="{{ $hl }}">namaLayanan</span> → "Nama layanan"</li>
                         <li><span class="{{ $hl }}">jenis_layanan</span> → "Jenis layanan"</li>
@@ -633,7 +667,7 @@
                     </ul>
                 </div>
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Nilai → isi sel (apa adanya)</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Nilai → isi sel (apa adanya)</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Teks dan angka → tampil biasa</li>
                         <li><span class="{{ $hl }}">true</span> / <span class="{{ $hl }}">false</span> → tulisan "true" / "false"</li>
@@ -643,7 +677,7 @@
             </div>
 
             <div class="mb-4">
-                <x-ceplok::table :data="$autoRows" row-key="id" size="compact" />
+                <x-ceplok::table :data="$autoRows" row-key="id" size="compact" :dark-mode="$docsDark" />
             </div>
 
             <x-docs.code>
@@ -659,7 +693,7 @@
 
             <div class="mt-6 mb-4 grid gap-4 md:grid-cols-2">
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Cocok untuk</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Cocok untuk</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Mengecek isi respons API dengan cepat</li>
                         <li>Halaman admin atau debug internal</li>
@@ -667,7 +701,7 @@
                     </ul>
                 </div>
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Jangan untuk halaman yang dilihat user, karena</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Jangan untuk halaman yang dilihat user, karena</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Semua field ikut tampil, termasuk <span class="{{ $hl }}">id</span> atau field internal</li>
                         <li>Tidak bisa diurutkan dan tidak ada tombol aksi</li>
@@ -707,14 +741,14 @@
 
             <div class="mb-6 grid gap-4 sm:grid-cols-2">
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Pakai bawaan bila</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai bawaan bila</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Datanya kurang dari sekitar 1.000 baris.</li>
                         <li>Datanya sudah berupa array kecil, mis. dari config atau satu kali query.</li>
                     </ul>
                 </div>
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900">Pakai paginator bila</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai paginator bila</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Datanya ribuan baris atau lebih.</li>
                         <li>Datanya dari Eloquent: cukup <span class="{{ $hl }}">->paginate(10)</span>.</li>
@@ -723,7 +757,7 @@
                 </div>
             </div>
 
-            <p class="mb-2 text-body-sm font-semibold text-gray-900">Yang perlu diperhatikan</p>
+            <p class="mb-2 text-body-sm font-semibold text-gray-900 dark:text-white">Yang perlu diperhatikan</p>
             <ul class="{{ $points }}">
                 <li>Isi <span class="{{ $hl }}">data</span> dengan <span class="{{ $hl }}">LengthAwarePaginator</span>. Halaman, jumlah per halaman, dan total ikut terbaca, dan <span class="{{ $hl }}">manual</span> menyala sendiri.</li>
                 <li>Tanpa paginator, pasang <span class="{{ $hl }}">manual</span> dan isi <span class="{{ $hl }}">pagination.total</span>. Tanpa total jumlah halamannya salah.</li>
@@ -734,9 +768,9 @@
             </ul>
 
             <x-docs.demo label="Coba sendiri: 1000 baris, satu halaman per request" class="mb-2">
-                <livewire:playground.table-demo example="server" />
+                <livewire:playground.table-demo example="server" :dark="$docsDark" />
             </x-docs.demo>
-            <p class="mb-6 text-body-sm text-gray-500">Klik halaman, judul kolom, atau ketik di pencarian, lalu lihat kotak hitam di bawah tabel.</p>
+            <p class="mb-6 text-body-sm text-gray-500 dark:text-gray-400">Klik halaman, judul kolom, atau ketik di pencarian, lalu lihat kotak hitam di bawah tabel.</p>
 
             <x-docs.code flush>
                 @verbatim
@@ -780,12 +814,13 @@
                     ⟦wire:sort-change⟧="urutkan($event.detail.sort)"
                     ⟦wire:page-change⟧="gotoPage($event.detail.page)"
                     wire:loading.class="opacity-60"
+                    ⟨dark-mode⟩
                 />
                 @endverbatim
             </x-docs.code>
 
             <div class="{{ $box }} mt-6">
-                <p class="mb-2 font-semibold text-gray-900">Kesalahan yang sering terjadi</p>
+                <p class="mb-2 font-semibold text-gray-900 dark:text-white">Kesalahan yang sering terjadi</p>
                 <ul class="list-disc space-y-1 pl-5">
                     <li>Memakai <span class="{{ $hl }}">manual</span> tanpa <span class="{{ $hl }}">total</span>: pagination hanya menampilkan 1 halaman.</li>
                     <li>Mengirim satu halaman tanpa <span class="{{ $hl }}">manual</span> atau paginator: Table mengurutkan ulang 10 baris yang sudah diurutkan, dan footer menulis "dari 10 data".</li>
@@ -796,28 +831,28 @@
             </div>
         </x-docs.section>
 
-        <livewire:playground.table />
+        <livewire:playground.table :dark="$docsDark" />
 
         <x-docs.section id="properties" title="Properties">
-            <p class="mb-6 text-body-sm text-gray-500">Referensi semua prop yang tersedia pada komponen Table.</p>
+            <p class="mb-6 text-body-sm text-gray-500 dark:text-gray-400">Referensi semua prop yang tersedia pada komponen Table.</p>
             <x-docs.props-table :rows="$tableProps" min-width="52rem" />
 
-            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900">Kolom (columns)</h3>
+            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900 dark:text-white">Kolom (columns)</h3>
             <x-docs.props-table :rows="$columnProps" min-width="46rem" />
 
-            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900">Tombol aksi (actions)</h3>
+            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900 dark:text-white">Tombol aksi (actions)</h3>
             <x-docs.props-table :rows="$actionProps" min-width="46rem" />
 
-            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900">Gambar (image)</h3>
+            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900 dark:text-white">Gambar (image)</h3>
             <x-docs.props-table :rows="$imageProps" min-width="46rem" />
 
-            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900">Berkas (file)</h3>
+            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900 dark:text-white">Berkas (file)</h3>
             <x-docs.props-table :rows="$fileProps" min-width="46rem" />
 
-            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900">Filter Data (filter)</h3>
+            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900 dark:text-white">Filter Data (filter)</h3>
             <x-docs.props-table :rows="$filterProps" min-width="46rem" />
 
-            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900">Pagination (pagination)</h3>
+            <h3 class="mt-10 mb-4 text-base font-bold text-gray-900 dark:text-white">Pagination (pagination)</h3>
             <x-docs.props-table :rows="$paginationProps" min-width="46rem" />
         </x-docs.section>
     </x-docs.page>

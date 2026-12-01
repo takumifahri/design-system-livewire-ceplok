@@ -27,6 +27,27 @@
     ];
     $tailwindScale = [['text-xs', '12px'], ['text-sm', '14px'], ['text-base', '16px'], ['text-lg', '18px'], ['text-xl', '20px'], ['text-2xl', '24px'], ['text-3xl', '30px'], ['text-4xl', '36px'], ['text-5xl', '48px'], ['text-6xl', '60px'], ['text-7xl', '72px'], ['text-8xl', '96px'], ['text-9xl', '128px']];
     $fontWeights = [['font-thin', 100], ['font-extralight', 200], ['font-light', 300], ['font-normal', 400], ['font-medium', 500], ['font-semibold', 600], ['font-bold', 700], ['font-extrabold', 800], ['font-black', 900]];
+    // Ketebalan yang benar-benar dimiliki tiap font: Lato dan Inter lengkap 100–900,
+    // Arial di hampir semua sistem hanya 400 dan 700.
+    $availableWeights = ['sans' => [100, 200, 300, 400, 500, 600, 700, 800, 900], 'alt' => [100, 200, 300, 400, 500, 600, 700, 800, 900], 'alt2' => [400, 700]];
+    // Ketebalan yang dipakai browser bila tingkat yang diminta tidak ada, mengikuti
+    // aturan pencocokan font CSS — padanan renderedWeight() di docs React.
+    $renderedWeight = function (int $wanted, array $available): int {
+        if (in_array($wanted, $available, true)) {
+            return $wanted;
+        }
+        $lighter = array_values(array_reverse(array_filter($available, fn ($w) => $w < $wanted)));
+        $heavier = array_values(array_filter($available, fn ($w) => $w > $wanted));
+        if ($wanted > 500) {
+            return $heavier[0] ?? $lighter[0];
+        }
+        if ($wanted < 400) {
+            return $lighter[0] ?? $heavier[0];
+        }
+        $upTo500 = array_values(array_filter($heavier, fn ($w) => $w <= 500));
+
+        return $upTo500[0] ?? $lighter[0] ?? $heavier[0];
+    };
     $lineHeights = [['leading-none', '100%'], ['leading-normal', '150%'], ['leading-loose', '200%']];
     $textTransforms = [['uppercase', 'text-transform: uppercase'], ['line-through', 'text-decoration: line-through'], ['underline', 'text-decoration: underline']];
 
@@ -39,7 +60,7 @@
         BLADE;
     // Saat font alternatif dipilih, tunjukkan juga cara memakainya.
     $semanticFor = fn (string $key) => ($key === 'sans' ? '' : "{{-- Pasang {$fonts[$key]['cls']} di pembungkus, semua teks di dalamnya ikut {$fonts[$key]['name']} --}}\n<main class=\"{$fonts[$key]['cls']}\">\n    ...\n</main>\n\n").$semantic;
-    $code = fn (string $c) => '<code class="text-xs font-bold text-gray-700">'.e($c).'</code>';
+    $code = fn (string $c) => '<code class="text-xs font-bold text-gray-700 dark:text-gray-300">'.e($c).'</code>';
 
     // Judul dan deskripsi hero ikut berganti di browser; server merender font awalnya.
     $title = new HtmlString('<span x-text="fonts[font].name + \' type system\'">'.e($font['name']).' type system</span>');
@@ -92,7 +113,7 @@
                     </x-docs.lead>
 
                     <article class="ds-card overflow-hidden">
-                        <div class="grid gap-8 border-b border-border bg-primary-900 p-6 text-white sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end">
+                        <div class="grid gap-8 border-b border-border bg-primary-900 p-6 text-white sm:p-8 lg:grid-cols-[1fr_auto] lg:items-end dark:border-gray-700">
                             <div>
                                 <p x-text="fonts[font].role" class="text-xs font-bold tracking-[0.14em] text-primary-300 uppercase">{{ $font['role'] }}</p>
                                 <p x-text="fonts[font].name" class="mt-3 text-[clamp(4.5rem,15vw,9rem)] leading-none font-black tracking-tight">{{ $font['name'] }}</p>
@@ -109,14 +130,14 @@
                             </div>
                         </div>
 
-                        <div class="divide-y divide-border">
+                        <div class="divide-y divide-border dark:divide-gray-700">
                             @foreach ($typeScale as [$name, $class, $spec, $sample])
                                 <div class="grid gap-4 p-5 sm:p-7 lg:grid-cols-[180px_1fr] lg:items-baseline">
                                     <div>
-                                        <p class="text-sm font-black text-gray-900">{{ $name }}</p>
+                                        <p class="text-sm font-black text-gray-900 dark:text-white">{{ $name }}</p>
                                         <p class="mt-1 text-xs text-gray-400">{{ $spec }}</p>
                                     </div>
-                                    <p class="{{ $class }} text-gray-900">{{ $sample }}</p>
+                                    <p class="{{ $class }} text-gray-900 dark:text-white">{{ $sample }}</p>
                                 </div>
                             @endforeach
                         </div>
@@ -136,15 +157,15 @@
                         token semantik.
                     </x-docs.lead>
 
-                    <article class="ds-card divide-y divide-border overflow-hidden">
+                    <article class="ds-card divide-y divide-border overflow-hidden dark:divide-gray-700">
                         @foreach ($tailwindScale as [$class, $label])
                             <div class="p-5 sm:p-6">
                                 <div class="flex items-baseline gap-2">
-                                    <code class="text-sm font-bold text-primary-700">.{{ $class }}</code>
+                                    <code class="text-sm font-bold text-primary-700 dark:text-primary-400">.{{ $class }}</code>
                                     <span class="text-xs text-gray-400">{{ $label }}</span>
                                 </div>
                                 <div class="ds-scroll-x mt-3 overflow-x-auto">
-                                    <p class="{{ $class }} font-normal whitespace-nowrap text-gray-900">The quick brown fox jumps over the lazy dog.</p>
+                                    <p class="{{ $class }} font-normal whitespace-nowrap text-gray-900 dark:text-white">The quick brown fox jumps over the lazy dog.</p>
                                 </div>
                             </div>
                         @endforeach
@@ -163,16 +184,32 @@
 
                 <x-docs.section id="weight" title="Sembilan tingkat ketebalan">
                     <x-docs.lead>
-                        Dari {!! $code('.font-thin') !!} (100) hingga {!! $code('.font-black') !!} (900).
+                        Dari {!! $code('.font-thin') !!} (100) hingga {!! $code('.font-black') !!} (900). Nilainya
+                        berasal dari token {!! $code('--font-weight-*') !!} di tokens.css. Tingkat yang tidak dimiliki
+                        <span x-text="fonts[font].name">{{ $font['name'] }}</span> ditandai beserta ketebalan yang tampil sebagai gantinya.
                     </x-docs.lead>
 
-                    <article class="ds-card divide-y divide-border overflow-hidden">
+                    <article class="ds-card divide-y divide-border overflow-hidden dark:divide-gray-700">
                         @foreach ($fontWeights as [$class, $value])
                             <div class="grid gap-2 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
-                                <p class="{{ $class }} text-4xl text-gray-900">Ceplok Design System</p>
-                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 sm:justify-end">
-                                    <code class="text-sm font-bold text-primary-700">.{{ $class }}</code>
-                                    <code class="text-xs text-gray-400">font-weight: {{ $value }}</code>
+                                <p class="{{ $class }} text-4xl text-gray-900 dark:text-white">Ceplok Design System</p>
+                                {{-- Label ditumpuk di bawah kode supaya kolom ini tidak melebar dan memotong teks contoh. --}}
+                                <div class="flex flex-col gap-1.5 sm:items-end">
+                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 sm:justify-end">
+                                        <code class="text-sm font-bold text-primary-700 dark:text-primary-400">.{{ $class }}</code>
+                                        <code class="text-xs text-gray-400">--font-weight-{{ substr($class, 5) }}: {{ $value }}</code>
+                                    </div>
+                                    {{-- Badge peringatan: warna gelapnya sama dengan Badge warning kit, karena orange-900 sama dengan red-900. --}}
+                                    @foreach ($fonts as $key => $item)
+                                        @php $shown = $renderedWeight($value, $availableWeights[$key]); @endphp
+                                        @if ($shown !== $value)
+                                            <span
+                                                x-show="font === @js($key)"
+                                                @if ($key !== $initial) style="display: none" @endif
+                                                class="w-fit rounded-full bg-orange-50 px-2 py-0.5 text-xs font-bold text-orange-700 dark:bg-yellow-900 dark:text-yellow-300"
+                                            >Tidak ada di {{ $item['name'] }}, tampil {{ $shown }}</span>
+                                        @endif
+                                    @endforeach
                                 </div>
                             </div>
                         @endforeach
@@ -196,10 +233,10 @@
                         @foreach ($lineHeights as [$class, $value])
                             <article class="ds-card p-5">
                                 <div class="flex items-center justify-between gap-2">
-                                    <code class="text-sm font-bold text-primary-700">.{{ $class }}</code>
+                                    <code class="text-sm font-bold text-primary-700 dark:text-primary-400">.{{ $class }}</code>
                                     <code class="text-xs text-gray-400">{{ $value }}</code>
                                 </div>
-                                <p class="{{ $class }} mt-3 text-sm text-gray-900">Layanan digital untuk semua masyarakat Indonesia yang inklusif dan mudah diakses.</p>
+                                <p class="{{ $class }} mt-3 text-sm text-gray-900 dark:text-white">Layanan digital untuk semua masyarakat Indonesia yang inklusif dan mudah diakses.</p>
                             </article>
                         @endforeach
                     </div>
@@ -220,12 +257,12 @@
                     <article class="ds-card p-6">
                         <div class="space-y-5">
                             @foreach ($textTransforms as [$class, $description])
-                                <div class="border-b border-gray-100 pb-4 last:border-0 last:pb-0">
+                                <div class="border-b border-gray-100 pb-4 last:border-0 last:pb-0 dark:border-gray-700">
                                     <div class="flex items-center justify-between gap-3">
-                                        <code class="text-sm font-bold text-primary-700">.{{ $class }}</code>
+                                        <code class="text-sm font-bold text-primary-700 dark:text-primary-400">.{{ $class }}</code>
                                         <code class="text-[11px] text-gray-400">{{ $description }}</code>
                                     </div>
-                                    <p class="{{ $class }} mt-2 text-lg text-gray-900">The quick brown fox jumps over the lazy dog.</p>
+                                    <p class="{{ $class }} mt-2 text-lg text-gray-900 dark:text-white">The quick brown fox jumps over the lazy dog.</p>
                                 </div>
                             @endforeach
                         </div>
@@ -262,10 +299,10 @@
 
                 <x-docs.section id="prinsip" title="Prinsip penggunaan">
                     <x-docs.principles>
-                        <x-docs.principle>Gunakan <strong class="text-gray-900">Bold atau Black</strong> untuk heading dan angka penting.</x-docs.principle>
-                        <x-docs.principle>Pertahankan body minimal <strong class="text-gray-900">16px</strong> untuk konten utama.</x-docs.principle>
+                        <x-docs.principle>Gunakan <strong class="text-gray-900 dark:text-white">Bold atau Black</strong> untuk heading dan angka penting.</x-docs.principle>
+                        <x-docs.principle>Pertahankan body minimal <strong class="text-gray-900 dark:text-white">16px</strong> untuk konten utama.</x-docs.principle>
                         <x-docs.principle>Hindari paragraf panjang dengan huruf kapital karena menurunkan keterbacaan.</x-docs.principle>
-                        <x-docs.principle>Batasi panjang baris ideal antara <strong class="text-gray-900">45–75 karakter</strong>.</x-docs.principle>
+                        <x-docs.principle>Batasi panjang baris ideal antara <strong class="text-gray-900 dark:text-white">45–75 karakter</strong>.</x-docs.principle>
                     </x-docs.principles>
                 </x-docs.section>
             </div>

@@ -62,11 +62,19 @@ class DocsThemeTest extends TestCase
 
     public function test_halaman_tanpa_tampilan_gelap_tetap_terang_dan_tombolnya_diredupkan(): void
     {
-        $dom = $this->page(route('components.badge'), dark: true);
+        // Semua halaman docs sudah punya tampilan gelap, jadi halaman Badge
+        // dipasang di rute uji yang tidak terdaftar di Theme::PAGES.
+        Route::view('/_tes/tanpa-gelap', 'pages.components.badge')->name('tes.tanpa-gelap');
+        Route::getRoutes()->refreshNameLookups();
+
+        $dom = $this->page(route('tes.tanpa-gelap'), dark: true);
 
         $this->assertFalse($this->find($dom, 'html')->hasAttribute('data-docs-theme'));
 
-        foreach ($dom->querySelectorAll('button[aria-label="Mode gelap"]') as $toggle) {
+        $toggles = $dom->querySelectorAll('button[aria-label="Mode gelap"]');
+        $this->assertCount(2, $toggles, 'Tombol mode gelap ada di rail dan di top bar mobile.');
+
+        foreach ($toggles as $toggle) {
             $this->assertSame('false', $toggle->getAttribute('aria-pressed'));
             $this->assertSame('true', $toggle->getAttribute('aria-disabled'));
             $this->assertFalse($toggle->hasAttribute('x-on:click'));

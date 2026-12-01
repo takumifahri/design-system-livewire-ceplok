@@ -78,7 +78,7 @@
                 persis sama di keempatnya. Bilah di bawah digambar dengan skala yang
                 sama, 1440px sebagai patokan penuh.
             </x-docs.lead>
-            <ul class="ds-card divide-y divide-border">
+            <ul class="ds-card divide-y divide-border dark:divide-gray-700">
                 @foreach ($sizes as [$value, $max, $ratio, $headline, $use])
                     <li class="grid gap-3 p-5 sm:grid-cols-[11rem_1fr] sm:gap-6">
                         <div>

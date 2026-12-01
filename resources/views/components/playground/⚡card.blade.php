@@ -41,13 +41,10 @@ new class extends Component
             $this->dark ? 'gelap' : 'terang',
         ]);
         $buttons = in_array($this->action, ['two', 'one'], true);
+        // Di kartu gelap tombol pertama jadi outline; keduanya memakai dark-mode.
+        $darkProp = $this->dark ? ' dark-mode' : '';
         $secondary = $this->dark
-            ? [
-                '            <'.'x-ceplok::button variant="outline" size="s"',
-                '                class="border-primary-400! text-primary-400! hover:bg-primary-400/10!">',
-                '                Button text',
-                '            </'.'x-ceplok::button>',
-            ]
+            ? ['            <'.'x-ceplok::button variant="outline" size="s" dark-mode>Button text</'.'x-ceplok::button>']
             : ['            <'.'x-ceplok::button size="s">Button text</'.'x-ceplok::button>'];
 
         return collect([
@@ -66,7 +63,7 @@ new class extends Component
             $buttons ? '    >' : '    />',
             ...($buttons ? ['        <'.'x-slot:⟦*actions⟧>'] : []),
             ...($this->action === 'two' ? $secondary : []),
-            ...($buttons ? ['            <'.'x-ceplok::button size="s">Button text</'.'x-ceplok::button>', '        </'.'x-slot:actions>', '    </'.'x-ceplok::card>'] : []),
+            ...($buttons ? ['            <'.'x-ceplok::button size="s"'.$darkProp.'>Button text</'.'x-ceplok::button>', '        </'.'x-slot:actions>', '    </'.'x-ceplok::card>'] : []),
             '</div>',
         ])->filter()->implode("\n");
     }
@@ -97,7 +94,7 @@ new class extends Component
                         @if ($action === 'two')
                             <x-docs.card-button variant="secondary" :dark="$dark" />
                         @endif
-                        <x-docs.card-button />
+                        <x-docs.card-button :dark="$dark" />
                     </x-slot:actions>
                 @endif
             </x-ceplok::card>
