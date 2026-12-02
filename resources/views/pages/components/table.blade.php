@@ -1,6 +1,23 @@
 @php
     use App\Docs\Theme;
 
+    // Contoh `max-width`, satu baris per kasus: pendek (1 baris), pas 2 baris
+    // tanpa "…", panjang (dipotong "…"), satu kata panjang tanpa spasi
+    // (dipatahkan lalu "…"), dan kosong ("—"). Sama dengan catatanRows di React.
+    $catatanRows = [
+        ['id' => 1, 'nama' => 'Budi Santoso', 'layanan' => 'Pembuatan KTP', 'keterangan' => 'Berkas lengkap.'],
+        ['id' => 2, 'nama' => 'Siti Rahma', 'layanan' => 'Akta Kelahiran', 'keterangan' => 'Fotokopi KK belum dilegalisir, mohon legalisir di kelurahan.'],
+        ['id' => 3, 'nama' => 'Andi Wijaya', 'layanan' => 'Pindah Domisili', 'keterangan' => 'Surat pengantar RT dan RW sudah diterima, tetapi surat keterangan pindah dari daerah asal belum dilampirkan. Pengajuan ditunda sampai berkas dilengkapi dalam 14 hari kerja.'],
+        ['id' => 4, 'nama' => 'Dewi Lestari', 'layanan' => 'Kartu Keluarga', 'keterangan' => 'https://layanan.contoh.go.id/berkas/kartu-keluarga/2024/11/KK-3273012345670001-revisi-ketiga.pdf'],
+        ['id' => 5, 'nama' => 'Rudi Hartono', 'layanan' => 'Surat Keterangan Usaha', 'keterangan' => ''],
+    ];
+    // Isi sel rata kiri seperti judulnya (isi sel ikut posisi judul di semua contoh halaman ini).
+    $catatanColumns = [
+        ['key' => 'nama', 'header' => 'Nama', 'align' => 'left', 'emphasis' => true],
+        ['key' => 'layanan', 'header' => 'Layanan', 'align' => 'left'],
+        ['key' => 'keterangan', 'header' => 'Keterangan', 'align' => 'left', 'max-width' => '16rem'],
+    ];
+
     $autoRows = [
         ['id' => 1, 'namaLayanan' => 'Pembuatan KTP', 'jenis_layanan' => 'Kependudukan', 'estimasiHari' => 3, 'aktif' => true],
         ['id' => 2, 'namaLayanan' => 'Akta Kelahiran', 'jenis_layanan' => 'Pencatatan Sipil', 'estimasiHari' => 7, 'aktif' => true],
@@ -51,6 +68,7 @@
         ['emphasis', 'bool', 'false', 'Teks lebih gelap, biasanya untuk kolom utama seperti nama.'],
         ['width', 'string', 'null', 'Lebar kolom, mis. "12rem".'],
         ['min-width', 'string', 'null', 'Lebar paling kecil kolom.'],
+        ['max-width', 'string', 'null', 'Lebar paling besar isi kolom, mis. lebar dari desain. Teks yang lebih panjang turun baris, paling banyak 2 baris, lalu dipotong "…". Teks lengkap muncul saat kursor diarahkan. Tidak berlaku untuk kolom actions, image, dan file.'],
         ['hideable', 'bool', 'true', 'Kolom bisa disembunyikan lewat Filter Data. Isi false untuk kolom yang harus selalu tampil.'],
         ['wrap', 'bool', 'false', 'Izinkan teks turun baris, mis. untuk alamat panjang.'],
     ];
@@ -133,6 +151,7 @@
             'sort' => 'Sorting',
             'filter' => 'Filter kolom',
             'scroll' => 'Scroll',
+            'lebar-maksimum' => 'Lebar maksimum',
             'otomatis' => 'Kolom otomatis',
             'server' => 'Data server',
             'playground' => 'Playground',
@@ -646,6 +665,41 @@
                     selectable
                     ⟨dark-mode⟩
                 />
+                @endverbatim
+            </x-docs.code>
+        </x-docs.section>
+
+        <x-docs.section id="lebar-maksimum" title="Lebar maksimum">
+            <x-docs.lead>
+                Isi <span class="{{ $hl }}">max-width</span> di kolom dengan lebar kolom dari desain. Kolomnya tidak akan lebih
+                lebar dari itu.
+            </x-docs.lead>
+            <ul class="{{ $points }}">
+                <li>Teks yang lebih panjang turun baris, paling banyak 2 baris.</li>
+                <li>Lebih dari 2 baris, sisanya dipotong dengan "…". Arahkan kursor ke sel untuk melihat teks lengkapnya.</li>
+                <li>Tidak berlaku untuk kolom <span class="{{ $hl }}">actions</span>, <span class="{{ $hl }}">image</span>, dan <span class="{{ $hl }}">file</span>.</li>
+            </ul>
+            <x-docs.lead>
+                Di contoh ini kolom Keterangan dibatasi 16rem. Isinya dari atas ke bawah: teks pendek,
+                teks yang pas 2 baris, teks panjang yang dipotong, alamat berkas tanpa spasi, dan isi
+                kosong.
+            </x-docs.lead>
+
+            <div class="mb-4">
+                <x-ceplok::table :columns="$catatanColumns" :data="$catatanRows" row-key="id" :dark-mode="$docsDark" />
+            </div>
+
+            <x-docs.code>
+                @verbatim
+                @php
+                    $columns = [
+                        ['key' => 'nama', 'header' => 'Nama', 'emphasis' => true],
+                        ['key' => 'layanan', 'header' => 'Layanan'],
+                        ['key' => 'keterangan', 'header' => 'Keterangan', ⟦'max-width'⟧ => '16rem'],
+                    ];
+                @endphp
+
+                <x-ceplok::table :columns="$columns" :data="$rows" row-key="id"⟨ dark-mode⟩ />
                 @endverbatim
             </x-docs.code>
         </x-docs.section>

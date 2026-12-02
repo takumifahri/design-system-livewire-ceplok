@@ -192,6 +192,17 @@ class PagesTest extends TestCase
     }
 
     /** @param  array<string, string>  $cookies */
+    public function test_pemilih_font_typography_sama_dengan_kontrol_playground(): void
+    {
+        $dom = $this->page(route('foundations.typography'));
+        $group = $this->find($dom, '[aria-label="Pilih font"]');
+
+        // Label kontrol "Typography"; peran tiap font ada di deskripsi halaman, bukan di pilihan.
+        $this->assertSame('Typography', trim($group->closest('div.mt-2')->previousElementSibling->textContent));
+        $this->assertSame(['Lato', 'Inter', 'Arial'], array_map(fn ($b) => trim($b->textContent), iterator_to_array($group->querySelectorAll('button'))));
+        $this->assertNull($dom->querySelector('[aria-label="Pratinjau font"]'));
+    }
+
     private function page(string $url, array $cookies = []): HTMLDocument
     {
         foreach ($cookies as $name => $value) {

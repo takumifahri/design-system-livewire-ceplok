@@ -58,6 +58,12 @@ new class extends Component
 
     public TableAlign $headerAlign = TableAlign::Left;
 
+    /** `align` setiap kolom, terpisah dari `headerAlign`, sama dengan kontrol "Align" di React. */
+    public TableAlign $align = TableAlign::Left;
+
+    /** `max-width` kolom Catatan: Ya = 2 baris lalu "…", Tidak = melebar satu baris. */
+    public bool $maxWidth = true;
+
     /** @var array{key: string, direction: string}|null */
     public ?array $sort = null;
 
@@ -143,6 +149,19 @@ new class extends Component
         $this->selected = array_values(array_diff($this->selected, [$id]));
     }
 
+    /**
+     * Catatan bergantian per baris, untuk mencoba `max-width`: pendek (1 baris),
+     * pas 2 baris, panjang (dipotong "…"), alamat tanpa spasi (dipatahkan lalu
+     * "…"), dan kosong ("—"). Sama dengan contohCatatan di docs React.
+     */
+    public const CONTOH_CATATAN = [
+        'Berkas lengkap.',
+        'Fotokopi KK belum dilegalisir, mohon legalisir di kelurahan.',
+        'Surat pengantar RT dan RW sudah diterima, tetapi surat keterangan pindah dari daerah asal belum dilampirkan. Pengajuan ditunda sampai berkas dilengkapi dalam 14 hari kerja.',
+        'https://layanan.contoh.go.id/berkas/kartu-keluarga/2024/11/KK-3273012345670001-revisi-ketiga.pdf',
+        '',
+    ];
+
     /** Data contoh yang sama setiap kali dibuat. @return list<array<string, mixed>> */
     public static function pengajuan(int $count): array
     {
@@ -167,6 +186,7 @@ new class extends Component
                 'waktu' => $time,
                 'dokumen' => sprintf('berkas-%04d.png', $i + 1),
                 'status' => $status[$i % count($status)],
+                'catatan' => self::CONTOH_CATATAN[$i % count(self::CONTOH_CATATAN)],
             ];
         }, range(0, $count - 1));
     }
@@ -176,23 +196,25 @@ new class extends Component
     {
         $badge = ['Disetujui' => 'success', 'Diproses' => 'warning', 'Ditolak' => 'danger'];
         $style = $this->iconSize === TableActionIconSize::Base ? [] : ['icon-size' => $this->iconSize->value];
-        $nama = ['key' => 'nama', 'header' => 'Nama', 'align' => 'left', 'emphasis' => true, 'sortable' => true, 'sort-resettable' => false];
-        $email = ['key' => 'email', 'header' => 'Email', 'align' => 'left'];
+        $align = $this->align->value;
+        $nama = ['key' => 'nama', 'header' => 'Nama', 'align' => $align, 'emphasis' => true, 'sortable' => true, 'sort-resettable' => false];
+        $email = ['key' => 'email', 'header' => 'Email', 'align' => $align];
 
         return [
             ...($this->grouped ? [['key' => 'pemohon', 'header' => 'Pemohon', 'children' => [$nama, $email]]] : [$nama, $email]),
-            ['key' => 'layanan', 'header' => 'Layanan', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false],
-            ['key' => 'tanggal', 'header' => 'Tanggal', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false, 'sort-value' => fn ($row) => $row['waktu']],
-            ['key' => 'dokumen', 'header' => 'Dokumen', 'align' => 'left', 'image' => [
+            ['key' => 'layanan', 'header' => 'Layanan', 'align' => $align, 'sortable' => true, 'sort-resettable' => false],
+            ['key' => 'tanggal', 'header' => 'Tanggal', 'align' => $align, 'sortable' => true, 'sort-resettable' => false, 'sort-value' => fn ($row) => $row['waktu']],
+            ['key' => 'dokumen', 'header' => 'Dokumen', 'align' => $align, 'image' => [
                 'src' => fn ($row) => asset('images/Placeholder/'.((($row['id'] - 1) % 5) + 1).'.png'),
                 'alt' => fn ($row) => 'Dokumen '.$row['nama'],
                 'caption' => fn ($row) => $row['dokumen'],
                 'preview' => $this->preview,
             ]],
-            ['key' => 'status', 'header' => 'Status', 'align' => 'left', 'cell' => fn ($row) => new HtmlString(
+            ['key' => 'status', 'header' => 'Status', 'align' => $align, 'cell' => fn ($row) => new HtmlString(
                 Blade::render('<x-ceplok::badge :variant="$v">{{ $s }}</x-ceplok::badge>', ['v' => $badge[$row['status']], 's' => $row['status']]),
             )],
-            ...($this->rowActions ? [['key' => 'aksi', 'header' => 'Aksi', 'hideable' => false, 'actions' => [
+            ['key' => 'catatan', 'header' => 'Catatan', 'align' => $align] + ($this->maxWidth ? ['max-width' => '16rem'] : []),
+            ...($this->rowActions ? [['key' => 'aksi', 'header' => 'Aksi', 'align' => $align, 'hideable' => false, 'actions' => [
                 ['key' => 'ubah', 'icon' => 'ceplok-s-edit', 'label' => 'Ubah', 'theme' => 'yellow'] + $style,
                 ['key' => 'unduh', 'icon' => 'ceplok-s-download', 'label' => 'Unduh'] + $style,
                 ['key' => 'cetak', 'icon' => 'ceplok-s-printer', 'label' => 'Cetak', 'theme' => 'green'] + $style,
@@ -221,6 +243,8 @@ new class extends Component
     {
         $style = $this->iconSize === TableActionIconSize::Base ? '' : ", ⟦'icon-size'⟧ => '{$this->iconSize->value}'";
         $darkModal = $this->mode === 'dark' ? ' ⟦dark-mode⟧' : '';
+        // Setiap kolom menuliskan `align`, sama dengan cuplikan React.
+        $a = "'align' => '{$this->align->value}'";
 
         return implode("\n", array_filter([
             '@php',
@@ -228,19 +252,20 @@ new class extends Component
             ...($this->grouped
                 ? [
                     "        ['key' => 'pemohon', 'header' => 'Pemohon', ⟦'children'⟧ => [",
-                    "            ['key' => 'nama', 'header' => 'Nama', 'sortable' => true, 'emphasis' => true],",
-                    "            ['key' => 'email', 'header' => 'Email'],",
+                    "            ['key' => 'nama', 'header' => 'Nama', {$a}, 'sortable' => true, 'emphasis' => true],",
+                    "            ['key' => 'email', 'header' => 'Email', {$a}],",
                     '        ]],',
                 ]
                 : [
-                    "        ['key' => 'nama', 'header' => 'Nama', 'sortable' => true, 'emphasis' => true],",
-                    "        ['key' => 'email', 'header' => 'Email'],",
+                    "        ['key' => 'nama', 'header' => 'Nama', {$a}, 'sortable' => true, 'emphasis' => true],",
+                    "        ['key' => 'email', 'header' => 'Email', {$a}],",
                 ]),
-            "        ['key' => 'layanan', 'header' => 'Layanan', 'sortable' => true],",
-            "        ['key' => 'tanggal', 'header' => 'Tanggal', 'sortable' => true, 'sort-value' => fn (\$row) => \$row->created_at->timestamp],",
-            "        ['key' => 'dokumen', 'header' => 'Dokumen', 'image' => ['src' => fn (\$row) => \$row->dokumen_url".($this->preview ? '' : ", ⟦'preview'⟧ => false").']],',
-            "        ['key' => 'status', 'header' => 'Status', 'cell' => fn (\$row) => view('pengajuan.status', ['row' => \$row])],",
-            $this->rowActions ? "        ['key' => 'aksi', 'header' => 'Aksi', 'hideable' => false, ⟦'actions'⟧ => [" : null,
+            "        ['key' => 'layanan', 'header' => 'Layanan', {$a}, 'sortable' => true],",
+            "        ['key' => 'tanggal', 'header' => 'Tanggal', {$a}, 'sortable' => true, 'sort-value' => fn (\$row) => \$row->created_at->timestamp],",
+            "        ['key' => 'dokumen', 'header' => 'Dokumen', {$a}, 'image' => ['src' => fn (\$row) => \$row->dokumen_url".($this->preview ? '' : ", ⟦'preview'⟧ => false").']],',
+            "        ['key' => 'status', 'header' => 'Status', {$a}, 'cell' => fn (\$row) => view('pengajuan.status', ['row' => \$row])],",
+            "        ['key' => 'catatan', 'header' => 'Catatan', {$a}".($this->maxWidth ? ", ⟦*'max-width'⟧ => '16rem'" : '').'],',
+            $this->rowActions ? "        ['key' => 'aksi', 'header' => 'Aksi', {$a}, 'hideable' => false, ⟦'actions'⟧ => [" : null,
             $this->rowActions ? "            ['key' => 'ubah', 'icon' => 'ceplok-s-edit', 'label' => 'Ubah', 'theme' => 'yellow'{$style}]," : null,
             $this->rowActions ? "            ['key' => 'hapus', 'icon' => 'ceplok-s-trash-bin', 'label' => 'Hapus', 'theme' => 'orange'{$style}," : null,
             $this->rowActions ? "                'attributes' => fn (\$row) => ['wire:click' => \"tanyaHapus({\$row->id})\"]]," : null,
@@ -253,7 +278,8 @@ new class extends Component
             '    :data="$rows"',
             '    row-key="id"',
             $this->size === TableSize::Compact ? '    ⟦size⟧="compact"' : null,
-            $this->headerAlign === TableAlign::Left ? null : '    ⟦header-align⟧="'.$this->headerAlign->value.'"',
+            // Judul induk kolom bertingkat bawaannya di tengah, jadi "left" perlu ditulis.
+            $this->headerAlign !== TableAlign::Left || $this->grouped ? '    ⟦header-align⟧="'.$this->headerAlign->value.'"' : null,
             $this->striped ? '    ⟦striped⟧' : null,
             $this->mode === 'dark' ? '    ⟦dark-mode⟧' : null,
             $this->selectable ? '    ⟦selectable⟧' : null,
@@ -272,7 +298,7 @@ new class extends Component
             $this->toolbarActions ? "            'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']]," : null,
             $this->toolbarActions ? "            'danger' => ['label' => 'Ya, hapus data', 'attributes' => ['wire:click' => 'hapusTerpilih', 'x-on:click' => 'close()']]," : null,
             $this->toolbarActions ? '        ]">' : null,
-            $this->toolbarActions ? '            <x-slot:⟦trigger⟧ size="s" theme="orange">Hapus Data</x-slot:trigger>' : null,
+            $this->toolbarActions ? '            <x-slot:⟦trigger⟧ size="s" theme="orange" :left-icon="svg(\'ceplok-s-trash-bin\')" '.($this->selectable ? ':disabled="$selected === []"' : 'disabled').'>Hapus Data</x-slot:trigger>' : null,
             $this->toolbarActions ? '            <p>Apakah anda yakin ingin menghapus data terpilih?</p>' : null,
             $this->toolbarActions ? '        </x-ceplok::modal>' : null,
             $this->toolbarActions ? '    </x-slot:actions>' : null,
@@ -358,61 +384,68 @@ new class extends Component
 
         @php
             // Label, urutan, dan pilihannya sama dengan Playground Table di docs React.
-            $onOff = [['value' => true, 'label' => 'On'], ['value' => false, 'label' => 'Off']];
+            $alignOptions = [['value' => 'left', 'label' => 'Left'], ['value' => 'center', 'label' => 'Center'], ['value' => 'right', 'label' => 'Right']];
             $adaTidakAda = [['value' => true, 'label' => 'Ada'], ['value' => false, 'label' => 'Tidak ada']];
+            $yaTidak = [['value' => true, 'label' => 'Ya'], ['value' => false, 'label' => 'Tidak']];
         @endphp
 
         <x-docs.controls>
             <x-docs.control label="Tampilan">
-                <x-docs.segmented label="Pilih mode" model="mode" :value="$mode" :options="[['value' => 'light', 'label' => 'Light'], ['value' => 'dark', 'label' => 'Dark']]" />
+                <x-docs.segmented label="Pilih tampilan" model="mode" :value="$mode" :options="[['value' => 'light', 'label' => 'Light'], ['value' => 'dark', 'label' => 'Dark']]" />
             </x-docs.control>
-            <x-docs.control label="Tampilan">
-                <x-docs.segmented label="Pilih tampilan" model="view" :value="$view" :options="[['value' => 'desktop', 'label' => 'Desktop'], ['value' => 'mobile', 'label' => 'Mobile']]" />
+            <x-docs.control label="Platform">
+                <x-docs.segmented label="Pilih platform" model="view" :value="$view" :options="[['value' => 'mobile', 'label' => 'Mobile'], ['value' => 'desktop', 'label' => 'Desktop']]" />
             </x-docs.control>
             <x-docs.control label="Jumlah data">
-                <x-docs.segmented label="Jumlah data" model="count" :value="$count" :options="array_map(fn ($n) => ['value' => $n, 'label' => (string) $n], [50, 100, 1000])" />
+                <x-docs.segmented label="Pilih jumlah data" model="count" :value="$count" :options="array_map(fn ($n) => ['value' => $n, 'label' => (string) $n], [50, 100, 1000])" />
             </x-docs.control>
             <x-docs.control label="Size">
                 <x-docs.segmented label="Pilih size" model="size" :value="$size" :options="[['value' => 'normal', 'label' => 'Normal'], ['value' => 'compact', 'label' => 'Compact']]" />
             </x-docs.control>
-            <x-docs.control label="Rata judul">
-                <x-docs.segmented label="Rata judul kolom" model="headerAlign" :value="$headerAlign" :options="[['value' => 'left', 'label' => 'Left'], ['value' => 'center', 'label' => 'Center'], ['value' => 'right', 'label' => 'Right']]" />
+            <x-docs.control label="Header align">
+                <x-docs.segmented label="Pilih header align" model="headerAlign" :value="$headerAlign" :options="$alignOptions" />
             </x-docs.control>
-            <x-docs.control label="Baris zebra">
-                <x-docs.segmented label="Baris zebra" model="striped" :value="$striped" :options="$onOff" />
+            <x-docs.control label="Align">
+                <x-docs.segmented label="Pilih align isi sel" model="align" :value="$align" :options="$alignOptions" />
             </x-docs.control>
-            <x-docs.control label="Checkbox baris">
-                <x-docs.segmented label="Checkbox baris" model="selectable" :value="$selectable" :options="$adaTidakAda" />
+            <x-docs.control label="Max width">
+                <x-docs.segmented label="Pakai max width di kolom Catatan" model="maxWidth" :value="$maxWidth" :options="$yaTidak" />
+            </x-docs.control>
+            <x-docs.control label="Striped">
+                <x-docs.segmented label="Pakai baris zebra" model="striped" :value="$striped" :options="$yaTidak" />
+            </x-docs.control>
+            <x-docs.control label="Selectable">
+                <x-docs.segmented label="Tampilkan checkbox baris" model="selectable" :value="$selectable" :options="$adaTidakAda" />
             </x-docs.control>
             <x-docs.control label="Search">
-                <x-docs.segmented label="Search" model="search" :value="$search" :options="$adaTidakAda" />
+                <x-docs.segmented label="Tampilkan search" model="search" :value="$search" :options="$adaTidakAda" />
             </x-docs.control>
             <x-docs.control label="Filter">
-                <x-docs.segmented label="Filter" model="filter" :value="$filter" :options="$adaTidakAda" />
+                <x-docs.segmented label="Tampilkan filter" model="filter" :value="$filter" :options="$adaTidakAda" />
             </x-docs.control>
-            <x-docs.control label="Tombol Tambah & Hapus">
-                <x-docs.segmented label="Tombol Tambah dan Hapus Data" model="toolbarActions" :value="$toolbarActions" :options="$adaTidakAda" />
+            <x-docs.control label="Actions">
+                <x-docs.segmented label="Tampilkan tombol Tambah dan Hapus Data" model="toolbarActions" :value="$toolbarActions" :options="$adaTidakAda" />
             </x-docs.control>
             <x-docs.control label="Kolom aksi">
-                <x-docs.segmented label="Kolom aksi" model="rowActions" :value="$rowActions" :options="$adaTidakAda" />
+                <x-docs.segmented label="Tampilkan kolom aksi" model="rowActions" :value="$rowActions" :options="$adaTidakAda" />
             </x-docs.control>
             @if ($rowActions)
-                <x-docs.control label="Ukuran ikon aksi">
-                    <x-docs.segmented label="Ukuran ikon aksi" model="iconSize" :value="$iconSize" :options="[['value' => 's', 'label' => 'S'], ['value' => 'base', 'label' => 'Base'], ['value' => 'l', 'label' => 'L'], ['value' => 'xl', 'label' => 'XL']]" />
+                <x-docs.control label="Icon size">
+                    <x-docs.segmented label="Pilih icon size tombol aksi" model="iconSize" :value="$iconSize" :options="[['value' => 's', 'label' => 'S'], ['value' => 'base', 'label' => 'Base'], ['value' => 'l', 'label' => 'L'], ['value' => 'xl', 'label' => 'XL']]" />
                 </x-docs.control>
             @endif
-            <x-docs.control label="Pratinjau gambar">
-                <x-docs.segmented label="Pratinjau gambar" model="preview" :value="$preview" :options="$onOff" />
+            <x-docs.control label="Preview">
+                <x-docs.segmented label="Pakai pratinjau gambar" model="preview" :value="$preview" :options="$yaTidak" />
             </x-docs.control>
             <x-docs.control label="Kolom bertingkat">
-                <x-docs.segmented label="Kolom bertingkat" model="grouped" :value="$grouped" :options="$onOff" />
+                <x-docs.segmented label="Kelompokkan kolom Nama dan Email" model="grouped" :value="$grouped" :options="$yaTidak" />
             </x-docs.control>
             <x-docs.control label="Pagination">
-                <x-docs.segmented label="Pagination" model="paginate" :value="$paginate" :options="$adaTidakAda" />
+                <x-docs.segmented label="Tampilkan pagination" model="paginate" :value="$paginate" :options="$adaTidakAda" />
             </x-docs.control>
             @if ($paginate)
-                <x-docs.control label="Warna pagination">
-                    <x-docs.segmented label="Pilih warna pagination" model="theme" :value="$theme" :options="[['value' => 'default', 'label' => 'Default'], ['value' => 'primary', 'label' => 'Primary'], ['value' => 'purple', 'label' => 'Purple']]" />
+                <x-docs.control label="Theme pagination">
+                    <x-docs.segmented label="Pilih theme pagination" model="theme" :value="$theme" :options="[['value' => 'default', 'label' => 'Default'], ['value' => 'primary', 'label' => 'Primary'], ['value' => 'purple', 'label' => 'Purple']]" />
                 </x-docs.control>
             @endif
         </x-docs.controls>

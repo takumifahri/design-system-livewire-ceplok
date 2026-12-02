@@ -156,22 +156,22 @@ new class extends Component
     public function columns(): array
     {
         $records = [
-            ['key' => 'field1', 'header' => 'Field 1', 'sortable' => true, 'sort-resettable' => false, 'emphasis' => true],
-            ['key' => 'field2', 'header' => 'Field 2', 'sortable' => true, 'sort-resettable' => false],
-            ['key' => 'file', 'header' => 'Field 3', 'image' => [
+            ['key' => 'field1', 'header' => 'Field 1', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false, 'emphasis' => true],
+            ['key' => 'field2', 'header' => 'Field 2', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false],
+            ['key' => 'file', 'header' => 'Field 3', 'align' => 'left', 'image' => [
                 'src' => fn ($row) => self::image($row['id']),
                 'alt' => fn ($row) => $row['file'],
                 'caption' => fn ($row) => $row['file'],
             ]],
-            ['key' => 'status', 'header' => 'Field 4', 'cell' => fn ($row) => self::badge($row['status'], $row['field1'])],
-            ['key' => 'aksi', 'header' => 'Field 5', 'actions' => self::rowActions(), 'hideable' => false],
+            ['key' => 'status', 'header' => 'Field 4', 'align' => 'left', 'cell' => fn ($row) => self::badge($row['status'], $row['field1'])],
+            ['key' => 'aksi', 'header' => 'Field 5', 'align' => 'left', 'actions' => self::rowActions(), 'hideable' => false],
         ];
         $orderBadge = ['Delivered' => 'success', 'Process' => 'warning', 'Canceled' => 'danger'];
 
         return match ($this->example) {
             'states' => array_slice($records, 0, 3),
             'compact', 'filter' => [
-                ['key' => 'kode', 'header' => 'ID', 'sortable' => true, 'sort-resettable' => false, 'sort-value' => fn ($row) => (int) substr($row['kode'], 1)],
+                ['key' => 'kode', 'header' => 'ID', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false, 'sort-value' => fn ($row) => (int) substr($row['kode'], 1)],
                 ['key' => 'gambar', 'header' => 'Gambar', 'align' => 'left', 'image' => ['src' => fn ($row) => self::image($row['id']), 'alt' => fn ($row) => 'Produk '.$row['kode']]],
                 ['key' => 'customer', 'header' => 'Customer', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false],
                 ['key' => 'tanggal', 'header' => 'Date', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false, 'sort-value' => function ($row) {
@@ -182,27 +182,27 @@ new class extends Component
                 ['key' => 'jumlah', 'header' => 'Amount', 'align' => 'left', 'cell' => fn ($row) => 'Rp.'.number_format($row['jumlah'])],
                 ['key' => 'pembayaran', 'header' => 'Payment Mode', 'align' => 'left'],
                 ['key' => 'status', 'header' => 'Status', 'align' => 'left', 'cell' => fn ($row) => self::badge($orderBadge[$row['status']], $row['status'])],
-                ['key' => 'aksi', 'header' => 'Action', 'actions' => self::rowActions(), 'hideable' => false],
+                ['key' => 'aksi', 'header' => 'Action', 'align' => 'left', 'actions' => self::rowActions(), 'hideable' => false],
             ],
             'actions' => [
                 ['key' => 'nama', 'header' => 'Nama', 'emphasis' => true, 'align' => 'left'],
                 ['key' => 'email', 'header' => 'Email', 'align' => 'left'],
-                ['key' => 'aksi', 'header' => 'Aksi', 'actions' => [
+                ['key' => 'aksi', 'header' => 'Aksi', 'align' => 'left', 'actions' => [
                     ['key' => 'detail', 'icon' => 'ceplok-s-eye', 'label' => 'Lihat detail', 'show-label' => true, 'variant' => 'outline'],
                     ['key' => 'hapus', 'icon' => 'ceplok-s-trash-bin', 'label' => 'Hapus', 'theme' => 'orange', 'disabled' => fn ($row) => $row['id'] === 1],
                 ]],
             ],
             'align' => [
                 ['key' => 'nama', 'header' => 'Kiri (bawaan)', 'emphasis' => true, 'align' => 'left'],
-                ['key' => 'tempatLahir', 'header' => 'Tengah', 'header-align' => 'center'],
+                ['key' => 'tempatLahir', 'header' => 'Tengah', 'align' => 'center', 'header-align' => 'center'],
                 ['key' => 'telepon', 'header' => 'Kanan', 'align' => 'right'],
             ],
             'image' => [
-                ['key' => 'field1', 'header' => 'Nama', 'emphasis' => true],
-                ['key' => 'file', 'header' => 'Dengan pratinjau', 'image' => [
+                ['key' => 'field1', 'header' => 'Nama', 'align' => 'left', 'emphasis' => true],
+                ['key' => 'file', 'header' => 'Dengan pratinjau', 'align' => 'left', 'image' => [
                     'src' => fn ($row) => self::image($row['id']), 'alt' => fn ($row) => $row['file'], 'caption' => fn ($row) => $row['file'],
                 ]],
-                ['key' => 'tanpa', 'header' => 'Tanpa pratinjau', 'image' => [
+                ['key' => 'tanpa', 'header' => 'Tanpa pratinjau', 'align' => 'left', 'image' => [
                     'src' => fn ($row) => self::image($row['id']), 'alt' => fn ($row) => $row['file'], 'caption' => fn ($row) => $row['file'], 'preview' => false,
                 ]],
             ],
@@ -213,14 +213,14 @@ new class extends Component
             ],
             'group' => [
                 ['key' => 'nama', 'header' => 'Nama', 'children' => [
-                    ['key' => 'namaAwal', 'header' => 'Nama Awal', 'emphasis' => true, 'sortable' => true],
-                    ['key' => 'namaAkhir', 'header' => 'Nama Akhir', 'emphasis' => true, 'sortable' => true],
+                    ['key' => 'namaAwal', 'header' => 'Nama Awal', 'align' => 'left', 'emphasis' => true, 'sortable' => true],
+                    ['key' => 'namaAkhir', 'header' => 'Nama Akhir', 'align' => 'left', 'emphasis' => true, 'sortable' => true],
                 ]],
                 ['key' => 'kelahiran', 'header' => 'Kelahiran', 'children' => [
-                    ['key' => 'tempatLahir', 'header' => 'Tempat'],
-                    ['key' => 'tanggalLahir', 'header' => 'Tanggal'],
+                    ['key' => 'tempatLahir', 'header' => 'Tempat', 'align' => 'left'],
+                    ['key' => 'tanggalLahir', 'header' => 'Tanggal', 'align' => 'left'],
                 ]],
-                ['key' => 'email', 'header' => 'Email'],
+                ['key' => 'email', 'header' => 'Email', 'align' => 'left'],
             ],
             'sort' => [
                 // Bawaan: naik → turun → tanpa urutan.
@@ -236,22 +236,22 @@ new class extends Component
             ],
             'scroll' => [
                 ...array_map(fn (array $c) => $c + ['align' => 'left'], [
-                    ['key' => 'nama', 'header' => 'Nama', 'emphasis' => true],
-                    ['key' => 'tempatLahir', 'header' => 'Tempat Lahir'],
-                    ['key' => 'tanggalLahir', 'header' => 'Tanggal Lahir'],
-                    ['key' => 'alamat', 'header' => 'Alamat'],
-                    ['key' => 'kecamatan', 'header' => 'Kecamatan'],
-                    ['key' => 'kota', 'header' => 'Kota'],
-                    ['key' => 'provinsi', 'header' => 'Provinsi'],
-                    ['key' => 'telepon', 'header' => 'Telepon'],
-                    ['key' => 'email', 'header' => 'Email'],
+                    ['key' => 'nama', 'header' => 'Nama', 'align' => 'left', 'emphasis' => true],
+                    ['key' => 'tempatLahir', 'header' => 'Tempat Lahir', 'align' => 'left'],
+                    ['key' => 'tanggalLahir', 'header' => 'Tanggal Lahir', 'align' => 'left'],
+                    ['key' => 'alamat', 'header' => 'Alamat', 'align' => 'left'],
+                    ['key' => 'kecamatan', 'header' => 'Kecamatan', 'align' => 'left'],
+                    ['key' => 'kota', 'header' => 'Kota', 'align' => 'left'],
+                    ['key' => 'provinsi', 'header' => 'Provinsi', 'align' => 'left'],
+                    ['key' => 'telepon', 'header' => 'Telepon', 'align' => 'left'],
+                    ['key' => 'email', 'header' => 'Email', 'align' => 'left'],
                 ]),
-                ['key' => 'aksi', 'header' => 'Aksi', 'actions' => self::rowActions()],
+                ['key' => 'aksi', 'header' => 'Aksi', 'align' => 'left', 'actions' => self::rowActions()],
             ],
             'server' => [
                 ['key' => 'field1', 'header' => 'Field 1', 'sortable' => true, 'emphasis' => true, 'align' => 'left'],
                 ['key' => 'field2', 'header' => 'Field 2', 'sortable' => true, 'align' => 'left'],
-                ['key' => 'status', 'header' => 'Status', 'sortable' => true, 'cell' => fn ($row) => self::badge($row['status'], $row['status'])],
+                ['key' => 'status', 'header' => 'Status', 'align' => 'left', 'sortable' => true, 'cell' => fn ($row) => self::badge($row['status'], $row['status'])],
             ],
             default => $records,
         };
@@ -264,7 +264,7 @@ new class extends Component
 
         return match ($this->example) {
             'states' => [],
-            'compact', 'filter' => array_values(array_filter(self::orders(), fn ($row) => str_contains($row['kode'], $q) || str_contains(mb_strtolower($row['customer']), $q))),
+            'compact', 'filter' => array_values(array_filter(self::orders(), fn ($row) => ! in_array($row['id'], $this->deleted, true) && (str_contains($row['kode'], $q) || str_contains(mb_strtolower($row['customer']), $q)))),
             'zebra' => array_slice(self::records(), 0, 6),
             'dark' => array_values(array_filter(array_slice(self::records(), 0, 12), fn ($row) => str_contains(mb_strtolower($row['field1']), $q))),
             'normal', 'image' => array_slice(self::records(), 0, 3),
@@ -370,6 +370,8 @@ new class extends Component
                 row-key="id"
                 size="compact"
                 :dark-mode="$dark"
+                selectable
+                wire:model.live="selected"
                 :sort="$sort"
                 :search="['wire:model.live.debounce.300ms' => 'q']"
                 :filter="['default-hidden-columns' => $example === 'filter' ? ['pembayaran'] : []]"
@@ -380,7 +382,21 @@ new class extends Component
             >
                 <x-slot:actions>
                     <x-ceplok::button size="s" :left-icon="svg('ceplok-o-plus')">Tambah Data</x-ceplok::button>
-                    <x-ceplok::button size="s" theme="orange" :left-icon="svg('ceplok-s-trash-bin')">Hapus Data</x-ceplok::button>
+                    {{-- Redup sampai ada baris dicentang, lalu konfirmasi lewat Modal, sama seperti contoh Table lain. --}}
+                    <x-ceplok::modal
+                        variant="popup"
+                        aria-label="Konfirmasi hapus data"
+                        :dark-mode="$dark"
+                        :actions="[
+                            'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],
+                            'danger' => ['label' => 'Ya, hapus '.count($selected).' data', 'attributes' => ['wire:click' => 'deleteSelected', 'x-on:click' => 'close()']],
+                        ]"
+                    >
+                        <x-slot:trigger size="s" theme="orange" :left-icon="svg('ceplok-s-trash-bin')" :disabled="$selected === []">Hapus Data</x-slot:trigger>
+                        <div class="text-center">
+                            <p class="mx-auto max-w-xs text-body font-medium text-content-subtle">Apakah anda yakin ingin menghapus {{ count($selected) }} data terpilih?</p>
+                        </div>
+                    </x-ceplok::modal>
                 </x-slot:actions>
             </x-ceplok::table>
             @break

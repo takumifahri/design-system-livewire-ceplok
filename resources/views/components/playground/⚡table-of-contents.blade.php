@@ -164,11 +164,11 @@ new class extends Component
             </x-docs.control>
             <x-docs.control label="Platform">
                 <x-docs.segmented label="Pilih platform" model="mobile" :value="$mobile" :options="[
-                    ['value' => false, 'label' => 'Desktop'],
                     ['value' => true, 'label' => 'Mobile'],
+                    ['value' => false, 'label' => 'Desktop'],
                 ]" />
             </x-docs.control>
-            <x-docs.control label="Judul">
+            <x-docs.control label="Title">
                 {{-- Di Mobile judul daftar isi sudah menjadi tombol lipat di menu navbar. --}}
                 <x-docs.segmented label="Tampilkan judul" model="judul" :value="$judul" :disabled="$mobile" :options="[
                     ['value' => true, 'label' => 'Ada'],
@@ -176,9 +176,9 @@ new class extends Component
                 ]" />
             </x-docs.control>
             <x-docs.control label="Anchor">
-                <x-docs.segmented label="Entri berupa anchor" model="anchor" :value="$anchor" :options="[
-                    ['value' => true, 'label' => 'Ada'],
-                    ['value' => false, 'label' => 'Tidak ada'],
+                <x-docs.segmented label="Pakai anchor" model="anchor" :value="$anchor" :options="[
+                    ['value' => true, 'label' => 'Ya'],
+                    ['value' => false, 'label' => 'Tidak'],
                 ]" />
             </x-docs.control>
         </x-docs.controls>

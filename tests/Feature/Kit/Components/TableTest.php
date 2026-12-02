@@ -365,6 +365,49 @@ class TableTest extends TestCase
         $this->assertHasClasses($this->find($dom, 'button[aria-label="Hapus"]'), 'bg-orange-600 text-white');
     }
 
+    public function test_max_width_membatasi_isi_dua_baris_dengan_title(): void
+    {
+        $columns = <<<'PHP'
+            [
+                ['key' => 'catatan', 'header' => 'Catatan', 'max-width' => '16rem'],
+                ['key' => 'status', 'header' => 'Status', 'max-width' => '10rem', 'cell' => fn ($row) => new \Illuminate\Support\HtmlString('<b>'.$row['status'].'</b>')],
+                ['key' => 'nama', 'header' => 'Nama'],
+            ]
+            PHP;
+        $dom = $this->dom('<x-ceplok::table :columns="'.$columns.'" :data="[[\'id\' => 1, \'catatan\' => \'Berkas lengkap.\', \'status\' => \'Aktif\', \'nama\' => \'Budi\']]" row-key="id" />');
+        [$catatan, $status, $nama] = $this->all($dom, 'tbody td');
+
+        // Batasnya di pembungkus, bukan di <td>; teks biasa disalin ke `title`.
+        $clamp = $this->find($catatan, 'div');
+        $this->assertHasClasses($clamp, 'line-clamp-2 whitespace-normal break-words');
+        $this->assertSame('max-width: 16rem', $clamp->getAttribute('style'));
+        $this->assertSame('Berkas lengkap.', $clamp->getAttribute('title'));
+        $this->assertStringNotContainsString('max-width', (string) $catatan->getAttribute('style'));
+
+        // Isi berupa elemen tetap dibatasi, tapi tanpa `title`.
+        $this->assertSame('max-width: 10rem', $this->find($status, 'div.line-clamp-2')->getAttribute('style'));
+        $this->assertFalse($this->find($status, 'div.line-clamp-2')->hasAttribute('title'));
+
+        // Tanpa `max-width` tidak dibungkus.
+        $this->assertNull($nama->querySelector('div'));
+        $this->assertSame('Budi', trim($nama->textContent));
+    }
+
+    public function test_max_width_tidak_berlaku_untuk_actions_image_dan_file(): void
+    {
+        $columns = <<<'PHP'
+            [
+                ['key' => 'aksi', 'header' => 'Aksi', 'max-width' => '5rem', 'actions' => [['key' => 'lihat', 'icon' => 'ceplok-s-eye', 'label' => 'Lihat']]],
+                ['key' => 'foto', 'header' => 'Foto', 'max-width' => '5rem', 'image' => ['src' => fn ($row) => '/a.png']],
+                ['key' => 'berkas', 'header' => 'Berkas', 'max-width' => '5rem', 'file' => ['name' => fn ($row) => 'a.pdf', 'href' => fn ($row) => '/a.pdf']],
+            ]
+            PHP;
+        $dom = $this->dom('<x-ceplok::table :columns="'.$columns.'" :data="[[\'id\' => 1]]" row-key="id" />');
+
+        $this->assertNull($dom->querySelector('tbody .line-clamp-2'));
+        $this->assertNull($dom->querySelector('tbody [style*="max-width"]'));
+    }
+
     public function test_kolom_gambar_dan_berkas(): void
     {
         $columns = <<<'PHP'

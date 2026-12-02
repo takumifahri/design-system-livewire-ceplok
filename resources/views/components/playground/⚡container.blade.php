@@ -148,22 +148,23 @@ new class extends Component
 
         <x-docs.controls :fonts="false">
             <x-docs.control label="Tampilan">
-                <x-docs.segmented label="Pilih mode" model="dark" :value="$dark" :options="[
-                    ['value' => false, 'label' => 'Terang'],
-                    ['value' => true, 'label' => 'Gelap'],
+                <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
+                    ['value' => false, 'label' => 'Light'],
+                    ['value' => true, 'label' => 'Dark'],
                 ]" />
             </x-docs.control>
-            <x-docs.control label="Varian">
+            <x-docs.control label="Size">
+                {{-- Nilai prop dengan huruf kapital di awal: Prose, Default, Wide, Full. --}}
                 <x-docs.segmented
-                    label="Pilih varian lebar container"
+                    label="Pilih size"
                     model="size"
                     :value="$size"
-                    :options="collect(ContainerSize::cases())->map(fn ($case) => ['value' => $case->value, 'label' => $case->value])->all()"
+                    :options="collect(ContainerSize::cases())->map(fn ($case) => ['value' => $case->value, 'label' => ucfirst($case->value)])->all()"
                 />
             </x-docs.control>
 
-            <x-docs.control label="Lebar">
-                <x-docs.segmented label="Pilih lebar container" model="view" :value="$view" :options="[
+            <x-docs.control label="Platform">
+                <x-docs.segmented label="Pilih platform" model="view" :value="$view" :options="[
                     ['value' => 'mobile', 'label' => 'Mobile'],
                     ['value' => 'desktop', 'label' => 'Desktop'],
                     ['value' => 'custom', 'label' => 'Custom'],
@@ -172,7 +173,7 @@ new class extends Component
 
 
             @if ($view === 'custom')
-                <x-docs.control label="Lebar Custom">
+                <x-docs.control label="Lebar custom">
                     <div class="flex flex-wrap items-center gap-3">
                         <input
                             type="range"
@@ -182,7 +183,7 @@ new class extends Component
                             x-bind:value="custom"
                             x-on:input="custom = clamp($event.target.value)"
                             aria-label="Geser lebar container"
-                            class="h-1.5 w-40 cursor-pointer appearance-none rounded-full bg-border accent-primary-600"
+                            class="h-1.5 w-40 cursor-pointer appearance-none rounded-full bg-border accent-primary-600 dark:bg-gray-700"
                         >
                         <label class="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-1.5 dark:border-gray-700 dark:bg-gray-800">
                             <input

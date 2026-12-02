@@ -97,11 +97,14 @@
             ]"
         >
             <x-slot:actions>
-                <x-docs.segmented alpine label="Pratinjau font" model="font" :value="$initial" :options="[
-                    ['value' => 'sans', 'label' => 'Lato · utama'],
-                    ['value' => 'alt', 'label' => 'Inter · alternatif'],
-                    ['value' => 'alt2', 'label' => 'Arial · alternatif 2'],
-                ]" />
+                {{-- Label dan pilihannya sama dengan kontrol Typography di Playground; peran tiap font ada di deskripsi. --}}
+                <x-docs.control label="Typography">
+                    <x-docs.segmented alpine label="Pilih font" model="font" :value="$initial" :options="[
+                        ['value' => 'sans', 'label' => 'Lato'],
+                        ['value' => 'alt', 'label' => 'Inter'],
+                        ['value' => 'alt2', 'label' => 'Arial'],
+                    ]" />
+                </x-docs.control>
             </x-slot:actions>
 
             {{-- Seluruh isi ikut font terpilih supaya perbandingannya utuh. --}}
