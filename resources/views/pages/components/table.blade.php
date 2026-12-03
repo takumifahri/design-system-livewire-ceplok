@@ -785,13 +785,14 @@
         </x-docs.section>
 
         <x-docs.section id="server" title="Data server">
+            {{-- Susunan dan kalimatnya mengikuti docs React; nama prop dan event memakai padanan Livewire. --}}
             <x-docs.lead>
                 Ada dua cara memberi data ke Table. Bedanya ada di siapa yang mengurutkan dan
-                membagi data per halaman: Table sendiri, atau database.
+                membagi data per halaman: Table sendiri, atau server.
             </x-docs.lead>
             <ul class="{{ $points }}">
-                <li><b>Bawaan:</b> kirim <b>semua</b> data sekaligus. Table yang mengurutkan dan membagi per halaman sesuai <span class="{{ $hl }}">sort</span> dan <span class="{{ $hl }}">pagination.page</span>.</li>
-                <li><b>Paginator atau <span class="{{ $hl }}">manual</span>:</b> kirim <b>satu halaman</b> saja. Database yang mengurutkan, mencari, dan membagi. Table hanya menampilkan.</li>
+                <li><b>Bawaan:</b> kirim <b>semua</b> data sekaligus. Table yang mengurutkan dan membagi per halaman.</li>
+                <li><b><span class="{{ $hl }}">manual</span>:</b> kirim <b>satu halaman</b> saja. Server yang mengurutkan, mencari, dan membagi. Table hanya menampilkan.</li>
             </ul>
 
             <div class="mb-6 grid gap-4 sm:grid-cols-2">
@@ -799,33 +800,44 @@
                     <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai bawaan bila</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Datanya kurang dari sekitar 1.000 baris.</li>
-                        <li>Datanya sudah berupa array kecil, mis. dari config atau satu kali query.</li>
+                        <li>Semua data sudah diambil sekaligus, mis. dari satu kali query.</li>
+                        <li>Sumber datanya tidak mendukung page, sort, atau search.</li>
                     </ul>
                 </div>
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai paginator bila</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai manual bila</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Datanya ribuan baris atau lebih.</li>
-                        <li>Datanya dari Eloquent: cukup <span class="{{ $hl }}">->paginate(10)</span>.</li>
+                        <li>Query sudah mengembalikan data per halaman, mis. Eloquent <span class="{{ $hl }}">->paginate(10)</span>.</li>
                         <li>Data berubah terus, jadi harus selalu diambil yang terbaru.</li>
                     </ul>
                 </div>
             </div>
 
-            <p class="mb-2 text-body-sm font-semibold text-gray-900 dark:text-white">Yang perlu diperhatikan</p>
+            <p class="mb-2 text-body-sm font-semibold text-gray-900 dark:text-white">Yang harus diisi saat memakai manual</p>
             <ul class="{{ $points }}">
-                <li>Isi <span class="{{ $hl }}">data</span> dengan <span class="{{ $hl }}">LengthAwarePaginator</span>. Halaman, jumlah per halaman, dan total ikut terbaca, dan <span class="{{ $hl }}">manual</span> menyala sendiri.</li>
-                <li>Tanpa paginator, pasang <span class="{{ $hl }}">manual</span> dan isi <span class="{{ $hl }}">pagination.total</span>. Tanpa total jumlah halamannya salah.</li>
-                <li>Kirim kata pencarian ke query juga. Table hanya memegang 10 baris, jadi mencari di sana hanya mencari 10 baris itu.</li>
+                <li>Pasang <span class="{{ $hl }}">manual</span>. Bila <span class="{{ $hl }}">data</span> berupa <span class="{{ $hl }}">LengthAwarePaginator</span>, <span class="{{ $hl }}">manual</span> menyala sendiri.</li>
+                <li>Isi <span class="{{ $hl }}">data</span> dengan baris halaman yang sedang tampil saja, mis. 10 baris.</li>
+                <li>Isi <span class="{{ $hl }}">pagination.total</span> dengan jumlah seluruh data dari server. Tanpa ini jumlah halamannya salah. Paginator mengisinya sendiri.</li>
+                <li>Saat user pindah halaman, event <span class="{{ $hl }}">page-change</span> dikirim. Tangkap dengan <span class="{{ $hl }}">wire:page-change</span>, lalu ambil halaman itu dari server.</li>
+                <li>Saat user klik judul kolom, event <span class="{{ $hl }}">sort-change</span> dikirim. Tangkap dengan <span class="{{ $hl }}">wire:sort-change</span>, lalu ambil data yang sudah diurutkan dari server.</li>
+                <li>Kirim kata pencarian ke server juga. Table hanya memegang 10 baris, jadi mencari di browser hanya mencari 10 baris itu.</li>
                 <li>Kembalikan ke halaman 1 setiap kali sort atau pencarian berubah.</li>
-                <li>Tunda pencarian sekitar 300ms dengan <span class="{{ $hl }}">wire:model.live.debounce.300ms</span>, supaya tidak mengirim request di setiap huruf.</li>
-                <li>Selama request berjalan, <span class="{{ $hl }}">wire:loading</span> bisa meredupkan tabel.</li>
+                <li>Tunda pencarian sekitar 300ms setelah user berhenti mengetik (<i>debounce</i>), mis. <span class="{{ $hl }}">wire:model.live.debounce.300ms</span>, supaya tidak mengirim request di setiap huruf.</li>
+                <li>Pasang <span class="{{ $hl }}">loading</span> atau <span class="{{ $hl }}">wire:loading</span> selama menunggu jawaban server.</li>
             </ul>
 
-            <x-docs.demo label="Coba sendiri: 1000 baris, satu halaman per request" class="mb-2">
+            <x-docs.demo label="Coba sendiri: 1000 baris di server, satu halaman per request" class="mb-2">
                 <livewire:playground.table-demo example="server" :dark="$docsDark" />
             </x-docs.demo>
-            <p class="mb-6 text-body-sm text-gray-500 dark:text-gray-400">Klik halaman, judul kolom, atau ketik di pencarian, lalu lihat kotak hitam di bawah tabel.</p>
+            <div class="mb-6 text-body-sm text-gray-500 dark:text-gray-400">
+                <p>Klik halaman, judul kolom, atau ketik di pencarian, lalu lihat kotak hitam di bawah tabel.</p>
+                <ul class="{{ $points }} mt-2">
+                    <li>Server hanya mengirim 10 baris setiap kali. Browser tidak pernah memegang 1000 baris.</li>
+                    <li>Matikan <b>Tunda pencarian</b>, lalu ketik "Record 12". Request terkirim naik 9, satu per huruf.</li>
+                    <li>Nyalakan lagi, lalu ketik kata yang sama. Request terkirim hanya naik 1.</li>
+                </ul>
+            </div>
 
             <x-docs.code flush>
                 @verbatim

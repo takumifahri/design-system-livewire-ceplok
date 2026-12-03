@@ -430,6 +430,28 @@ class PlaygroundTest extends TestCase
         $this->assertStringContainsString("['key' => 'catatan', 'header' => 'Catatan', 'align' => 'center'],", $this->code($dom));
     }
 
+    public function test_contoh_server_tunda_pencarian_dan_hitung_request(): void
+    {
+        $component = Livewire::test('playground.table-demo', ['example' => 'server']);
+        $dom = $this->domOf($component);
+
+        // Bawaan On: pencarian ditunda 300ms, dan request pertama sudah terhitung.
+        $this->assertTrue($this->find($dom, 'input[type="search"]')->hasAttribute('wire:model.live.debounce.300ms'));
+        $this->assertSame('On', trim($this->find($dom, '[aria-label="Tunda pencarian"] [aria-pressed="true"]')->textContent));
+        $this->assertStringContainsString('Request terkirim: 1', preg_replace('/\s+/', ' ', $dom->body->textContent));
+
+        // Pencarian, halaman, dan urutan masing-masing satu request; pencarian kembali ke halaman 1.
+        $component->set('page', 3)->assertSet('sent', 2)
+            ->set('q', 'record 12')->assertSet('sent', 3)->assertSet('page', 1)
+            ->call('sortBy', ['key' => 'field1', 'direction' => 'asc'])->assertSet('sent', 4);
+
+        // Off: setiap huruf langsung dikirim. Mengganti pilihannya sendiri bukan request data.
+        $dom = $this->domOf($component->set('debounce', false)->assertSet('sent', 4));
+        $input = $this->find($dom, 'input[type="search"]');
+        $this->assertTrue($input->hasAttribute('wire:model.live'));
+        $this->assertFalse($input->hasAttribute('wire:model.live.debounce.300ms'));
+    }
+
     public function test_contoh_compact_bercheckbox_dan_hapus_lewat_modal(): void
     {
         $component = Livewire::test('playground.table-demo', ['example' => 'compact']);

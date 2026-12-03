@@ -36,6 +36,15 @@ new class extends Component
     public array $deleted = [];
 
     /**
+     * Contoh `server`: tunda pencarian 300ms (debounce), seperti ServerTable di
+     * docs React. Off mengirim request di setiap huruf.
+     */
+    public bool $debounce = true;
+
+    /** Contoh `server`: jumlah request data ke server. Mulai dari 1, request pertama saat tabel tampil. */
+    public int $sent = 1;
+
+    /**
      * Mode gelap docs, dari halaman saat mount; request pembaruan Livewire
      * tidak membawa rutenya. Contoh `dark` selalu gelap.
      */
@@ -52,11 +61,19 @@ new class extends Component
     {
         $this->sort = $sort;
         $this->page = 1;
+        $this->sent++;
     }
 
+    /** Kata pencarian baru dikirim ke server: selalu mulai lagi dari halaman 1. */
     public function updatedQ(): void
     {
         $this->page = 1;
+        $this->sent++;
+    }
+
+    public function updatedPage(): void
+    {
+        $this->sent++;
     }
 
     public function updatedPageSize(): void
@@ -420,24 +437,64 @@ new class extends Component
             @break
 
         @case ('server')
-            <div class="space-y-3">
+            {{--
+                `pending`: ada ketikan yang masih ditahan debounce. Dipasang saat
+                mengetik dengan tunda On, dilepas begitu request komponen ini selesai
+                (hook `commit`). Tidak bisa membandingkan isi kotak cari dengan
+                $wire.q, karena wire:model langsung mengubah $wire.q di browser;
+                yang ditunda hanya request-nya. Ketikan yang tertunda juga ikut
+                terkirim bersama request berikutnya, mis. saat tunda dimatikan.
+                Ekspresi x-data sengaja tetap supaya tidak diinisialisasi ulang.
+            --}}
+            <div
+                class="space-y-3"
+                x-data="{
+                    pending: false,
+                    unhook: null,
+                    init() {
+                        this.unhook = Livewire.hook('commit', ({ component, succeed }) => {
+                            if (component.id === this.$wire.$id) succeed(() => { this.pending = false })
+                        })
+                    },
+                    destroy() {
+                        if (typeof this.unhook === 'function') this.unhook()
+                    },
+                }"
+                x-on:input="if ($event.target.type === 'search') pending = $wire.debounce"
+            >
                 {{-- Paginator Laravel membuat Table otomatis manual: halaman, jumlah per halaman, dan total ikut dari paginator. --}}
+                {{-- wire:key ikut `debounce`: atribut wire:model kotak cari berganti, jadi tabelnya dipasang ulang. --}}
                 <x-ceplok::table
+                    wire:key="server-{{ (int) $debounce }}"
                     :columns="$this->columns()"
                     :data="$this->rows()"
                     row-key="id"
                     :dark-mode="$dark"
                     :sort="$sort"
-                    :search="['wire:model.live.debounce.300ms' => 'q']"
+                    :search="[$debounce ? 'wire:model.live.debounce.300ms' : 'wire:model.live' => 'q']"
                     wire:sort-change="sortBy($event.detail.sort)"
                     wire:page-change="$set('page', $event.detail.page)"
                     wire:loading.class="opacity-60"
                 />
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-body-sm font-semibold text-gray-900 dark:text-white">Tunda pencarian 300ms</span>
+                    <x-docs.segmented label="Tunda pencarian" model="debounce" :value="$debounce" :options="[
+                        ['value' => true, 'label' => 'On'],
+                        ['value' => false, 'label' => 'Off'],
+                    ]" />
+                </div>
+
                 {{-- Kotak log sudah gelap; di mode gelap docs diberi garis supaya tidak lebur dengan latar halaman. --}}
                 <div class="space-y-1 rounded-lg border border-transparent bg-gray-900 px-4 py-2.5 font-mono text-xs text-gray-300 dark:border-gray-700">
                     <p>
+                        <span class="text-gray-500">Request terkirim: </span>
+                        <span class="font-bold text-white">{{ $sent }}</span>
+                    </p>
+                    <p>
                         <span class="text-gray-500">Request terakhir: </span>{{ $this->requestUrl() }}
-                        <span wire:loading.delay class="text-yellow-300"> · menunggu jawaban server…</span>
+                        <span x-show="pending" x-cloak class="text-yellow-300"> · menunggu user berhenti mengetik…</span>
+                        <span x-show="! pending"><span wire:loading.delay class="text-yellow-300"> · menunggu jawaban server…</span></span>
                     </p>
                 </div>
             </div>
