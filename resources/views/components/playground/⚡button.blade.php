@@ -1,5 +1,6 @@
 <?php
 
+use App\Docs\PlaygroundOptions;
 use CeplokUi\DesignKit\Enums\ButtonAs;
 use CeplokUi\DesignKit\Enums\ButtonSize;
 use CeplokUi\DesignKit\Enums\ButtonTheme;
@@ -98,18 +99,22 @@ new class extends Component
         </x-docs.stage>
 
         <x-docs.controls>
+            <x-docs.control label="Tampilan">
+                <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
+                    ['value' => false, 'label' => 'Light'],
+                    ['value' => true, 'label' => 'Dark'],
+                ]" />
+            </x-docs.control>
+
             <x-docs.control label="As">
-                <x-docs.segmented label="Pilih render" model="as" :value="$as" :options="[
+                <x-docs.segmented label="Pilih elemen tombol" model="as" :value="$as" :options="[
                     ['value' => 'button', 'label' => 'Button'],
                     ['value' => 'anchor', 'label' => 'Link'],
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Icon Only">
-                <x-docs.segmented label="Pilih icon only" model="iconOnly" :value="$iconOnly" :options="[
-                    ['value' => true, 'label' => 'Ya'],
-                    ['value' => false, 'label' => 'Tidak'],
-                ]" />
+            <x-docs.control label="Icon only">
+                <x-docs.segmented label="Pilih icon only" model="iconOnly" :value="$iconOnly" :options="PlaygroundOptions::YES_NO" />
             </x-docs.control>
 
             <x-docs.control label="Size">
@@ -117,7 +122,7 @@ new class extends Component
                     label="Pilih ukuran"
                     model="size"
                     :value="$size"
-                    :options="collect(ButtonSize::cases())->map(fn ($size) => ['value' => $size->value, 'label' => strtoupper($size->value)])->all()"
+                    :options="collect(ButtonSize::cases())->map(fn ($size) => ['value' => $size->value, 'label' => $size === ButtonSize::Base ? 'Base' : strtoupper($size->value)])->all()"
                     wrap
                 />
             </x-docs.control>
@@ -129,14 +134,7 @@ new class extends Component
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Tampilan">
-                <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
-                    ['value' => false, 'label' => 'Light'],
-                    ['value' => true, 'label' => 'Dark'],
-                ]" />
-            </x-docs.control>
-
-            <x-docs.control label="Icons">
+            <x-docs.control label="Ikon">
                 <x-docs.segmented
                     label="Pilih posisi ikon"
                     model="icons"

@@ -98,6 +98,18 @@ class PlaygroundTest extends TestCase
         $this->assertStringNotContainsString('tone=', $this->code($dom));
     }
 
+    public function test_tampilan_adalah_kontrol_pertama_setelah_typography(): void
+    {
+        foreach (['button', 'list-view', 'drawer'] as $name) {
+            $dom = $this->domOf(Livewire::test("playground.{$name}"));
+            $font = $this->find($dom, '#playground [aria-label="Pilih font"]')->closest('div.mt-2');
+            $tampilan = $this->find($dom, '#playground [aria-label="Pilih tampilan"]')->closest('div.mt-2');
+
+            $this->assertSame('Typography', trim($font->previousElementSibling->textContent));
+            $this->assertSame($font->parentElement->nextElementSibling, $tampilan->parentElement);
+        }
+    }
+
     public function test_clipboard_playground_mengikuti_kontrol(): void
     {
         $component = Livewire::test('playground.clipboard')
@@ -633,7 +645,7 @@ class PlaygroundTest extends TestCase
         $dom = $this->domOf($component);
 
         $this->assertSame('Dark', trim($this->find($dom, '[aria-label="Pilih tampilan"] [aria-pressed="true"]')->textContent));
-        $this->assertSame('Tidak Ada', trim($this->find($dom, '[aria-label="Pilih ikon"] [aria-pressed="true"]')->textContent));
+        $this->assertSame('Tidak ada', trim($this->find($dom, '[aria-label="Tampilkan ikon"] [aria-pressed="true"]')->textContent));
         $this->assertNotNull($this->find($dom, '[data-preview]'));
         $this->assertNotNull($this->find($dom, '.bg-gray-950'));
     }

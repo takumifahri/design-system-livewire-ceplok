@@ -47,18 +47,18 @@
         <x-docs.section id="sizes" title="Sizes">
             <p class="mb-6 text-body-sm text-gray-500 dark:text-gray-400">
                 Breadcrumb tersedia dalam dua ukuran untuk menyesuaikan kebutuhan hierarki dan kepadatan
-                informasi pada layout. Ukuran <span class="text-primary-500 dark:text-primary-400">base</span> adalah ukuran default. Ukuran <span class="text-primary-500 dark:text-primary-400">sm</span>
+                informasi pada layout. Ukuran <span class="text-primary-500 dark:text-primary-400">Base</span> (14px) adalah ukuran default. Ukuran <span class="text-primary-500 dark:text-primary-400">S</span> (12px)
                 digunakan ketika Breadcrumb diimplementasikan pada mobile. Jika seluruh level tidak muat,
                 komponen mempertahankan item pertama dan halaman aktif, lalu meringkas level tengah menjadi <span class="text-primary-300">…</span>.
             </p>
 
             <div class="mb-4 grid gap-5 sm:grid-cols-2">
-                <x-docs.demo label="sm">
+                <x-docs.demo label="S">
                     <div>
                         <x-ceplok::breadcrumb :items="$items" size="sm" background="none" :dark-mode="$docsDark" />
                     </div>
                 </x-docs.demo>
-                <x-docs.demo label="base - 14 px">
+                <x-docs.demo label="Base">
                     <x-ceplok::breadcrumb :items="$items" size="base" background="none" :dark-mode="$docsDark" />
                 </x-docs.demo>
             </div>

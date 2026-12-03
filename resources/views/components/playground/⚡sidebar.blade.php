@@ -1,5 +1,6 @@
 <?php
 
+use App\Docs\PlaygroundOptions;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -262,9 +263,9 @@ new class extends Component
                 />
             </x-docs.control>
 
-            <x-docs.control label="Sidebar">
+            <x-docs.control label="Collapsed">
                 <x-docs.segmented
-                    label="Pilih kondisi Sidebar"
+                    label="Pilih kondisi sidebar"
                     model="collapse"
                     :value="$resolvedCollapse"
                     :disabled="$menuIcon === 'hide'"
@@ -280,34 +281,25 @@ new class extends Component
                     label="Tampilkan badge"
                     model="badge"
                     :value="$badge"
-                    :options="[
-                        ['value' => 'show', 'label' => 'Ada'],
-                        ['value' => 'hide', 'label' => 'Tidak Ada'],
-                    ]"
+                    :options="PlaygroundOptions::presence('show', 'hide')"
                 />
             </x-docs.control>
 
-            <x-docs.control label="Icon menu">
+            <x-docs.control label="Ikon menu">
                 <x-docs.segmented
-                    label="Tampilkan icon menu"
+                    label="Tampilkan ikon menu"
                     model="menuIcon"
                     :value="$menuIcon"
-                    :options="[
-                        ['value' => 'show', 'label' => 'Ada'],
-                        ['value' => 'hide', 'label' => 'Tidak Ada'],
-                    ]"
+                    :options="PlaygroundOptions::presence('show', 'hide')"
                 />
             </x-docs.control>
 
-            <x-docs.control label="User info">
+            <x-docs.control label="User">
                 <x-docs.segmented
-                    label="Tampilkan informasi user"
+                    label="Tampilkan informasi pengguna"
                     model="userInfo"
                     :value="$userInfo"
-                    :options="[
-                        ['value' => 'show', 'label' => 'Ada'],
-                        ['value' => 'hide', 'label' => 'Tidak Ada'],
-                    ]"
+                    :options="PlaygroundOptions::presence('show', 'hide')"
                 />
             </x-docs.control>
 
@@ -316,35 +308,26 @@ new class extends Component
                     label="Tampilkan logo web"
                     model="logoWeb"
                     :value="$logoWeb"
-                    :options="[
-                        ['value' => 'show', 'label' => 'Ada'],
-                        ['value' => 'hide', 'label' => 'Tidak Ada'],
-                    ]"
+                    :options="PlaygroundOptions::presence('show', 'hide')"
                 />
             </x-docs.control>
 
-            <x-docs.control label="Button collapse">
+            <x-docs.control label="Tombol collapse">
                 <x-docs.segmented
                     label="Tampilkan tombol collapse"
                     model="collapseButton"
                     :value="$resolvedCollapseBtn"
                     :disabled="$menuIcon === 'hide'"
-                    :options="[
-                        ['value' => 'show', 'label' => 'Ada'],
-                        ['value' => 'hide', 'label' => 'Tidak Ada'],
-                    ]"
+                    :options="PlaygroundOptions::presence('show', 'hide')"
                 />
             </x-docs.control>
 
-            <x-docs.control label="Content separator">
+            <x-docs.control label="Separator">
                 <x-docs.segmented
-                    label="Tampilkan content separator"
+                    label="Tampilkan separator"
                     model="separator"
                     :value="$separator"
-                    :options="[
-                        ['value' => 'show', 'label' => 'Ada'],
-                        ['value' => 'hide', 'label' => 'Tidak Ada'],
-                    ]"
+                    :options="PlaygroundOptions::presence('show', 'hide')"
                 />
             </x-docs.control>
         </x-docs.controls>
