@@ -146,6 +146,7 @@ new class extends Component
             </div>
         </div>
 
+        {{-- Tanpa kontrol Typography, sama dengan docs React: Container tidak memasang font, isinya mewarisi font halaman. --}}
         <x-docs.controls :fonts="false">
             <x-docs.control label="Tampilan">
                 <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[

@@ -392,6 +392,15 @@ class PlaygroundTest extends TestCase
         }
     }
 
+    public function test_playground_container_tanpa_kontrol_typography(): void
+    {
+        // Sama dengan docs React (`<Controls fonts={false}>`): Container tidak memasang font.
+        $dom = $this->domOf(Livewire::test('playground.container'));
+
+        $this->assertNull($dom->querySelector('[aria-label="Pilih font"]'));
+        $this->assertNotNull($dom->querySelector('[aria-label="Pilih tampilan"]'));
+    }
+
     public function test_urutan_kontrol_table_sama_dengan_react(): void
     {
         $dom = $this->domOf(Livewire::test('playground.table')->set('rowActions', true));
