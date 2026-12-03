@@ -33,14 +33,14 @@ jobs:
 
             - uses: shivammathur/setup-php@v2
               with:
-                  php-version: '8.4'
+                  php-version: '8.5'
                   # gd dipakai UploadedFile::fake()->image() di tes Playground Upload.
                   extensions: dom, gd, intl, mbstring, pdo_sqlite
                   coverage: none
 
             - uses: actions/setup-node@v4
               with:
-                  node-version: '22'
+                  node-version: '26'
                   cache: npm
 
             - run: composer validate --strict --no-check-publish
