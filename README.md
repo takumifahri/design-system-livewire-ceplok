@@ -148,7 +148,7 @@ tab Actions (Run workflow).
 
 ### Docker
 
-- `Dockerfile` mem-build image FrankenPHP (PHP 8.4 + Caddy) dalam tiga tahap:
+- `Dockerfile` mem-build image FrankenPHP (PHP 8.5 + Caddy) dalam tiga tahap:
   dependency Composer, aset Vite, lalu image akhir tanpa Node dan tanpa
   dependency dev.
 - `docker/start.sh` jalan setiap container start dan menjalankan `optimize`.
