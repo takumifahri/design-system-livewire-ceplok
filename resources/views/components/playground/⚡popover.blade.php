@@ -20,9 +20,9 @@ new class extends Component
     {
         $code = implode("\n", array_filter([
             '<x-ceplok::popover',
+            $this->dark ? '    ⟦dark-mode⟧' : null,
             '    ⟦title⟧="Popover"',
             $this->side === PopoverSide::Right ? null : '    ⟦side⟧="'.$this->side->value.'"',
-            $this->dark ? '    ⟦dark-mode⟧' : null,
             '>',
             '    <x-slot:⟦trigger⟧',
             '        raw',
@@ -45,7 +45,7 @@ new class extends Component
     <x-docs.section id="playground" title="Playground">
         <x-docs.lead>
             Pilih preferensi posisi dan tampilan, lalu buka Popover melalui trigger untuk menguji
-            lifecycle komponen yang sebenarnya.
+            perilaku buka, tutup, dan penempatan panel.
         </x-docs.lead>
 
         <x-docs.stage max-width="max-w-[640px]" :dark="$dark">
@@ -56,13 +56,13 @@ new class extends Component
 
         <x-docs.controls>
             <x-docs.control label="Tampilan">
-                <x-docs.segmented label="Pilih tampilan Popover" model="dark" :value="$dark" :options="[
+                <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
                     ['value' => false, 'label' => 'Light'],
                     ['value' => true, 'label' => 'Dark'],
                 ]" />
             </x-docs.control>
             <x-docs.control label="Side">
-                <x-docs.segmented label="Pilih preferensi posisi Popover" model="side" :value="$side" wrap :options="[
+                <x-docs.segmented label="Pilih side" model="side" :value="$side" wrap :options="[
                     ['value' => 'right', 'label' => 'Right'],
                     ['value' => 'left', 'label' => 'Left'],
                     ['value' => 'top', 'label' => 'Top'],
@@ -74,21 +74,23 @@ new class extends Component
 
     <x-docs.section id="penggunaan" title="Penggunaan">
         <x-docs.lead>
-            Kode mengikuti pilihan Playground. Nilai default <span class="text-primary-500 dark:text-primary-400">right</span> dan tampilan light tidak
-            ditulis. Popover merender Button kit dari atribut dan isi slot <span class="text-primary-500 dark:text-primary-400">trigger</span>;
-            tambahkan <span class="text-primary-500 dark:text-primary-400">raw</span> untuk native <span class="text-primary-500 dark:text-primary-400">&lt;button&gt;</span>
-            polos. Keduanya menghasilkan tombol native yang dapat menerima fokus serta diaktifkan dengan Enter dan Space.
+            Blok ini mengikuti kontrol di Playground. Prop yang nilainya masih bawaan sengaja tidak ditulis.
         </x-docs.lead>
         <x-docs.code :code="$this->usage" flush />
 
-        <h3 class="mt-8 text-sm font-black text-gray-900 dark:text-white">Accessibility</h3>
-        <p class="mt-1 max-w-2xl text-body-sm text-gray-500 dark:text-gray-400">
-            Popover menambahkan <span class="text-primary-500 dark:text-primary-400">aria-expanded</span> dan <span class="text-primary-500 dark:text-primary-400">aria-controls</span> pada trigger, sedangkan
-            trigger tetap harus memiliki nama aksesibel. Panel bersifat non-modal dan tidak memindahkan
-            atau mengunci fokus. Popover memastikan hasil akhirnya native <span class="text-primary-500 dark:text-primary-400">&lt;button&gt;</span>:
-            Button kit menjadi bawaan, sedangkan <span class="text-primary-500 dark:text-primary-400">raw</span> menghasilkan tombol polos.
-            Trigger yang dirender sebagai anchor tidak didukung.
-            Role dan atribut ARIA tambahan dapat diteruskan sesuai isi panel.
-        </p>
+        <div class="mt-6 max-w-2xl space-y-3 text-body-sm text-content-subtle dark:text-gray-400">
+            <p>
+                Popover menambahkan <span class="text-primary-500 dark:text-primary-400">aria-expanded</span> dan
+                <span class="text-primary-500 dark:text-primary-400">aria-controls</span> pada trigger. Anda tetap harus memberi
+                trigger nama aksesibel, misalnya melalui teks atau <span class="text-primary-500 dark:text-primary-400">aria-label</span>.
+                Popover tidak memindahkan atau mengunci fokus; saat dibuka melalui trigger, fokus tetap pada trigger.
+            </p>
+            <p>
+                Handler klik milik consumer dijalankan sebelum perilaku internal. Pemanggilan
+                <span class="text-primary-500 dark:text-primary-400">preventDefault()</span>, serta trigger dengan
+                <span class="text-primary-500 dark:text-primary-400">disabled</span> atau
+                <span class="text-primary-500 dark:text-primary-400">aria-disabled=&quot;true&quot;</span>, membatalkan perubahan visibilitas.
+            </p>
+        </div>
     </x-docs.section>
 </div>

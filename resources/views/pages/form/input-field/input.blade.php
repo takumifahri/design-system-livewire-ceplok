@@ -44,7 +44,7 @@
 
 <x-docs.layout title="Input Field">
     <x-docs.page
-        eyebrow="Form · Input Field Form"
+        eyebrow="Form · Input Field"
         title="Input Field"
         description="Isian teks satu baris dengan label di atas field. Tinggi, warna, dan jaraknya memakai token yang sama dengan Foundations. Tersedia juga versi kata sandi dan tampilan gelap."
         :toc="[

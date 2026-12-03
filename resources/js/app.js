@@ -7,7 +7,6 @@
 import { Livewire, Alpine } from '../../vendor/livewire/livewire/dist/livewire.esm';
 import ceplok from '../../vendor/ceplok-ui/design-kit-livewire/resources/js/index.js';
 import copy from './docs/copy';
-import docsDropdownPlayground from './docs/dropdown-playground';
 import docsLayout from './docs/layout';
 import docsSearch from './docs/search';
 import docsToc from './docs/toc';
@@ -22,7 +21,6 @@ Alpine.plugin(ceplok);
 // Perilaku situs dokumentasi; bukan bagian dari kit.
 Alpine.data('designSystem', copy);
 Alpine.data('docsLayout', docsLayout);
-Alpine.data('docsDropdownPlayground', docsDropdownPlayground);
 Alpine.data('docsSearch', docsSearch);
 Alpine.data('docsToc', docsToc);
 Alpine.data('docsTirai', docsTirai);
@@ -40,7 +38,7 @@ Alpine.magic('docsTheme', () => setDocsTheme);
 
 // Font pratinjau Playground (kontrol "Typography" di x-docs.controls, dipakai
 // x-docs.stage dan panggung Playground yang dibuat sendiri). Store, karena
-// kontrol dan panggungnya elemen terpisah. `fontScope` padanan fontScopeStyle
+// kontrol dan panggungnya elemen terpisah. `fontScope` padanan `fontScopeStyle`
 // di docs React.
 const fontVars = { sans: '--font-sans', alt: '--font-alt', alt2: '--font-alt-2' };
 Alpine.store('preview', {

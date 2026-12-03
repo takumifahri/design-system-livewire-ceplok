@@ -83,6 +83,19 @@ class PagesTest extends TestCase
         $this->assertSame($heading, $h1->getAttribute('aria-label') ?: trim($h1->textContent));
     }
 
+    public function test_popover_mendokumentasikan_state_sebelum_positions(): void
+    {
+        $dom = $this->page(route('components.popover'));
+        $sections = array_map(
+            fn ($section) => $section->getAttribute('id'),
+            iterator_to_array($dom->querySelectorAll('#popover, #state, #positions'), false),
+        );
+
+        $this->assertSame(['popover', 'state', 'positions'], $sections);
+        $this->assertStringContainsString('defaultOpen', $this->find($dom, '#state')->textContent);
+        $this->assertStringContainsString('wire:open-change', $this->find($dom, '#state')->textContent);
+    }
+
     #[DataProvider('rute')]
     public function test_navigasi_menandai_halaman_yang_sedang_dibuka(string $route): void
     {

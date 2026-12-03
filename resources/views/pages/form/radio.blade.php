@@ -32,7 +32,7 @@
 
 <x-docs.layout title="Radio Button">
     <x-docs.page
-        eyebrow="Form"
+        eyebrow="Form · Radio Button"
         title="Radio Button"
         :description="$description"
         :toc="[

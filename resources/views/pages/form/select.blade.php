@@ -52,7 +52,7 @@
 
 <x-docs.layout title="Regular Select Form">
     <x-docs.page
-        eyebrow="Form"
+        eyebrow="Form · Regular Select Form"
         title="Regular Select Form"
         :description="$description"
         :toc="[

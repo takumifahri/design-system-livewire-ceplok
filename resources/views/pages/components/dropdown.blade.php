@@ -2,24 +2,16 @@
     use App\Docs\Theme;
 
     $docsDark = Theme::dark();
-    $docsTriggerClass = implode(' ', [
-        'inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4',
-        'text-base font-medium transition-colors duration-200',
-        $docsDark
-            ? 'bg-gray-50 text-gray-700 hover:bg-white'
-            : 'bg-primary-700 text-white hover:bg-primary-800',
-        'focus:outline-none focus:ring-2 focus:ring-primary-400',
-    ]);
     $dropdownProps = [
         ['trigger', 'slot', '— (wajib)', 'Tombol pembuka panel. Dirender sebagai Button kit atau <button> raw; Dropdown mengelola popovertarget, popovertargetaction, aria-expanded, dan atribut listbox bila relevan.'],
-        ['items', 'array', 'null', 'Daftar aksi tanpa pengelompokan.'],
-        ['groups', 'array', 'null', 'Aksi terkelompok, lengkap dengan label dan pemisah antar-kelompok.'],
-        ['slot', 'slot', '—', 'Isi panel kustom. Gunakan content-label bila panel memerlukan nama aksesibel. Kirim event dropdown-close untuk dismissal eksplisit. Diabaikan selama items atau groups terisi.'],
+        ['items', 'array', '— (salah satu sumber isi)', 'Daftar aksi atau opsi Selection tanpa pengelompokan. Pilih tepat satu dari items, groups, atau slot.'],
+        ['groups', 'array', '— (salah satu sumber isi)', 'Aksi atau opsi Selection terkelompok, lengkap dengan label dan pemisah antar-kelompok. Pilih tepat satu dari items, groups, atau slot.'],
+        ['slot', 'slot', '— (salah satu sumber isi)', 'Isi panel kustom. Pilih tepat satu dari items, groups, atau slot. Gunakan content-label untuk memberi nama panel bila diperlukan; kirim event dropdown-close untuk dismissal eksplisit.'],
         ['dropdown-close', 'event', '—', 'Dari dalam Dropdown, kirim event ini untuk menutup panel. Dari luar, kirim ke window dengan detail.panelId agar hanya panel yang dituju ditutup; padanan close() di React.'],
         ['align', '"start" | "center" | "end"', 'start', 'Menentukan perataan horizontal panel terhadap trigger sebelum penyesuaian batas viewport.'],
         ['close-on-select', 'bool', 'true', 'Bila true, item generated yang aktif menutup panel setelah dijalankan. Bila false, panel tetap terbuka.'],
         ['dark-mode', 'bool', 'false', 'Memaksa tema gelap pada root Dropdown. Tanpa prop ini, Dropdown mewarisi tema pembungkusnya.'],
-        ['content-label', 'string', 'null', 'Nama panel bagi pembaca layar pada Selection dan slot kustom; menu aksi generated tidak mengubah semantiknya.'],
+        ['content-label', 'string', 'null', 'Nama panel bagi pembaca layar pada Selection (wajib saat item memakai selected) dan slot kustom; menu aksi generated tidak mengubah semantiknya.'],
         ['content-class', 'string', 'null', 'Class tambahan pada panelnya.'],
         ['panel-id', 'string', 'otomatis', 'ID panel stabil untuk hubungan trigger dan panel. Bawaannya id Dropdown ditambah -panel atau ID buatan kit.'],
         ['…atribut', 'HTML', '—', 'Atribut <div> standar diteruskan ke pembungkus terluar (class, id, aria-label, wire:key, …).'],
@@ -56,15 +48,15 @@
     <x-docs.page
         eyebrow="Components · Dropdown"
         title="Dropdown"
-        description="Panel berisi daftar aksi yang ditampilkan ketika pengguna menekan sebuah tombol. Mendukung item aksi, navigasi, pemilihan, dan pengelompokan. Tersedia juga dalam tampilan gelap."
+        description="Panel kontekstual yang dibuka dari tombol untuk menjalankan aksi, membuka tujuan, memilih nilai, atau menampilkan konten kustom. Tersedia juga dalam tampilan gelap."
         :toc="[
             'dropdown' => 'Dropdown',
-            'kelompok' => 'Kelompok',
-            'keterangan' => 'Keterangan',
-            'disable' => 'Disable',
+            'separator' => 'Separator',
+            'description' => 'Description',
+            'disabled' => 'Disabled',
             'navigation' => 'Navigation',
             'selection' => 'Selection',
-            'kontrol-penutupan' => 'Kontrol Penutupan',
+            'kontrol-penutupan' => 'Mengatur Penutupan',
             'dark-mode' => 'Dark mode',
             'playground' => 'Playground',
             'penggunaan' => 'Penggunaan',
@@ -74,13 +66,21 @@
     >
         <x-docs.section id="dropdown" title="Dropdown">
             <x-docs.lead>
-                Slot <span class="text-primary-500">trigger</span> menerima tombol pembuka, sedangkan
-                <span class="text-primary-500">items</span> atau <span class="text-primary-500">groups</span>
-                menyediakan daftar isinya. Panel dapat ditutup melalui trigger, klik di luar, atau Escape.
-                Item aksi menutup panel setelah diaktifkan; konten kustom tetap terbuka sampai consumer
-                menutupnya. Setelah panel terbuka, ketik nama aksi untuk memindahkan fokus ke item yang
-                cocok, lalu tekan Enter.
+                <span class="text-primary-500 dark:text-primary-400">trigger</span> menerima tombol pembuka, sedangkan
+                pilih tepat satu sumber isi: <span class="text-primary-500 dark:text-primary-400">items</span> atau
+                <span class="text-primary-500 dark:text-primary-400">groups</span> untuk daftar, atau slot bawaan untuk konten kustom.
+                Panel dapat ditutup melalui trigger, klik di luar, atau Escape.
             </x-docs.lead>
+            <p class="mt-2 mb-4 max-w-2xl text-body-sm text-gray-500">
+                Trigger harus menghasilkan satu native <span class="text-primary-500 dark:text-primary-400">&lt;button&gt;</span> sebagai root DOM langsung.
+                Livewire menyediakan Button kit dalam button mode atau native button melalui <span class="text-primary-500 dark:text-primary-400">raw</span>.
+                Gunakan satu kontrol interaktif dan beri nama aksesibel; trigger icon-only memerlukan <span class="text-primary-500 dark:text-primary-400">aria-label</span>.
+                Anchor, elemen non-interaktif, beberapa elemen, dan wrapper tidak didukung.
+            </p>
+            <p class="mt-2 mb-4 max-w-2xl text-body-sm text-gray-500">
+                Panel memiliki lebar minimum mengikuti trigger dan dapat melebar sesuai konten atau class
+                tambahan melalui <span class="text-primary-500 dark:text-primary-400">content-class</span>, tetapi tetap dibatasi agar aman di viewport.
+            </p>
             <x-docs.stage max-width="max-w-xl" :dark="$docsDark">
                 <div class="flex min-h-72 items-start justify-center pt-10">
                     <x-docs.dropdown-example example="actions" group-name="overview-dropdown" :dark="$docsDark" />
@@ -88,22 +88,22 @@
             </x-docs.stage>
             <x-docs.code>
                 @verbatim
-                <x-ceplok::dropdown :items="[
-                    ['label' => 'Profil'],
-                    ['label' => 'Pengaturan'],
-                    ['label' => 'Keluar', 'tone' => 'danger'],
+                <x-ceplok::dropdown :⟦dark-mode⟧="$docsDark" :⟦items⟧="[
+                    ['label' => 'Profil', '⟦attributes⟧' => ['⟦wire:click⟧' => 'openProfile']],
+                    ['label' => 'Pengaturan', 'attributes' => ['wire:click' => 'openSettings']],
+                    ['label' => 'Keluar', 'tone' => 'danger', 'attributes' => ['wire:click' => 'signOut']],
                 ]">
-                    <x-slot:trigger raw>Dropdown button</x-slot:trigger>
+                    <x-slot:trigger theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Dropdown button</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
         </x-docs.section>
 
-        <x-docs.section id="kelompok" title="Kelompok">
+        <x-docs.section id="separator" title="Separator">
             <x-docs.lead>
                 Aksi yang perlu dipisah disusun lewat <span class="text-primary-500 dark:text-primary-400">groups</span>. Prop <span class="text-primary-500 dark:text-primary-400">separator</span> menambahkan
-                garis sebelum sebuah kelompok, dan <span class="text-primary-500 dark:text-primary-400">label</span> memberinya judul. Untuk panel berisi kontrol
-                bebas, pakai <span class="text-primary-500 dark:text-primary-400">&lt;hr&gt;</span> biasa.
+                garis sebelum sebuah kelompok. Untuk panel berisi konten kustom, gunakan pemisah visual
+                yang sesuai di dalam slot bawaan.
             </x-docs.lead>
             <div class="grid gap-6 sm:grid-cols-2">
                 <x-docs.demo label="Satu daftar" :dark="$docsDark">
@@ -111,7 +111,7 @@
                         <x-docs.dropdown-example example="actions" group-name="separator-none" :dark="$docsDark" />
                     </div>
                 </x-docs.demo>
-                <x-docs.demo label="Dua kelompok" :dark="$docsDark">
+                <x-docs.demo label="Dengan separator" :dark="$docsDark">
                     <div class="flex min-h-72 items-start justify-center pt-3">
                         <x-docs.dropdown-example example="actions" group-name="separator-with" separator :dark="$docsDark" />
                     </div>
@@ -119,7 +119,7 @@
             </div>
             <x-docs.code mark="'separator'">
                 @verbatim
-                <x-ceplok::dropdown :⟦groups⟧="[
+                <x-ceplok::dropdown :⟦dark-mode⟧="$docsDark" :⟦groups⟧="[
                     [
                         'id' => 'utama',
                         'items' => [
@@ -133,25 +133,25 @@
                         'items' => [['label' => 'Keluar', 'tone' => 'danger']],
                     ],
                 ]">
-                    <x-slot:trigger raw>Dropdown button</x-slot:trigger>
+                    <x-slot:trigger theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Dropdown button</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
         </x-docs.section>
 
-        <x-docs.section id="keterangan" title="Keterangan">
+        <x-docs.section id="description" title="Description">
             <x-docs.lead>
                 Aksi yang perlu konteks tambahan diberi <span class="text-primary-500 dark:text-primary-400">description</span> — baris kedua yang lebih kecil
                 di bawah labelnya. Untuk panel berisi Radio atau Checkbox, yang dipakai <span class="text-primary-500 dark:text-primary-400">helper-text</span>
                 milik komponen itu sendiri.
             </x-docs.lead>
             <div class="grid gap-6 sm:grid-cols-2">
-                <x-docs.demo label="Tanpa keterangan" :dark="$docsDark">
+                <x-docs.demo label="Tanpa description" :dark="$docsDark">
                     <div class="flex min-h-72 items-start justify-center pt-3">
                         <x-docs.dropdown-example example="actions" group-name="description-none" :dark="$docsDark" />
                     </div>
                 </x-docs.demo>
-                <x-docs.demo label="Dengan keterangan" :dark="$docsDark">
+                <x-docs.demo label="Dengan description" :dark="$docsDark">
                     <div class="flex min-h-72 items-start justify-center pt-3">
                         <x-docs.dropdown-example example="actions" group-name="description-with" description :dark="$docsDark" />
                     </div>
@@ -159,30 +159,30 @@
             </div>
             <x-docs.code mark="'description'">
                 @verbatim
-                <x-ceplok::dropdown :items="[
+                <x-ceplok::dropdown :⟦dark-mode⟧="$docsDark" :items="[
                     [
                         'label' => 'Editor',
                         'description' => 'Dapat mengubah konten.',
                     ],
                 ]">
-                    <x-slot:trigger raw>Dropdown button</x-slot:trigger>
+                    <x-slot:trigger theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Dropdown button</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
         </x-docs.section>
 
-        <x-docs.section id="disable" title="Disable">
+        <x-docs.section id="disabled" title="Disabled">
             <x-docs.lead>
                 Tambahkan <span class="text-primary-500 dark:text-primary-400">disabled</span> pada item yang belum dapat dipilih. Pengaturan ini berlaku per
                 item, bukan untuk seluruh Dropdown.
             </x-docs.lead>
             <div class="grid gap-6 sm:grid-cols-2">
-                <x-docs.demo label="Tanpa disable" :dark="$docsDark">
+                <x-docs.demo label="Tanpa item disabled" :dark="$docsDark">
                     <div class="flex min-h-72 items-start justify-center pt-3">
                         <x-docs.dropdown-example example="actions" group-name="disable-none" :dark="$docsDark" />
                     </div>
                 </x-docs.demo>
-                <x-docs.demo label="Dengan disable" :dark="$docsDark">
+                <x-docs.demo label="Dengan item disabled" :dark="$docsDark">
                     <div class="flex min-h-72 items-start justify-center pt-3">
                         <x-docs.dropdown-example example="actions" group-name="disable-with" disabled :dark="$docsDark" />
                     </div>
@@ -190,13 +190,13 @@
             </div>
             <x-docs.code mark="'disabled'">
                 @verbatim
-                <x-ceplok::dropdown :items="[
+                <x-ceplok::dropdown :⟦dark-mode⟧="$docsDark" :items="[
                     [
                         'label' => 'Bantuan',
                         'disabled' => true,
                     ],
                 ]">
-                    <x-slot:trigger raw>Dropdown button</x-slot:trigger>
+                    <x-slot:trigger theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Dropdown button</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
@@ -204,74 +204,60 @@
 
         <x-docs.section id="navigation" title="Navigation">
             <x-docs.lead>
-                Item dengan <span class="text-primary-500">href</span> dirender sebagai anchor native.
-                Gunakan <span class="text-primary-500">target</span> dan <span class="text-primary-500">rel</span>
-                untuk tujuan eksternal, serta <span class="text-primary-500">current</span> untuk tujuan aktif.
-                Berbeda dari <span class="text-primary-500">selected</span>, current tidak mengubah koleksi
-                menjadi listbox dan menghasilkan <span class="text-primary-500">aria-current</span>.
+                Item dengan <span class="text-primary-500 dark:text-primary-400">href</span> menjadi anchor native.
+                Gunakan <span class="text-primary-500 dark:text-primary-400">target</span> dan <span class="text-primary-500 dark:text-primary-400">rel</span>
+                untuk tujuan eksternal, serta <span class="text-primary-500 dark:text-primary-400">current</span> untuk tujuan yang sedang aktif.
+                Berbeda dari <span class="text-primary-500 dark:text-primary-400">selected</span>, current tidak mengubah koleksi
+                menjadi listbox dan menghasilkan <span class="text-primary-500 dark:text-primary-400">aria-current</span> pada item tersebut.
             </x-docs.lead>
             <x-docs.stage max-width="max-w-xl" :dark="$docsDark">
                 <div class="flex min-h-64 items-start justify-center pt-10">
                     <x-ceplok::dropdown :dark-mode="$docsDark" :items="[
-                        ['label' => 'Ringkasan', 'href' => '#ringkasan', 'current' => true],
-                        ['label' => 'Dokumentasi', 'href' => 'https://example.com', 'target' => '_blank', 'rel' => 'noopener noreferrer'],
-                        ['label' => 'Tujuan terlindungi', 'href' => '#terlindungi', 'disabled' => true],
+                        ['label' => 'Dropdown', 'href' => route('components.dropdown'), 'current' => true],
+                        ['label' => 'Button', 'href' => route('components.button')],
+                        ['label' => 'Select', 'href' => route('form.select')],
+                        ['label' => 'Paket Composer', 'href' => 'https://packagist.org/packages/ceplok-ui/design-kit-livewire', 'target' => '_blank', 'rel' => 'noopener noreferrer'],
                     ]">
-                        <x-slot:trigger raw :class="$docsTriggerClass">
+                        <x-slot:trigger theme="primary" :dark-mode="$docsDark" :right-icon="svg('ceplok-o-chevron-down', 'size-3.5')">
                             Buka navigasi
-                            {{ svg('ceplok-o-chevron-down', 'size-3.5 shrink-0', ['aria-hidden' => 'true']) }}
                         </x-slot:trigger>
                     </x-ceplok::dropdown>
                 </div>
             </x-docs.stage>
-            <x-docs.code mark="'href'">
+            <x-docs.code>
                 @verbatim
-                <x-ceplok::dropdown :items="[
-                    ['label' => 'Ringkasan', 'href' => '/ringkasan', 'current' => true],
+                <x-ceplok::dropdown :⟦dark-mode⟧="$docsDark" :⟦items⟧="[
+                    ['label' => 'Dropdown', '⟦href⟧' => route('components.dropdown'), '⟦current⟧' => true],
+                    ['label' => 'Button', '⟦href⟧' => route('components.button')],
+                    ['label' => 'Select', '⟦href⟧' => route('form.select')],
                     [
-                        'label' => 'Dokumentasi eksternal',
-                        'href' => 'https://example.com',
-                        'target' => '_blank',
-                        'rel' => 'noopener noreferrer',
+                        'label' => 'Paket Composer',
+                        '⟦href⟧' => 'https://packagist.org/packages/ceplok-ui/design-kit-livewire',
+                        '⟦target⟧' => '_blank',
+                        '⟦rel⟧' => 'noopener noreferrer',
                     ],
-                    ['label' => 'Tujuan terkunci', 'href' => '/terkunci', 'disabled' => true],
                 ]">
-                    <x-slot:trigger raw>Buka navigasi</x-slot:trigger>
+                    <x-slot:trigger theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Buka navigasi</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
-            <p class="mt-4 max-w-3xl text-body-sm text-gray-500">
-                Nilai bawaan <span class="text-primary-500">close-on-select=true</span> menutup panel
-                setelah item generated yang aktif dijalankan. Event browser seperti
-                <span class="text-primary-500">preventDefault()</span> pada handler item tidak mengubah
-                kebijakan ini; gunakan <span class="text-primary-500">close-on-select=&quot;false&quot;</span>
-                bila dismissal perlu ditentukan consumer.
-            </p>
         </x-docs.section>
 
         <x-docs.section id="selection" title="Selection">
             <x-docs.lead>
                 Gunakan Selection ketika Dropdown dipakai untuk memilih nilai. Saat item menggunakan
                 <span class="text-primary-500 dark:text-primary-400">selected</span>, koleksinya memakai pola <span class="text-primary-500 dark:text-primary-400">listbox</span>, setiap baris menjadi
-                <span class="text-primary-500 dark:text-primary-400">option</span>, dan pilihan aktif menerima fokus saat dibuka. Option dapat ditelusuri
-                dengan tombol panah, Home, End, dan pencarian lewat ketikan — sama seperti daftar pilihan
-                Select. Gunakan <span class="text-primary-500 dark:text-primary-400">content-label</span> untuk menamai listbox tersebut. Action dan Selection tidak
-                dapat dicampur dalam satu koleksi: koleksi yang memakai <span class="text-primary-500 dark:text-primary-400">selected</span> seluruhnya
-                diperlakukan sebagai Selection, sedangkan <span class="text-primary-500 dark:text-primary-400">href</span> hanya untuk item Action.
+                <span class="text-primary-500 dark:text-primary-400">option</span>, dan pilihan aktif menerima fokus saat panel dibuka.
+                Prop <span class="text-primary-500 dark:text-primary-400">content-label</span> wajib diberikan sebagai nama aksesibel listbox.
             </x-docs.lead>
             <x-docs.stage max-width="max-w-xl" :dark="$docsDark">
                 <div class="flex min-h-56 items-start justify-center pt-10">
                     <livewire:playground.dropdown-sort :dark="$docsDark" />
                 </div>
             </x-docs.stage>
-            <p class="mt-2 max-w-2xl text-body-sm text-gray-500 dark:text-gray-400">
-                Dropdown selalu memosisikan panel relatif terhadap trigger, termasuk flip dan
-                pembatasan viewport. Bila pilihannya dipegang Alpine, bukan properti Livewire,
-                isi <span class="text-primary-500 dark:text-primary-400">selected-when</span> dengan ekspresinya supaya
-                tanda terpilih ikut berganti tanpa render ulang server.
-            </p>
             <x-docs.code mark="'selected'">
                 @verbatim
+                {{-- Pada komponen Livewire: public string $urut = 'Terbaru'; --}}
                 @php
                     $urutan = collect(['Terbaru', 'Terlama', 'Nama A–Z'])->map(fn ($label) => [
                         'label' => $label,
@@ -280,63 +266,82 @@
                     ])->all();
                 @endphp
 
-                <x-ceplok::dropdown ⟦content-label⟧="Urutan hasil" :⟦items⟧="$urutan">
-                    <x-slot:⟦trigger⟧ raw>Urutkan: {{ $urut }}</x-slot:trigger>
+                <x-ceplok::dropdown :⟦dark-mode⟧="$docsDark" ⟦content-label⟧="Urutan hasil" :⟦items⟧="$urutan">
+                    <x-slot:⟦trigger⟧ theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Urutkan: {{ $urut }}</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
+            <div class="mt-4 max-w-3xl space-y-3 text-body-sm text-gray-500">
+                <p>
+                    Telusuri pilihan dengan tombol panah, Home, End, atau ketikan. Typeahead menggabungkan
+                    ketikan hingga satu detik, mendukung beberapa kata, dan mengabaikan perbedaan diakritik.
+                    Perilaku yang sama tersedia pada daftar Action.
+                </p>
+                <p>
+                    Action dan Selection tidak dapat dicampur. Begitu satu item memakai
+                    <span class="text-primary-500 dark:text-primary-400">selected</span>, seluruh koleksi diperlakukan sebagai Selection;
+                    <span class="text-primary-500 dark:text-primary-400">href</span> hanya tersedia untuk item Action.
+                </p>
+            </div>
         </x-docs.section>
 
-        <x-docs.section id="kontrol-penutupan" title="Kontrol Penutupan">
+        <x-docs.section id="kontrol-penutupan" title="Mengatur Penutupan">
+            <x-docs.lead>
+                Secara bawaan, item dari <span class="text-primary-500 dark:text-primary-400">items</span> atau <span class="text-primary-500 dark:text-primary-400">groups</span> menutup panel setelah
+                diaktifkan. Gunakan <span class="text-primary-500 dark:text-primary-400">close-on-select="false"</span> bila penutupannya perlu dikendalikan
+                consumer. <span class="text-primary-500 dark:text-primary-400">preventDefault()</span> membatalkan perilaku asli event, tetapi tidak mengubah
+                kebijakan penutupan Dropdown.
+            </x-docs.lead>
             <div class="space-y-8">
                 <div>
-                    <h3 class="mb-2 text-heading-4 font-bold text-gray-900 dark:text-white">Menutup konten kustom</h3>
+                    <h3 class="mb-2 text-sm font-black text-content dark:text-white">Menutup konten kustom</h3>
                     <x-docs.lead>
-                        Konten slot tetap terbuka agar form, Radio, atau Checkbox dapat dipakai berulang kali.
-                        Kirim <span class="text-primary-500">dropdown-close</span> setelah aksi final selesai.
+                        Interaksi di dalam konten kustom tidak menutup panel secara otomatis sehingga form,
+                        Radio, atau Checkbox dapat digunakan berulang kali. Kirim event
+                        <span class="text-primary-500 dark:text-primary-400">dropdown-close</span> pada aksi final. Berikan
+                        <span class="text-primary-500 dark:text-primary-400">content-label</span> untuk menamai panel kustom;
+                        fokus kembali ke trigger bila panel ditutup saat fokus masih berada di dalamnya.
                     </x-docs.lead>
                     <x-docs.demo :dark="$docsDark">
-                        <div class="flex min-h-56 items-start justify-center pt-10" x-data="{ applied: false }">
+                        <div class="flex min-h-56 items-start justify-center pt-10" x-data="{ message: 'Belum diterapkan' }">
                             <div class="text-center">
                                 <x-ceplok::dropdown content-label="Pengaturan tampilan" :dark-mode="$docsDark">
-                                    <x-slot:trigger raw :class="$docsTriggerClass">
+                                    <x-slot:trigger theme="primary" :dark-mode="$docsDark" :right-icon="svg('ceplok-o-chevron-down', 'size-3.5')">
                                         Atur tampilan
-                                        {{ svg('ceplok-o-chevron-down', 'size-3.5 shrink-0', ['aria-hidden' => 'true']) }}
                                     </x-slot:trigger>
                                     <div class="p-4">
-                                        <button type="button" class="rounded-lg bg-primary-700 px-4 py-2 text-sm font-medium text-white hover:bg-primary-800" x-on:click="applied = true; $dispatch('dropdown-close')">
+                                        <x-ceplok::button theme="primary" :dark-mode="$docsDark" size="s" x-on:click="message = 'Pengaturan diterapkan'; $dispatch('dropdown-close')">
                                             Terapkan
-                                        </button>
+                                        </x-ceplok::button>
                                     </div>
                                 </x-ceplok::dropdown>
-                                <p class="mt-3 text-body-sm text-gray-500" x-show="applied">Pengaturan diterapkan</p>
+                                <p class="mt-3 text-body-sm text-content-subtle" x-text="message"></p>
                             </div>
                         </div>
                     </x-docs.demo>
                     <x-docs.code>
                         @verbatim
-                        <x-ceplok::dropdown content-label="Pengaturan tampilan">
-                            <x-slot:trigger raw>Atur tampilan</x-slot:trigger>
-                            <button type="button" x-on:click="applyChanges(); $dispatch('dropdown-close')">
+                        <x-ceplok::dropdown content-label="Pengaturan tampilan" :⟦dark-mode⟧="$docsDark">
+                            <x-slot:trigger theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Atur tampilan</x-slot:trigger>
+                            <x-ceplok::button theme="primary" :⟦dark-mode⟧="$docsDark" x-on:click="applyChanges(); $dispatch('⟦dropdown-close⟧')">
                                 Terapkan
-                            </button>
+                            </x-ceplok::button>
                         </x-ceplok::dropdown>
                         @endverbatim
                     </x-docs.code>
                 </div>
                 <div>
-                    <h3 class="mb-2 text-heading-4 font-bold text-gray-900 dark:text-white">Menutup dari kondisi eksternal</h3>
+                    <h3 class="mb-2 text-sm font-black text-content dark:text-white">Menutup dari kondisi eksternal</h3>
                     <x-docs.lead>
-                        Untuk penutupan dari luar Dropdown, gunakan <span class="text-primary-500">panel-id</span>
-                        stabil dan kirim event window yang ditargetkan. Event tanpa <span class="text-primary-500">detail.panelId</span>
-                        hanya berlaku untuk event yang berasal dari dalam Dropdown.
+                        Gunakan <span class="text-primary-500 dark:text-primary-400">panel-id</span> ketika aksi di luar panel perlu menutup Dropdown.
+                        Kirim event <span class="text-primary-500 dark:text-primary-400">dropdown-close</span> ke window dengan
+                        <span class="text-primary-500 dark:text-primary-400">detail.panelId</span> yang sesuai. Pemanggilan tetap aman ketika panel sudah tertutup.
                     </x-docs.lead>
                     <x-docs.demo :dark="$docsDark">
                         <div class="flex min-h-56 items-start justify-center gap-3 pt-10">
-                            <x-ceplok::dropdown panel-id="docs-filter-status" :dark-mode="$docsDark" :items="[['label' => 'Aktif'], ['label' => 'Tidak aktif']]">
-                                <x-slot:trigger raw :class="$docsTriggerClass">
-                                    Filter status
-                                    {{ svg('ceplok-o-chevron-down', 'size-3.5 shrink-0', ['aria-hidden' => 'true']) }}
+                            <x-ceplok::dropdown panel-id="docs-actions" :dark-mode="$docsDark" :items="[['label' => 'Simpan draf'], ['label' => 'Publikasikan']]">
+                                <x-slot:trigger theme="primary" :dark-mode="$docsDark" :right-icon="svg('ceplok-o-chevron-down', 'size-3.5')">
+                                    Buka aksi
                                 </x-slot:trigger>
                             </x-ceplok::dropdown>
                             <button
@@ -346,7 +351,7 @@
                                     'border-gray-50 text-gray-50 hover:bg-white hover:text-gray-700' => $docsDark,
                                     'border-primary-700 text-primary-700 hover:bg-primary-50' => ! $docsDark,
                                 ])
-                                x-on:click="window.dispatchEvent(new CustomEvent('dropdown-close', { detail: { panelId: 'docs-filter-status' } }))"
+                                x-on:click="window.dispatchEvent(new CustomEvent('dropdown-close', { detail: { panelId: 'docs-actions' } }))"
                             >
                                 Tutup Dropdown
                             </button>
@@ -354,18 +359,18 @@
                     </x-docs.demo>
                     <x-docs.code>
                         @verbatim
-                        <x-ceplok::dropdown panel-id="filter-status">
-                            <x-slot:trigger raw>Filter status</x-slot:trigger>
+                        <x-ceplok::dropdown ⟦panel-id⟧="actions" :⟦dark-mode⟧="$docsDark">
+                            <x-slot:trigger theme="primary" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Buka aksi</x-slot:trigger>
                             {{-- ... --}}
                         </x-ceplok::dropdown>
 
                         <button
                             type="button"
-                            x-on:click="window.dispatchEvent(new CustomEvent('dropdown-close', {
-                                detail: { panelId: 'filter-status' },
+                            x-on:click="window.dispatchEvent(new CustomEvent('⟦dropdown-close⟧', {
+                                detail: { ⟦panelId⟧: 'actions' },
                             }))"
                         >
-                            Tutup filter
+                            Tutup Dropdown
                         </button>
                         @endverbatim
                     </x-docs.code>
@@ -375,10 +380,11 @@
 
         <x-docs.section id="dark-mode" title="Dark mode">
             <x-docs.lead>
-                Prop <span class="text-primary-500">dark-mode</span> membuat boundary tema gelap lokal pada root Dropdown. Tanpa prop tersebut,
-                Dropdown mewarisi <span class="text-primary-500">data-theme</span> dari pembungkus, termasuk pada scope tema bertingkat.
-                Panel dan item generated memakai token semantik Dropdown; trigger dan isi kustom tetap dikelola pemakai. Teruskan tema yang sama
-                ke Button, Radio, atau Checkbox di dalamnya.
+                Prop <span class="text-primary-500 dark:text-primary-400">dark-mode</span> mengaktifkan tema gelap lokal pada Dropdown. Tanpa prop tersebut,
+                Dropdown mewarisi tema dari boundary pembungkus. Untuk slot kustom, styling konten tetap
+                menjadi tanggung jawab consumer. Tampilan trigger juga dikelola consumer; Dropdown hanya
+                menyuntikkan atribut dan perilaku yang diperlukan. Bila memakai Button, berikan
+                <span class="text-primary-500 dark:text-primary-400">dark-mode</span> yang sama.
             </x-docs.lead>
             <x-docs.stage max-width="max-w-xl" dark>
                 <div class="flex min-h-72 items-start justify-center pt-3">
@@ -394,7 +400,7 @@
                         ['label' => 'Keluar', 'icon' => 'ceplok-o-arrow-right-to-bracket', 'tone' => 'danger'],
                     ]"
                 >
-                    <x-slot:⟦trigger⟧ raw>Dropdown button</x-slot:trigger>
+                    <x-slot:⟦trigger⟧ theme="primary" dark-mode :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Dropdown button</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
@@ -415,12 +421,12 @@
             </x-docs.example>
             <x-docs.code mark="'attributes'">
                 @verbatim
-                <x-ceplok::dropdown :items="[
+                <x-ceplok::dropdown :⟦dark-mode⟧="$docsDark" :items="[
                     ['label' => 'Duplikat', 'attributes' => ['wire:click' => 'duplikat']],
                     ['label' => 'Arsipkan', 'attributes' => ['wire:click' => 'arsipkan']],
                     ['label' => 'Hapus', 'tone' => 'danger', 'attributes' => ['wire:click' => 'hapus']],
-                ]">
-                    <x-slot:trigger ⟦variant⟧="outline">Aksi dokumen</x-slot:trigger>
+                ]" :dark-mode="$docsDark">
+                    <x-slot:trigger ⟦variant⟧="outline" :⟦dark-mode⟧="$docsDark" :⟦right-icon⟧="svg('ceplok-o-chevron-down', 'size-3.5')">Aksi dokumen</x-slot:trigger>
                 </x-ceplok::dropdown>
                 @endverbatim
             </x-docs.code>
@@ -428,22 +434,22 @@
 
         <x-docs.section id="properties" title="Properties">
             <x-docs.lead>
-                Seluruh prop yang diterima komponen, beserta tipe dan nilai bawaannya. Bentuk data
-                <span class="text-primary-500 dark:text-primary-400">Item</span> dan <span class="text-primary-500 dark:text-primary-400">Kelompok</span> mengikuti DropdownItem dan DropdownGroup di React;
-                atribut serta event khusus Livewire tetap dicantumkan sebagai adaptasi framework.
+                Pilih tepat satu sumber isi: <span class="text-primary-500 dark:text-primary-400">items</span>,
+                <span class="text-primary-500 dark:text-primary-400">groups</span>, atau slot kustom. Seluruh prop yang diterima komponen,
+                beserta tipe dan nilai bawaannya, diikuti bentuk data item dan kelompok.
             </x-docs.lead>
 
             <div class="space-y-8 [&_td:first-child]:whitespace-nowrap">
                 <div>
-                    <h3 class="mb-3 text-heading-4 font-bold text-gray-900 dark:text-white">Dropdown</h3>
+                    <h3 class="mb-3 text-heading-4 font-bold text-content dark:text-white">Dropdown</h3>
                     <x-docs.props-table :rows="$dropdownProps" min-width="48rem" />
                 </div>
                 <div>
-                    <h3 class="mb-3 text-heading-4 font-bold text-gray-900 dark:text-white">Item</h3>
+                    <h3 class="mb-3 text-heading-4 font-bold text-content dark:text-white">DropdownItem</h3>
                     <x-docs.props-table :rows="$itemProps" min-width="46rem" />
                 </div>
                 <div>
-                    <h3 class="mb-3 text-heading-4 font-bold text-gray-900 dark:text-white">Kelompok</h3>
+                    <h3 class="mb-3 text-heading-4 font-bold text-content dark:text-white">DropdownGroup</h3>
                     <x-docs.props-table :rows="$groupProps" min-width="42rem" />
                 </div>
             </div>

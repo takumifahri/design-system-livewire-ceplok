@@ -71,7 +71,7 @@ class AvatarTest extends TestCase
         $this->assertSame('', $images->item(0)->getAttribute('alt'));
     }
 
-    public function test_dark_mode_deprecated_memasang_scope_tema(): void
+    public function test_dark_mode_memasang_scope_tema(): void
     {
         $avatar = $this->find($this->dom('<x-ceplok::avatar name="Putri" dark-mode />'), 'div');
 

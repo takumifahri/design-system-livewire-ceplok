@@ -2,15 +2,14 @@
     use App\Docs\Theme;
 
     $props = [
-        ['trigger', 'slot', 'wajib', 'Button kit dalam button mode, atau native <button> polos dengan raw. Atribut dan isi slot diteruskan ke tombol; trigger anchor tidak didukung.'],
+        ['trigger', 'slot', 'wajib', 'Native <button> dengan raw, atau Button kit dalam button mode. Keduanya merender <button> sebagai root DOM langsung dan meneruskan atribut button native.'],
         ['title', 'string | slot', 'wajib', 'Konten judul pada header Popover.'],
         ['slot', 'slot', 'wajib', 'Konten body Popover.'],
         ['side', '"top" | "right" | "bottom" | "left"', 'right', 'Preferensi posisi panel terhadap trigger; posisi dapat berbalik agar aman di viewport.'],
-        ['data-theme', '"light" | "dark"', 'inherit', 'Boundary tema eksplisit. Tanpa atribut ini Popover mengikuti data-theme ancestor; dark-mode tetap memaksa dark.'],
-        ['dark-mode', 'bool', 'false', 'Memaksa panel Popover bertema gelap. Tanpa prop ini Popover mengikuti tema pembungkusnya.'],
-        ['wire:model', 'atribut', '—', 'Mengontrol visibilitas Popover dari luar melalui properti boolean Livewire; gunakan x-model untuk Alpine.'],
-        ['open', 'bool', 'false', 'Menentukan visibilitas awal saat Popover tidak dikontrol.'],
-        ['wire:open-change', 'event', '—', 'Dikirim ketika interaksi meminta atau menghasilkan perubahan visibilitas. Nilai baru tersedia di $event.detail.open.'],
+        ['dark-mode', 'bool', 'false', 'Menerapkan tema gelap pada panel Popover. Tanpa prop ini, Popover mengikuti tema pembungkusnya; data-theme eksplisit menjadi override.'],
+        ['wire:model | x-model', 'binding', '—', 'Mengontrol visibilitas Popover dari luar melalui properti boolean Livewire atau state Alpine. Padanan prop open React.'],
+        ['open', 'bool', 'false', 'Visibilitas awal saat Popover tidak dikontrol; padanan defaultOpen React.'],
+        ['wire:open-change | x-on:open-change', 'event', '—', 'Dikirim saat trigger atau lifecycle native meminta perubahan visibilitas. Nilai baru tersedia di $event.detail.open; padanan onOpenChange React.'],
         ['…atribut', 'atribut HTML', '—', 'Atribut <div> native yang relevan diteruskan. Native title, popover, dan beforetoggle tidak tersedia karena judul serta lifecycle native dikelola oleh Popover.'],
     ];
     $hl = 'text-primary-500 dark:text-primary-400';
@@ -30,22 +29,61 @@
 
     // Contoh mengikuti mode docs; bagian Dark mode tetap gelap di kedua mode.
     $docsDark = Theme::dark();
+    $positionCode = implode("\n", array_filter([
+        '<x-ceplok::popover',
+        $docsDark ? '    ⟦dark-mode⟧' : null,
+        '    title="Popover"',
+        '    ⟦side⟧="top"',
+        '>',
+        '    <x-slot:trigger',
+        '        raw',
+        '        type="button"',
+        '        aria-label="Buka informasi"',
+        '    >',
+        '        <x-ceplok::icon>{{ svg(\'ceplok-o-info-circle\') }}</x-ceplok::icon>',
+        '    </x-slot:trigger>',
+        '    Popover Body Text',
+        '</x-ceplok::popover>',
+    ]));
+    $stateCode = implode("\n", array_filter([
+        '{{-- Di class Livewire --}}',
+        'public bool $open = false;',
+        '',
+        'public function changed(bool $open): void',
+        '{',
+        '    $this->open = $open;',
+        '}',
+        '',
+        '<x-ceplok::popover',
+        $docsDark ? '    ⟦dark-mode⟧' : null,
+        '    ⟦wire:model.live⟧="open"',
+        '    ⟦wire:open-change⟧="changed($event.detail.open)"',
+        '    title="Status pengajuan"',
+        '>',
+        '    <x-slot:trigger theme="primary"'.($docsDark ? ' ⟦dark-mode⟧' : '').'>',
+        '        Lihat informasi',
+        '    </x-slot:trigger>',
+        '    Pengajuan sedang diverifikasi.',
+        '</x-ceplok::popover>',
+        '',
+        '<p aria-live="polite">Popover {{ $open ? \'terbuka\' : \'tertutup\' }}</p>',
+    ], fn ($line) => $line !== null));
 @endphp
 
 <x-docs.layout title="Popover">
-    <x-docs.page eyebrow="Components" title="Popover"
-        description="Panel informasi non-modal yang dibuka dari trigger dan ditempatkan secara aman di sekitar trigger."
-        :toc="['popover' => 'Popover', 'positions' => 'Positions', 'dark-mode' => 'Dark mode', 'playground' => 'Playground', 'penggunaan' => 'Penggunaan', 'livewire' => 'Livewire', 'properties' => 'Properties']">
+    <x-docs.page eyebrow="Components · Popover" title="Popover"
+        description="Panel informasi non-modal yang dibuka dari trigger dan diposisikan berdasarkan ruang di sekitarnya."
+        :toc="['popover' => 'Popover', 'state' => 'State Popover', 'positions' => 'Positions', 'dark-mode' => 'Dark mode', 'playground' => 'Playground', 'penggunaan' => 'Penggunaan', 'properties' => 'Properties']">
         <x-docs.section id="popover" title="Popover">
             <x-docs.lead>
-                Gunakan Popover untuk informasi kontekstual yang dibuka dari tombol. Atribut dan isi slot
-                <span class="{{ $hl }}">trigger</span> diterapkan ke Button kit, atau ke native
-                <span class="{{ $hl }}">&lt;button&gt;</span> polos bila memakai <span class="{{ $hl }}">raw</span>.
-                Ikon informasi di bawah hanya contoh.
+                Popover menampilkan informasi tambahan ketika tombol ditekan. Trigger dapat memakai native
+                <span class="{{ $hl }}">&lt;button&gt;</span> melalui <span class="{{ $hl }}">raw</span> atau Button kit dalam button mode,
+                selama hasil akhirnya berupa <span class="{{ $hl }}">&lt;button&gt;</span> dan atribut dari Popover diteruskan.
+                Ikon di bawah hanya contoh.
             </x-docs.lead>
             <x-docs.stage max-width="max-w-[640px]" :dark="$docsDark">
                 <div class="flex min-h-32 items-center justify-center gap-0 p-6">
-                    <span class="text-sm font-medium text-gray-900 dark:text-white">Nomor referensi</span>
+                    <span class="text-sm font-medium text-content dark:text-white">Nomor referensi</span>
                     <x-docs.popover-example label="Informasi nomor referensi" title="Nomor referensi" trigger-class="-ml-1" :dark="$docsDark" :dark-mode="$docsDark">
                         Nomor referensi digunakan untuk melacak status pengajuan.
                     </x-docs.popover-example>
@@ -53,14 +91,29 @@
             </x-docs.stage>
         </x-docs.section>
 
+        <x-docs.section id="state" title="State Popover">
+            <x-docs.lead>
+                Tanpa binding, Popover mengelola visibilitasnya sendiri; gunakan <span class="{{ $hl }}">open</span>
+                bila panel perlu terbuka sejak awal (padanan <span class="{{ $hl }}">defaultOpen</span>).
+                Gunakan <span class="{{ $hl }}">wire:model</span> atau <span class="{{ $hl }}">x-model</span> untuk mengontrol state aplikasi;
+                <span class="{{ $hl }}">wire:open-change</span> atau <span class="{{ $hl }}">x-on:open-change</span> menangani perubahan state,
+                sebagai padanan <span class="{{ $hl }}">onOpenChange</span>.
+            </x-docs.lead>
+            <x-docs.stage max-width="max-w-[640px]" :dark="$docsDark">
+                <livewire:playground.popover-livewire :dark="$docsDark" />
+            </x-docs.stage>
+            <x-docs.code :code="$stateCode" />
+        </x-docs.section>
+
         <x-docs.section id="positions" title="Positions">
             <x-docs.lead>
-                <span class="{{ $hl }}">side</span> menentukan preferensi posisi panel terhadap trigger. Popover dapat berbalik ke sisi berlawanan ketika ruang viewport tidak cukup.
+                <span class="{{ $hl }}">side</span> menentukan preferensi posisi panel terhadap trigger. Popover dapat berbalik
+                ke sisi berlawanan dan menggeser posisinya ketika ruang viewport tidak cukup.
             </x-docs.lead>
             <div class="grid gap-8">
                 @foreach ($positionSides as $value => $label)
                     <article>
-                        <h3 class="mb-3 text-sm font-black text-gray-900 dark:text-white">{{ $label }}</h3>
+                        <h3 class="mb-3 text-sm font-black text-content dark:text-white">{{ $label }}</h3>
                         <div
                             @if ($docsDark) data-theme="dark" @endif
                             @class([
@@ -90,27 +143,14 @@
                     </article>
                 @endforeach
             </div>
-            <x-docs.code class="mt-8">
-                @verbatim
-                <x-ceplok::popover title="Popover" ⟦side⟧="top">
-                    <x-slot:trigger
-                        raw
-                        type="button"
-                        aria-label="Buka informasi"
-                    >
-                        <x-ceplok::icon>{{ svg('ceplok-o-info-circle') }}</x-ceplok::icon>
-                    </x-slot:trigger>
-                    Popover Body Text
-                </x-ceplok::popover>
-                @endverbatim
-            </x-docs.code>
+            <x-docs.code class="mt-8" :code="$positionCode" />
         </x-docs.section>
 
         <x-docs.mode-section>
             <x-slot:lead>
                 Prop <span class="{{ $hl }}">dark-mode</span> mengubah tema panel Popover. Tanpa prop tersebut, panel mengikuti
-                <span class="{{ $hl }}">data-theme</span> dari elemen pembungkus. Header memakai gray-700, body gray-800, judul
-                gray-50, dan teks body gray-400. Arrow mengikuti surface yang bersentuhan dengannya.
+                <span class="{{ $hl }}">data-theme</span> dari elemen pembungkus. Atribut
+                <span class="{{ $hl }}">data-theme</span> eksplisit menjadi override.
             </x-slot:lead>
             <x-docs.stage max-width="max-w-[640px]" dark>
                 <div class="flex min-h-32 items-center justify-center p-6">
@@ -135,30 +175,6 @@
         </x-docs.mode-section>
 
         <livewire:playground.popover :dark="$docsDark" />
-
-        <x-docs.section id="livewire" title="Livewire">
-            <x-docs.lead>
-                Ikat visibilitas dengan <span class="{{ $hl }}">wire:model</span> dan tangkap perubahan melalui
-                <span class="{{ $hl }}">wire:open-change</span> ketika state tersebut perlu diproses di server.
-            </x-docs.lead>
-            <x-docs.stage max-width="max-w-[640px]" :dark="$docsDark">
-                <livewire:playground.popover-livewire :dark="$docsDark" />
-            </x-docs.stage>
-            <x-docs.code>
-                @verbatim
-                <x-ceplok::popover
-                    title="Status pengajuan"
-                    ⟦wire:model.live⟧="open"
-                    ⟦wire:open-change⟧="changed($event.detail.open)"
-                >
-                    <x-slot:trigger raw type="button">
-                        Lihat status
-                    </x-slot:trigger>
-                    Pengajuan sedang diverifikasi.
-                </x-ceplok::popover>
-                @endverbatim
-            </x-docs.code>
-        </x-docs.section>
 
         <x-docs.section id="properties" title="Properties">
             <x-docs.lead>

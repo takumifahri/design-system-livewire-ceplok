@@ -36,7 +36,7 @@
 
 <x-docs.layout title="Floating Label">
     <x-docs.page
-        eyebrow="Form · Input Field Form"
+        eyebrow="Form · Floating Label"
         title="Floating Label"
         description="Isian teks yang labelnya naik ke garis atas begitu field difokus atau berisi — menghemat ruang tanpa menghilangkan keterangan field. Tersedia juga dalam tampilan gelap."
         :toc="[

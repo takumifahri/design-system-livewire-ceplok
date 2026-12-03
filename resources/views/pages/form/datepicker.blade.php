@@ -38,7 +38,7 @@
 
 <x-docs.layout title="Datepicker">
     <x-docs.page
-        eyebrow="Form"
+        eyebrow="Form · Datepicker"
         title="Datepicker"
         description="Pemilih tanggal dengan kalender di panel melayang — satu tanggal, satu kalender dengan pintasan periode, atau rentang dengan dua kalender. Tersedia juga tata letak mobile dan tampilan gelap."
         :toc="[

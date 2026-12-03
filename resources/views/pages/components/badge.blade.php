@@ -23,6 +23,7 @@
 
 <x-docs.layout title="Badge">
     <x-docs.page
+        eyebrow="Components · Badge"
         title="Badge"
         description="Label status ringkas untuk menandai kondisi sebuah entitas. Lima variant warna, dua ukuran, ikon dan tombol tutup opsional. Tersedia juga dalam tampilan gelap."
         :toc="[

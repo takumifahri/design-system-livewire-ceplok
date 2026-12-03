@@ -17,7 +17,7 @@ use Livewire\Component;
  *
  * Bedanya dengan React, keadaannya hidup di komponen Livewire ini: sumber
  * anggaran (wire:model.live pada Select), pencarian (wire:model dan event
- * search), Sidebar ringkas (event collapse), Sidebar di dalam Drawer pada layar sempit,
+ * search), Sidebar ringkas (event collapse), navigasi mobile milik Navbar,
  * bulan kalender, daftar Aplikasi Intranet yang terbuka, dan pesan Toast.
  *
  * Mode gelapnya dipasang seperti di aplikasi consumer: `data-theme="dark"` di
@@ -140,9 +140,6 @@ new class extends Component
 
     public bool $menuSeluler = false;
 
-    /** Drawer tautan Navbar di bawah lg, padanan Drawer milik Navbar back-office React. */
-    public bool $menuNavbar = false;
-
     /** Seluruh ubin Aplikasi Intranet tampil, dibuka tombol panah di bawah kartunya. */
     public bool $semuaAplikasi = false;
 
@@ -172,7 +169,6 @@ new class extends Component
     public function menuDemo(string $id): void
     {
         $this->menuSeluler = false;
-        $this->menuNavbar = false;
         $this->kabari('Halaman '.(self::MENU[$id]['label'] ?? $id).' belum ada di contoh ini.');
     }
 
@@ -381,11 +377,49 @@ new class extends Component
     {
         return array_map(fn (string $id) => [
             'id' => $id,
+            'type' => 'destination',
             'label' => self::MENU[$id]['label'],
             'href' => route('portal.app'),
             'icon' => svg(self::MENU[$id]['ikon'], 'size-5'),
             'attributes' => ['wire:click.prevent' => "menuDemo('{$id}')"],
         ], self::MENU_NAVBAR);
+    }
+
+    #[Computed]
+    public function brandNavbar(): array
+    {
+        return [
+            'content' => new HtmlString('<img src="/images/ceplok.svg" alt="" class="size-8">'),
+            'href' => route('portal.app'),
+            'ariaLabel' => 'CEPLOK — Dashboard',
+        ];
+    }
+
+    #[Computed]
+    public function pencarianNavbar(): array
+    {
+        return [
+            'categories' => $this->kategoriPilihan,
+            'categoryPlaceholder' => 'Pilih',
+            'category' => $this->kategori,
+            'categoryAttributes' => ['wire:model' => 'kategori'],
+            'placeholder' => 'Pencarian',
+            'attributes' => [
+                'aria-label' => 'Pencarian',
+                'wire:model' => 'kata',
+                'wire:search' => 'cari($event.detail.value, $event.detail.category)',
+            ],
+        ];
+    }
+
+    #[Computed]
+    public function pemicuNotifikasi(): array
+    {
+        return [
+            'ariaLabel' => 'Notifikasi, 5 belum dibaca',
+            'badge' => 5,
+            'attributes' => ['wire:click' => "kabari('Ada 5 notifikasi baru.')"],
+        ];
     }
 };
 ?>
@@ -423,123 +457,20 @@ new class extends Component
     </div>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        {{--
-            Header bergaya Navbar platform back-office di docs React (kit Livewire
-            belum punya komponen Navbar). Desktop: Search berkategori compact,
-            tautan menu, dan lonceng berbadge (sama dengan
-            NotificationTrigger React). Di bawah lg: tombol Sidebar, logo,
-            Search, lonceng, dan tombol Drawer tautan Navbar.
-        --}}
+        {{-- Navbar menangani Search, notifikasi, Sidebar mobile, dan Drawer navigasi mobile. --}}
         <div class="sticky top-0 z-20">
-            <header class="border-b border-border bg-surface text-content" style="container-type: inline-size">
-                <div class="hidden min-h-[93px] w-full items-center gap-[clamp(12px,calc(-23.03846px+4.807692cqw),32px)] lg:flex lg:px-8">
-                    {{-- Seperti slot search Navbar, garis field-nya gray-600 di mode gelap.
-                         Yang ditimpa variabel palet gelapnya, karena Search ber-`dark-mode`
-                         memasang `data-theme` sendiri dan akan menimpa token biasa. --}}
-                    <div class="w-[420px] max-w-[480px] min-w-[360px] flex-[0_1_420px] [--color-field-border-dark:var(--color-gray-600)]">
-                        <x-ceplok::search
-                            platform="compact"
-                            :categories="$this->kategoriPilihan"
-                            category-placeholder="Pilih"
-                            :category-attributes="['wire:model' => 'kategori']"
-                            placeholder="Pencarian"
-                            aria-label="Pencarian"
-                            button-label="Cari"
-                            trigger="enter"
-                            :dark-mode="$darkMode"
-                            wire:model="kata"
-                            wire:search="cari($event.detail.value, $event.detail.category)"
-                        />
-                    </div>
-
-                    <nav aria-label="Navigasi utama" class="relative ml-auto min-w-max flex-none">
-                        <ul class="flex items-center justify-end gap-[clamp(4px,calc(-3.009615px+0.961538cqw),8px)]">
-                            @foreach ($this->tautanNavbar as $menu)
-                                <li>
-                                    <a
-                                        href="{{ $menu['href'] }}"
-                                        wire:click.prevent="menuDemo('{{ $menu['id'] }}')"
-                                        class="inline-flex items-center rounded px-[clamp(6px,calc(2.495192px+0.480769cqw),8px)] py-1.5 text-left text-content transition-colors hover:text-brand-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                                    ><span class="block shrink-0 font-sans text-base leading-[1.5] font-semibold whitespace-nowrap">{{ $menu['label'] }}</span></a>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </nav>
-
-                    <div class="flex shrink-0 items-center gap-3">
-                        <button
-                            type="button"
-                            aria-label="Notifikasi, 5 belum dibaca"
-                            wire:click="kabari('Ada 5 notifikasi baru.')"
-                            class="relative grid size-10 shrink-0 place-items-center rounded-lg text-gray-800 transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand in-data-[theme=dark]:text-gray-400"
-                        >
-                            <x-ceplok-s-bell class="size-6" aria-hidden="true" />
-                            <span aria-hidden="true" class="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-feedback-error px-1 text-center text-[10px] leading-4 text-white">5</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="w-full px-4 py-4 sm:px-5 lg:hidden [--color-field-border-dark:var(--color-gray-600)]">
-                    <div class="grid min-h-10 grid-cols-[auto_minmax(0,1fr)_auto_auto] grid-rows-[minmax(40px,auto)_auto] items-center gap-x-3 gap-y-3 min-[576px]:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto] min-[576px]:grid-rows-none">
-                        {{-- Dibuka di browser lewat $wire, tanpa menunggu request: Drawer diikat wire:model ke properti yang sama. --}}
-                        <button
-                            type="button"
-                            aria-label="Buka navigasi utama"
-                            aria-controls="portal-menu"
-                            aria-expanded="{{ $menuSeluler ? 'true' : 'false' }}"
-                            x-bind:aria-expanded="$wire.menuSeluler ? 'true' : 'false'"
-                            x-on:click="$wire.menuSeluler = true"
-                            class="grid size-9 shrink-0 place-items-center rounded-lg text-content-subtle transition-colors hover:bg-surface-subtle hover:text-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand in-data-[theme=dark]:text-gray-400"
-                        >
-                            <x-ceplok-o-bars class="size-5" aria-hidden="true" />
-                        </button>
-                        <div class="col-start-2 min-w-0">
-                            <a href="{{ route('portal.app') }}" aria-label="CEPLOK — Dashboard" class="inline-block shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
-                                <img src="/images/ceplok.svg" alt="" class="size-8">
-                            </a>
-                        </div>
-                        <div class="col-span-4 row-start-2 min-w-0 min-[576px]:col-span-1 min-[576px]:col-start-3 min-[576px]:row-start-1">
-                            <x-ceplok::search
-                                platform="compact"
-                                :categories="$this->kategoriPilihan"
-                                category-placeholder="Pilih"
-                                :category-attributes="['wire:model' => 'kategori']"
-                                placeholder="Pencarian"
-                                aria-label="Pencarian"
-                                button-label="Cari"
-                                trigger="enter"
-                                :dark-mode="$darkMode"
-                                wire:model="kata"
-                                wire:search="cari($event.detail.value, $event.detail.category)"
-                            />
-                        </div>
-                        <div class="col-start-3 row-start-1 min-[576px]:col-start-4">
-                            <button
-                                type="button"
-                                aria-label="Notifikasi, 5 belum dibaca"
-                                wire:click="kabari('Ada 5 notifikasi baru.')"
-                                class="relative grid size-10 shrink-0 place-items-center rounded-lg text-gray-800 transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand in-data-[theme=dark]:text-gray-400"
-                            >
-                                <x-ceplok-s-bell class="size-6" aria-hidden="true" />
-                                <span aria-hidden="true" class="absolute top-0.5 right-0.5 min-w-4 rounded-full bg-feedback-error px-1 text-center text-[10px] leading-4 text-white">5</span>
-                            </button>
-                        </div>
-                        <div class="col-start-4 row-start-1 min-[576px]:col-start-5">
-                            <button
-                                type="button"
-                                aria-label="Buka navigasi Navbar"
-                                aria-controls="portal-menu-navbar"
-                                aria-expanded="{{ $menuNavbar ? 'true' : 'false' }}"
-                                x-bind:aria-expanded="$wire.menuNavbar ? 'true' : 'false'"
-                                x-on:click="$wire.menuNavbar = true"
-                                class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 in-data-[theme=dark]:text-gray-400 in-data-[theme=dark]:hover:bg-gray-700 in-data-[theme=dark]:hover:text-white"
-                            >
-                                <x-ceplok-o-bars-from-left class="size-5" aria-hidden="true" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </header>
+            <x-ceplok::navbar
+                navbar-type="back-office"
+                :brand="$this->brandNavbar"
+                :items="$this->tautanNavbar"
+                :sidebar-items="$this->menuSidebar"
+                :sidebar-user="$this->profil"
+                :search="$this->pencarianNavbar"
+                :notification-trigger="$this->pemicuNotifikasi"
+                :dark-mode="$darkMode"
+                wire:model="menuSeluler"
+                class="[--color-field-border-dark:var(--color-gray-600)]"
+            />
 
             {{-- Seperti docs React: toggle tema layar sempit ditempel di baris atas
                  header, di kiri lonceng, dan disembunyikan mulai 576px. Di desktop
@@ -813,54 +744,4 @@ new class extends Component
         </main>
     </div>
 
-    <x-ceplok::drawer
-        id="portal-menu"
-        wire:model="menuSeluler"
-        position="left"
-        size="s"
-        aria-label="Menu Portal Dashboard"
-        style="width: 280px"
-        :dark-mode="$darkMode"
-    >
-        <x-ceplok::sidebar
-            :items="$this->menuSidebar"
-            :user="$this->profil"
-            :collapsed="false"
-            :dark-mode="$darkMode"
-            {{-- Tombol "<" di Drawer menutup Drawer, bukan meringkas Sidebar.
-                 `collapsed` dikembalikan di tick yang sama: tanpa itu Sidebar
-                 tetap ringkas (72px) saat Drawer dibuka lagi, karena
-                 data-initial-collapsed dari server tidak berubah. --}}
-            x-on:collapse="collapsed = false; $wire.menuSeluler = false"
-            class="h-full min-h-full border-r-0"
-        >
-            <x-slot:logo>
-                <img src="/images/ceplok.svg" alt="CEPLOK" class="h-8 w-auto">
-            </x-slot:logo>
-            <x-slot:collapsed-logo>
-                <img src="/images/ceplok.svg" alt="CEPLOK" class="size-8">
-            </x-slot:collapsed-logo>
-            {{-- Pilihan tema juga di Sidebar layar sempit (beda dari docs React, yang
-                 panel selulernya tanpa toggle), supaya tetap bisa diganti di lebar
-                 576px–lg. Sidebar ini tidak pernah diringkas, jadi cukup pilih-tema. --}}
-            <x-slot:footer>
-                <div class="px-5 py-4">
-                    <x-portal.pilih-tema :dark-mode="$darkMode" />
-                </div>
-            </x-slot:footer>
-        </x-ceplok::sidebar>
-    </x-ceplok::drawer>
-
-    {{-- Tautan Navbar di bawah lg, seperti Drawer milik Navbar back-office React. --}}
-    <x-ceplok::drawer
-        id="portal-menu-navbar"
-        wire:model="menuNavbar"
-        position="right"
-        size="s"
-        aria-label="Menu"
-        eyebrow="Menu"
-        class="lg:hidden"
-        :dark-mode="$darkMode"
-        :items="$this->tautanNavbar"
-    />
 </div>

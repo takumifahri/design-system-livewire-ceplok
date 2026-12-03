@@ -25,6 +25,7 @@
 
 <x-docs.layout title="Alert">
     <x-docs.page
+        eyebrow="Components · Alert"
         title="Alert"
         description="Menyampaikan pesan status — sukses, error, peringatan, atau informasi — tepat di dalam alur halaman. Lima variant warna dengan elemen yang sepenuhnya opsional. Tersedia juga dalam tampilan gelap."
         :toc="[

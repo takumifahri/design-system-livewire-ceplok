@@ -11,8 +11,8 @@
         ['dark-mode', 'bool', 'false', 'Mengaktifkan tampilan gelap. Tanpa prop ini, Clipboard mengikuti tema pembungkusnya.'],
         ['disabled', 'bool', 'false', 'Menonaktifkan aksi salin dan interaksi pemilihan nilai melalui UI.'],
         ['class', 'string', 'null', 'Kelas CSS untuk pembungkus terluar Clipboard.'],
-        ['copy-success', 'event', 'null', 'Dikirim setelah nilai berhasil disalin. Error listener diabaikan dan tidak mengubah hasil salin.'],
-        ['copy-error', 'event', 'null', 'Dikirim ketika proses salin gagal. Error listener diabaikan dan tidak mengubah feedback gagal.'],
+        ['copy-success', 'event', 'null', 'Dikirim setelah nilai berhasil disalin; nilai tersedia di $event.detail.value. Error listener tidak mengubah status berhasil.'],
+        ['copy-error', 'event', 'null', 'Dikirim ketika browser tidak dapat menyalin; error tersedia di $event.detail.error. Error listener tidak mengubah status gagal.'],
         ['atribut input', 'id, aria-label, aria-labelledby, aria-describedby', 'null', 'Hanya atribut ini diteruskan. ID dibuat otomatis jika kosong; aria-describedby digabung dengan helper-text.'],
     ];
 
@@ -39,37 +39,42 @@
         ]"
     >
         <x-docs.section id="default" title="Default">
-            <x-docs.lead>Clipboard menampilkan nilai hanya-baca yang dapat disalin melalui tombol aksi. Saat aktif, nilai tetap dapat dipilih untuk disalin secara manual. Berikan nama aksesibel melalui label, aria-label, atau aria-labelledby.</x-docs.lead>
+            <x-docs.lead>Clipboard menampilkan nilai hanya-baca yang dapat disalin melalui tombol aksi. Saat aktif, nilai tetap dapat dipilih untuk disalin secara manual. Berikan nama aksesibel melalui <span class="text-primary-500 dark:text-primary-400">label</span>, <span class="text-primary-500 dark:text-primary-400">aria-label</span>, atau <span class="text-primary-500 dark:text-primary-400">aria-labelledby</span>.</x-docs.lead>
             <x-docs.demo label="Default"><div class="mx-auto w-full max-w-[384px]"><x-ceplok::clipboard value="INV-2026-001" label="Nomor referensi" helper-text="Gunakan nomor ini saat menghubungi layanan." :dark-mode="$docsDark" /></div></x-docs.demo>
             <x-docs.code>@verbatim
-                <x-ceplok::clipboard ⟦value⟧="INV-2026-001" ⟦label⟧="Nomor referensi"⟨ dark-mode⟩ />
+                <x-ceplok::clipboard
+                    ⟦value⟧="INV-2026-001"
+                    ⟦label⟧="Nomor referensi"
+                    ⟦helper-text⟧="Gunakan nomor ini saat menghubungi layanan."
+                    ⟨dark-mode⟩
+                />
             @endverbatim</x-docs.code>
         </x-docs.section>
 
         <x-docs.section id="platform" title="Platform">
-            <x-docs.lead>Platform menentukan preset ukuran Clipboard. Gunakan Default untuk ukuran standar dan Mobile untuk tampilan yang lebih ringkas. Preset dipilih melalui prop, bukan lebar viewport.</x-docs.lead>
+            <x-docs.lead><span class="text-primary-500 dark:text-primary-400">platform</span> memilih ukuran Desktop atau Mobile. Preset dipilih melalui prop, bukan otomatis berdasarkan lebar viewport. Lebar Clipboard tetap mengikuti container.</x-docs.lead>
             <div class="grid gap-5">
                 <x-docs.demo label="Desktop"><div class="mx-auto w-full max-w-[384px]"><x-ceplok::clipboard value="npm i komdigi" label="Perintah instalasi" :dark-mode="$docsDark" /></div></x-docs.demo>
                 <x-docs.demo label="Mobile"><div class="mx-auto w-full max-w-[380px]"><x-ceplok::clipboard value="npm i komdigi" label="Perintah instalasi" platform="mobile" :dark-mode="$docsDark" /></div></x-docs.demo>
             </div>
             <x-docs.code>@verbatim
-                <x-ceplok::clipboard value="npm i komdigi" ⟦platform⟧="mobile" aria-label="Perintah instalasi"⟨ dark-mode⟩ />
+                <x-ceplok::clipboard value="npm i komdigi" ⟦platform⟧="mobile" label="Perintah instalasi"⟨ dark-mode⟩ />
             @endverbatim</x-docs.code>
         </x-docs.section>
 
         <x-docs.section id="segmen" title="Dengan segmen">
-            <x-docs.lead>Susunan bersegmen menggabungkan prefix, nilai, dan aksi salin dalam satu grup. Prefix bersifat kontekstual dan tidak ikut disalin. Arahkan pointer ke ikon untuk melihat tooltip; setelah salin berhasil, ikon berubah menjadi Check tanpa pergeseran layout.</x-docs.lead>
+            <x-docs.lead>Variant <span class="text-primary-500 dark:text-primary-400">segmented</span> menampilkan <span class="text-primary-500 dark:text-primary-400">prefix</span>, nilai, dan tombol salin dalam satu baris. Prefix hanya menjadi penanda visual dan tidak ikut disalin. Tooltip muncul saat tombol diarahkan atau menerima fokus; setelah berhasil, ikon berubah menjadi centang.</x-docs.lead>
             <div class="grid gap-5">
                 <x-docs.demo label="Dengan prefix"><div class="mx-auto w-full max-w-[452px]"><x-ceplok::clipboard value="https://komdigi.go.id/" label="Alamat situs" variant="segmented" prefix="URL" :dark-mode="$docsDark" /></div></x-docs.demo>
                 <x-docs.demo label="Tanpa prefix"><div class="mx-auto w-full max-w-[452px]"><x-ceplok::clipboard value="INV-2026-001" label="Nomor referensi" variant="segmented" :dark-mode="$docsDark" /></div></x-docs.demo>
             </div>
             <x-docs.code>@verbatim
-                <x-ceplok::clipboard value="https://komdigi.go.id/" label="Alamat situs" ⟦variant⟧="segmented" ⟦prefix⟧="URL"⟨ dark-mode⟩ />
+                <x-ceplok::clipboard ⟦value⟧="https://komdigi.go.id/" ⟦label⟧="Alamat situs" ⟦variant⟧="segmented" ⟦prefix⟧="URL"⟨ dark-mode⟩ />
             @endverbatim</x-docs.code>
         </x-docs.section>
 
         <x-docs.section id="states" title="States">
-            <x-docs.lead>Tekan aksi salin untuk melihat status Copied. Saat Nonaktif, tombol, tooltip, dan pemilihan atau penyalinan nilai melalui UI dinonaktifkan; ini bukan mekanisme keamanan data.</x-docs.lead>
+            <x-docs.lead>Tekan tombol salin untuk melihat status berhasil. Saat dinonaktifkan, tombol, tooltip, serta pemilihan dan penyalinan nilai melalui UI tidak tersedia. Nilai tetap berada di halaman, sehingga kondisi ini bukan mekanisme keamanan data.</x-docs.lead>
             <div class="grid gap-5 lg:grid-cols-2">
                 <x-docs.demo label="Copied interaktif">
                     <div class="mx-auto w-full max-w-[452px]">
@@ -86,9 +91,9 @@
 
         <x-docs.section id="callbacks" title="Event">
             <x-docs.lead>
-                Event <span class="text-primary-500 dark:text-primary-400">copy-success</span> dikirim setelah Clipboard API berhasil, sedangkan
-                <span class="text-primary-500 dark:text-primary-400">copy-error</span> dikirim saat API tidak tersedia atau menolak operasi.
-                Listener consumer tidak mengubah feedback internal Clipboard.
+                Listener untuk event <span class="text-primary-500 dark:text-primary-400">copy-success</span> menerima nilai yang berhasil disalin.
+                Listener untuk event <span class="text-primary-500 dark:text-primary-400">copy-error</span> menerima error ketika browser tidak dapat menyalin.
+                Error yang terjadi di dalam kedua listener tidak mengubah status Clipboard.
             </x-docs.lead>
             <x-docs.code>@verbatim
                 <x-ceplok::clipboard
@@ -102,13 +107,14 @@
         </x-docs.section>
 
         <x-docs.mode-section>
-            <x-slot:lead>Prop <span class="text-primary-500 dark:text-primary-400">dark-mode</span> mengaktifkan palet gelap pada field, teks, prefix, dan tooltip. Tanpa prop tersebut, Clipboard mengikuti scope ambient <span class="text-primary-500 dark:text-primary-400">data-theme</span>.</x-slot:lead>
+            <x-slot:lead>Gunakan <span class="text-primary-500 dark:text-primary-400">dark-mode</span> untuk tampilan gelap. Tanpa prop tersebut, Clipboard mengikuti <span class="text-primary-500 dark:text-primary-400">data-theme</span> pembungkusnya.</x-slot:lead>
             <x-docs.demo dark><div class="mx-auto w-full max-w-[452px]"><x-ceplok::clipboard value="https://komdigi.go.id/" label="Alamat situs" helper-text="Gunakan alamat ini untuk mengunjungi situs." variant="segmented" prefix="URL" dark-mode /></div></x-docs.demo>
             <x-docs.code>@verbatim
                 <x-ceplok::clipboard
                     ⟦dark-mode⟧
                     value="https://komdigi.go.id/"
-                    ⟦aria-label⟧="Alamat situs"
+                    ⟦label⟧="Alamat situs"
+                    ⟦helper-text⟧="Gunakan alamat ini untuk mengunjungi situs."
                     variant="segmented"
                     prefix="URL"
                 />
@@ -139,8 +145,8 @@
         </x-docs.section>
 
         <x-docs.section id="properties" title="Properties">
-            <x-docs.lead>Daftar prop, tipe, dan nilai bawaannya. Clipboard memerlukan salah satu dari <span class="text-primary-500 dark:text-primary-400">label</span>, <span class="text-primary-500 dark:text-primary-400">aria-label</span>, atau <span class="text-primary-500 dark:text-primary-400">aria-labelledby</span>. Hanya <span class="text-primary-500 dark:text-primary-400">id</span> serta atribut penamaan atau deskripsi aksesibel yang diteruskan ke input hanya-baca.</x-docs.lead>
-            <x-docs.props-table :rows="$props" min-width="50rem" />
+            <x-docs.lead>Daftar prop, tipe, dan nilai bawaannya. Berikan salah satu dari <span class="text-primary-500 dark:text-primary-400">label</span>, <span class="text-primary-500 dark:text-primary-400">aria-label</span>, atau <span class="text-primary-500 dark:text-primary-400">aria-labelledby</span>. <span class="text-primary-500 dark:text-primary-400">id</span> dan atribut ARIA yang didukung diterapkan pada input hanya-baca.</x-docs.lead>
+            <x-docs.props-table :rows="$props" min-width="46rem" />
         </x-docs.section>
     </x-docs.page>
 </x-docs.layout>

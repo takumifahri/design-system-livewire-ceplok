@@ -29,7 +29,7 @@
 
 <x-docs.layout title="Text Area">
     <x-docs.page
-        eyebrow="Form · Input Field Form"
+        eyebrow="Form · Text Area"
         title="Text Area"
         description="Isian teks banyak baris. Tersedia sebagai kotak polos atau sebagai editor dengan toolbar dan tombol kirim, memakai token warna, radius, dan jarak yang sama dengan Foundations. Tersedia juga dalam tampilan gelap."
         :toc="[

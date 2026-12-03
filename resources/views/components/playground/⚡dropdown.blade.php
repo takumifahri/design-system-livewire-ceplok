@@ -4,12 +4,8 @@ use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /*
- * Playground halaman Dropdown. Panelnya dibuka sejak halaman dimuat dan
- * dibuka lagi setelah kontrol diganti (lihat resources/js/docs/dropdown-playground.js).
- *
- * `wire:key` Dropdown-nya memuat mode, contoh, dan `align`: ketiganya
- * mengubah x-data atau bentuk panelnya (menu atau daftar pilihan), yang
- * dibaca kit sekali saat Dropdown diinisialisasi.
+ * `wire:key` Dropdown memuat mode, contoh, dan `align` karena ketiganya
+ * mengubah konfigurasi Alpine atau bentuk panel (menu atau daftar pilihan).
  */
 new class extends Component
 {
@@ -97,7 +93,7 @@ new class extends Component
                 '    ]"',
             ]
             : [
-                '    :items="[',
+                '    :⟦items⟧="[',
                 '        '.$profil,
                 '        '.$pengaturan,
                 '        '.$bantuan,
@@ -112,7 +108,7 @@ new class extends Component
             '    :⟦close-on-select⟧="'.($this->closeOnSelect ? 'true' : 'false').'"',
             ...$list,
             '>',
-            '    <x-slot:trigger raw class="…">Dropdown button</x-slot:trigger>',
+            '    <x-slot:trigger ⟦theme⟧="primary"'.($this->dark ? ' ⟦dark-mode⟧' : '').' ⟦right-icon⟧="svg(\'ceplok-o-chevron-down\', \'size-3.5\')">Dropdown button</x-slot:trigger>',
             '</x-ceplok::dropdown>',
         ];
     }
@@ -171,7 +167,7 @@ new class extends Component
             "    ⟦content-label⟧=\"{$contentLabel}\"",
             '    ⟦content-class⟧="p-4"',
             '>',
-            '    <x-slot:trigger raw class="…">Dropdown button</x-slot:trigger>',
+            '    <x-slot:trigger ⟦theme⟧="primary" :⟦dark-mode⟧="$dark" ⟦right-icon⟧="svg(\'ceplok-o-chevron-down\', \'size-3.5\')">Dropdown button</x-slot:trigger>',
             ...$body,
             '</x-ceplok::dropdown>',
         ];
@@ -216,7 +212,7 @@ new class extends Component
             '    ⟦content-label⟧="Urutan hasil"',
             ...$list,
             '>',
-            '    <x-slot:⟦trigger⟧ raw class="…">Urutkan: {{ $urut }}</x-slot:trigger>',
+            '    <x-slot:⟦trigger⟧ theme="primary"'.($this->dark ? ' ⟦dark-mode⟧' : '').' ⟦right-icon⟧="svg(\'ceplok-o-chevron-down\', \'size-3.5\')">Urutkan: {{ $urut }}</x-slot:trigger>',
             '</x-ceplok::dropdown>',
         ];
     }
@@ -226,33 +222,33 @@ new class extends Component
     {
         return [
             '<x-ceplok::dropdown',
-            $this->dark ? '    dark-mode' : null,
+            $this->dark ? '    ⟦dark-mode⟧' : null,
             "    ⟦align⟧=\"{$this->align}\"",
             '    :⟦close-on-select⟧="'.($this->closeOnSelect ? 'true' : 'false').'"',
-            '    :items="[',
-            "        ['label' => 'Ringkasan', 'href' => '/ringkasan', 'current' => true],",
-            "        ['label' => 'Dokumentasi', 'href' => 'https://example.com', 'target' => '_blank', 'rel' => 'noopener noreferrer'],",
-            "        ['label' => 'Tujuan terkunci', 'href' => '/terkunci', 'disabled' => true],",
+            '    :⟦items⟧="[',
+            "        ['label' => 'Dropdown', '⟦href⟧' => route('components.dropdown'), '⟦current⟧' => true".($this->description ? ", 'description' => 'Dokumentasi komponen Dropdown.'" : '').'],',
+            "        ['label' => 'Button', '⟦href⟧' => route('components.button')".($this->description ? ", 'description' => 'Dokumentasi komponen Button.'" : '').'],',
+            "        ['label' => 'Select', '⟦href⟧' => route('form.select')".($this->description ? ", 'description' => 'Dokumentasi form Select.'" : '').'],',
+            "        ['label' => 'Paket Composer', '⟦href⟧' => 'https://packagist.org/packages/ceplok-ui/design-kit-livewire', '⟦target⟧' => '_blank', '⟦rel⟧' => 'noopener noreferrer'],",
+            "        ['label' => 'Modal', '⟦href⟧' => route('components.modal')".($this->disabled ? ", 'disabled' => true" : '').'],',
             '    ]"',
             '>',
-            '    <x-slot:trigger raw class="…">Buka navigasi</x-slot:trigger>',
+            '    <x-slot:trigger ⟦theme⟧="primary"'.($this->dark ? ' ⟦dark-mode⟧' : '').' ⟦right-icon⟧="svg(\'ceplok-o-chevron-down\', \'size-3.5\')">Buka navigasi</x-slot:trigger>',
             '</x-ceplok::dropdown>',
         ];
     }
 };
 ?>
 
-<div class="space-y-16" x-data="docsDropdownPlayground">
+<div class="space-y-16">
     <x-docs.section id="playground" title="Playground">
         <x-docs.lead>
-            Mode Action menjalankan perintah, Navigation memakai link native melalui item generated, dan Mode
-            Selection memakai <span class="text-primary-500">selected</span> untuk membentuk listbox berisi option yang dapat
-            dinavigasi lewat keyboard. Pratinjaunya dibuka sejak halaman dimuat supaya tiap variasi
-            mudah dibandingkan.
+            Ubah kontrol untuk melihat hasilnya; bagian Penggunaan mengikuti konfigurasi yang dipilih.
+            Gunakan trigger pada preview untuk membuka panel.
         </x-docs.lead>
 
         <x-docs.stage max-width="max-w-xl" :dark="$dark">
-            <div x-ref="stage" class="flex min-h-80 items-start justify-center pt-10">
+            <div class="flex min-h-80 items-start justify-center pt-10">
                 @if ($mode === 'selection')
                     <x-docs.dropdown-example
                         wire:key="dropdown-selection-{{ $align }}-{{ (int) $closeOnSelect }}"
@@ -273,12 +269,14 @@ new class extends Component
                         :align="$align"
                         :close-on-select="$closeOnSelect"
                         :items="[
-                            ['label' => 'Ringkasan', 'href' => '/ringkasan', 'current' => true],
-                            ['label' => 'Dokumentasi', 'href' => 'https://example.com', 'target' => '_blank', 'rel' => 'noopener noreferrer'],
-                            ['label' => 'Tujuan terkunci', 'href' => '/terkunci', 'disabled' => $disabled],
+                            ['label' => 'Dropdown', 'description' => $description ? 'Dokumentasi komponen Dropdown.' : null, 'href' => route('components.dropdown'), 'current' => true],
+                            ['label' => 'Button', 'description' => $description ? 'Dokumentasi komponen Button.' : null, 'href' => route('components.button')],
+                            ['label' => 'Select', 'description' => $description ? 'Dokumentasi form Select.' : null, 'href' => route('form.select')],
+                            ['label' => 'Paket Composer', 'href' => 'https://packagist.org/packages/ceplok-ui/design-kit-livewire', 'target' => '_blank', 'rel' => 'noopener noreferrer'],
+                            ['label' => 'Modal', 'href' => route('components.modal'), 'disabled' => $disabled],
                         ]"
                     >
-                        <x-slot:trigger raw class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary-700 px-4 text-base font-medium text-white transition-colors duration-200 hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-400">Buka navigasi</x-slot:trigger>
+                        <x-slot:trigger theme="primary" :dark-mode="$dark" :right-icon="svg('ceplok-o-chevron-down', 'size-3.5')">Buka navigasi</x-slot:trigger>
                     </x-ceplok::dropdown>
                 @else
                     <x-docs.dropdown-example
@@ -296,66 +294,69 @@ new class extends Component
             </div>
         </x-docs.stage>
 
-        <x-docs.controls x-on:pointerdown.capture="remember($event)">
+        <x-docs.controls>
             <x-docs.control label="Tampilan">
                 <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
                     ['value' => false, 'label' => 'Light'],
                     ['value' => true, 'label' => 'Dark'],
                 ]" />
             </x-docs.control>
-            <x-docs.control label="Mode">
-                <x-docs.segmented label="Pilih mode Dropdown" model="mode" :value="$mode" :options="[
+            <x-docs.control label="Jenis penggunaan">
+                <x-docs.segmented label="Pilih jenis penggunaan" model="mode" :value="$mode" :options="[
                     ['value' => 'action', 'label' => 'Action'],
                     ['value' => 'navigation', 'label' => 'Navigation'],
                     ['value' => 'selection', 'label' => 'Selection'],
                 ]" />
+                <p class="mt-2 text-xs text-content-subtle">
+                    Action, Navigation, dan Selection adalah kategori contoh, bukan prop mode pada API Dropdown.
+                </p>
             </x-docs.control>
 
             <x-docs.control label="Align">
-                <x-docs.segmented label="Pilih perataan panel" model="align" :value="$align" :options="[
+                <x-docs.segmented label="Pilih align" model="align" :value="$align" :options="[
                     ['value' => 'start', 'label' => 'Start'],
                     ['value' => 'center', 'label' => 'Center'],
                     ['value' => 'end', 'label' => 'End'],
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Close on select">
+            <x-docs.control label="Tutup setelah dipilih">
                 <x-docs.segmented
-                    label="Tutup panel setelah item dijalankan"
+                    label="Tampilkan perilaku tutup setelah dipilih"
                     model="closeOnSelect"
                     :value="$closeOnSelect"
                     :disabled="$mode === 'action' && ! in_array($example, ['actions', 'icons'], true)"
                     :options="[
-                        ['value' => true, 'label' => 'true'],
-                        ['value' => false, 'label' => 'false'],
+                        ['value' => true, 'label' => 'Ada'],
+                        ['value' => false, 'label' => 'Tidak Ada'],
                     ]"
                 />
                 @if ($mode === 'action' && ! in_array($example, ['actions', 'icons'], true))
-                    <p class="mt-2 text-xs text-gray-500">
-                        Hanya berlaku pada item generated; konten kustom menutup panel secara eksplisit.
+                    <p class="mt-2 text-xs text-content-subtle">
+                        Hanya berlaku pada item dari items atau groups; aksi final konten kustom memakai dropdown-close.
                     </p>
                 @endif
             </x-docs.control>
 
-            <x-docs.control label="Kelompok">
-                <x-docs.segmented label="Tampilkan kelompok" model="separator" :value="$separator" :disabled="$mode === 'navigation'" :options="[
+            <x-docs.control label="Separator">
+                <x-docs.segmented label="Tampilkan separator" model="separator" :value="$separator" :disabled="$mode === 'navigation'" :options="[
                     ['value' => true, 'label' => 'Ada'],
                     ['value' => false, 'label' => 'Tidak Ada'],
                 ]" />
-                <p class="mt-2 text-xs text-gray-500">
-                    {{ $mode === 'navigation' ? 'Navigation memakai satu daftar items agar contoh link tetap ringkas.' : ($this->separatorFromData ? 'Kelompok dibuat melalui groups dengan separator: true.' : 'Kelompok dibuat dengan garis pemisah (border) di antara isi slot.') }}
+                <p class="mt-2 text-xs text-content-subtle">
+                    {{ $mode === 'navigation' ? 'Navigation memakai satu daftar items agar contoh link tetap ringkas.' : ($this->separatorFromData ? 'Separator dibuat melalui groups dengan separator: true.' : 'Separator dibuat dengan garis pemisah (border) di antara custom children.') }}
                 </p>
             </x-docs.control>
 
-            <x-docs.control label="Keterangan">
-                <x-docs.segmented label="Tampilkan keterangan" model="description" :value="$description" :disabled="$mode === 'navigation'" :options="[
+            <x-docs.control label="Description">
+                <x-docs.segmented label="Tampilkan description" model="description" :value="$description" :options="[
                     ['value' => true, 'label' => 'Ada'],
                     ['value' => false, 'label' => 'Tidak Ada'],
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Disable">
-                <x-docs.segmented label="Matikan satu pilihan" model="disabled" :value="$disabled" :options="[
+            <x-docs.control label="Disabled item">
+                <x-docs.segmented label="Tampilkan disabled item" model="disabled" :value="$disabled" :options="[
                     ['value' => true, 'label' => 'Ada'],
                     ['value' => false, 'label' => 'Tidak Ada'],
                 ]" />
@@ -363,7 +364,7 @@ new class extends Component
 
             <x-docs.control label="Contoh">
                 <x-docs.segmented
-                    label="Pilih contoh Dropdown"
+                    label="Pilih contoh"
                     model="example"
                     :value="$example"
                     item-class="basis-1/2 justify-center px-2.5 sm:basis-1/3"
@@ -378,8 +379,8 @@ new class extends Component
                     ]"
                 />
                 @if ($mode !== 'action')
-                    <p class="mt-2 text-xs text-gray-500">
-                        Contoh custom content hanya tersedia pada Action. Navigation dan Selection memakai item generated.
+                    <p class="mt-2 text-xs text-content-subtle">
+                        Contoh konten kustom hanya tersedia pada Action. Navigation dan Selection memakai items.
                     </p>
                 @endif
             </x-docs.control>
@@ -388,26 +389,8 @@ new class extends Component
 
     <x-docs.section id="penggunaan" title="Penggunaan">
         <x-docs.lead>
-            Action cukup diisi lewat <span class="text-primary-500">items</span> atau <span class="text-primary-500">groups</span>.
-            Navigation memakai struktur item yang sama dengan <span class="text-primary-500">href</span>,
-            <span class="text-primary-500">target</span>, <span class="text-primary-500">rel</span>, dan
-            <span class="text-primary-500">current</span>, tanpa mode production tambahan. Selection
-            menambahkan <span class="text-primary-500">selected</span> dan pembaruan state pada setiap option. Panel
-            yang berisi kontrol bebas diisi lewat slot dan diberi jarak sendiri lewat
-            <span class="text-primary-500">content-class</span>. Kode berikut mengikuti Mode dan kontrol Playground.
+            Blok ini mengikuti kontrol di Playground. Prop yang nilainya masih bawaan sengaja tidak ditulis.
         </x-docs.lead>
-        <p class="mt-2 mb-4 max-w-2xl text-body-sm text-gray-500">
-            Slot <span class="text-primary-500">trigger</span> dirender Dropdown sendiri: sebagai Button kit dengan atribut slot sebagai
-            props-nya, atau sebagai <span class="text-primary-500">&lt;button&gt;</span> polos dengan <span class="text-primary-500">raw</span>.
-            Dropdown mengelola <span class="text-primary-500">popovertarget</span>,
-            <span class="text-primary-500">popovertargetaction</span>, dan
-            <span class="text-primary-500">aria-expanded</span>; Selection juga menerima
-            <span class="text-primary-500">aria-haspopup=&quot;listbox&quot;</span> dan
-            <span class="text-primary-500">aria-controls</span>. Atribut ini tetap terpasang ketika
-            Livewire merender ulang. Trigger icon-only wajib memiliki
-            nama aksesibel, misalnya lewat <span class="text-primary-500">aria-label</span> pada slotnya. Isi slot trigger tidak boleh berisi
-            tombol atau tautan lain.
-        </p>
         <x-docs.code :code="$this->usage" flush />
     </x-docs.section>
 </div>

@@ -2,12 +2,11 @@
     Deretan kontrol Playground — tiga per baris mulai xl. Baru di xl karena
     beberapa kontrol berisi banyak tombol; di lebar lg tiap kolom belum cukup.
 
-    Saat pemilih font aktif, "Typography" menjadi kontrol pertama, seperti di
-    docs React. Pilihan font pratinjau x-docs.stage sama dengan halaman
-    Typography. Nilainya di Alpine store `preview`, jadi
-    berganti di browser tanpa request. `:fonts="false"` melepasnya untuk
+    Typography selalu menjadi kontrol pertama saat pemilih font aktif, seperti
+    di docs React. Kontrol halaman mengikutinya, diawali Tampilan jika tersedia.
+    Store `preview` menjaga font panggung tetap selaras tanpa request.
+    `:fonts="false"` melepas kontrol Typography untuk
     Playground yang tidak memakai x-docs.stage atau tidak berisi teks.
-    Urutan berikutnya: mode gelap (bila ada), lalu kontrol komponennya.
 --}}
 @props([
     'fonts' => true,

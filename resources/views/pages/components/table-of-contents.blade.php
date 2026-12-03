@@ -31,7 +31,7 @@
         ['dark-mode', 'bool', 'false', 'Sama dengan data-theme="dark". Latar jadi gray-800.'],
         ['max-height', 'int | string', '—', 'Tinggi maksimum daftar; angka berarti px, mis. 256 atau "calc(100vh - 8rem)". Daftar yang lebih panjang bisa digulir dan mengikuti entri aktif.'],
         ['anchor', 'bool', 'true', 'Entri berupa tautan <a href> yang melompat ke bagiannya, dengan scroll-spy. false menjadikan entri <button>: klik hanya memindahkan sorotan, tanpa berpindah atau menggulir.'],
-        ['layout', "'auto' | 'list' | 'drawer'", "'auto'", 'auto: daftar biasa (teks 12px) mulai 1024px, di bawahnya tombol yang membuka Drawer dari kanan (teks 14px). list dan drawer memaksa salah satunya.'],
+        ['layout', "'auto' | 'list' | 'drawer' | 'collapsible'", "'auto'", 'auto: daftar biasa mulai 1024px dan Drawer di bawahnya; list dan drawer memaksa salah satunya; collapsible menampilkan tombol dengan daftar inline.'],
         ['drawer-contained', 'bool', 'false', 'Drawer muncul di dalam pembungkus terdekat yang relative, bukan menutupi seluruh layar. Untuk pratinjau di dalam bingkai, mis. playground.'],
         ['scroll-container', 'string', '—', 'Selector CSS wadah gulir isi halaman bila bukan window, mis. "#panel". Scroll-spy dan klik entri bekerja di dalam wadah ini. Padanan scrollContainer.'],
         ['…atribut', '—', '—', 'Atribut lain diteruskan ke elemen <nav>, termasuk class dan aria-label.'],

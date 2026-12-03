@@ -9,13 +9,13 @@
     ];
     $props = [
         ['src', 'string', 'null', 'Alamat foto. Bila kosong atau gagal dimuat, Avatar menampilkan fallback.'],
-        ['name', 'string', 'null', 'Nama untuk accessible name dan inisial otomatis.'],
-        ['alt', 'string', 'name atau ""', 'Override accessible name. String kosong menjadikan Avatar dekoratif.'],
-        ['initials', 'string | slot', 'null', 'Override isi inisial ketika foto tidak tersedia.'],
-        ['fallback', '"initials" | "female" | "male"', 'initials', 'Memilih fallback secara eksplisit; initials memerlukan name atau initials.'],
+        ['name', 'string', 'null', 'Nama aksesibel sekaligus sumber inisial otomatis.'],
+        ['alt', 'string', 'name atau ""', 'Nama aksesibel foto. Gunakan string kosong bila Avatar hanya dekoratif.'],
+        ['initials', 'string | slot', 'null', 'Mengganti isi inisial ketika foto tidak tersedia.'],
+        ['fallback', '"initials" | "female" | "male"', 'initials', 'Fallback ketika foto tidak tersedia; initials memerlukan name, initials, atau slot.'],
         ['size', '"small" | "default" | "large"', 'default (M)', 'Diameter lingkaran: 24px, 32px, atau 80px.'],
         ['dark-mode', 'bool', 'false', 'Mengaktifkan tampilan gelap. Tanpa prop ini, Avatar mengikuti tema pembungkusnya.'],
-        ['…atribut', 'HTML', '—', 'Atribut root diteruskan; role, aria-label, dan data-theme dapat meng-override nilai terhitung. Class digabungkan.'],
+        ['…atribut', 'HTML', '—', 'Atribut root diteruskan; role dan aria-label dapat mengganti aksesibilitas fallback, sedangkan data-theme dapat mengganti tema. Class digabungkan.'],
     ];
 
     // Contoh di halaman ini mengikuti mode docs: pratinjau memakai `dark-mode`
@@ -26,6 +26,7 @@
 
 <x-docs.layout title="Avatar">
     <x-docs.page
+        eyebrow="Components · Avatar"
         title="Avatar"
         description="Lingkaran identitas berisi foto, inisial otomatis, atau ilustrasi profil."
         :toc="[
@@ -42,9 +43,10 @@
     >
         <x-docs.section id="avatar" title="Avatar">
             <x-docs.lead>
-                Foto dari <span class="text-primary-500 dark:text-primary-400">src</span> selalu menjadi pilihan pertama. Jika kosong atau gagal dimuat,
-                Avatar berpindah ke fallback tanpa mengubah ukuran dan bentuk lingkarannya. Foto memakai crop tengah
-                <span class="text-primary-500 dark:text-primary-400">object-cover</span>, sehingga rasio tetap terjaga.
+                Foto dari <span class="text-primary-500 dark:text-primary-400">src</span> selalu diprioritaskan. Gunakan
+                <span class="text-primary-500 dark:text-primary-400">name</span> sebagai nama aksesibel dan sumber inisial otomatis; bila
+                <span class="text-primary-500 dark:text-primary-400">alt</span> tidak diberikan, name juga menjadi alt foto. Jika foto kosong atau
+                gagal dimuat, Avatar menampilkan fallback tanpa mengubah ukuran atau bentuknya. Foto dipotong dari tengah agar tetap memenuhi lingkaran.
             </x-docs.lead>
             <x-docs.demo label="Default Avatar / foto">
                 <div class="flex items-center gap-4">
@@ -65,7 +67,7 @@
             <x-docs.demo>
                 <div class="flex items-center gap-3">
                     <x-ceplok::avatar name="Putri Handayani" alt="" :dark-mode="$docsDark" />
-                    <span class="text-sm text-content dark:text-white">Putri Handayani</span>
+                    <span class="text-sm text-content">Putri Handayani</span>
                 </div>
             </x-docs.demo>
             <x-docs.code>
@@ -96,7 +98,7 @@
                 @endverbatim
             </x-docs.code>
             <div class="mt-5">
-                <x-docs.demo label="Override initials">
+                <x-docs.demo label="Inisial kustom">
                     <div class="flex items-center gap-4">
                         <x-ceplok::avatar name="Putri Handayani" initials="UI" size="large" :dark-mode="$docsDark" />
                         <x-ceplok::avatar name="Putri Handayani" initials="UI" :dark-mode="$docsDark" />
@@ -113,9 +115,9 @@
 
         <x-docs.section id="profile" title="Profile fallback">
             <x-docs.lead>
-                <span class="text-primary-500 dark:text-primary-400">fallback="female"</span> atau <span class="text-primary-500 dark:text-primary-400">fallback="male"</span>
-                menampilkan ilustrasi profil walaupun <span class="text-primary-500 dark:text-primary-400">name</span> tersedia. Varian tidak pernah ditebak dari nama.
-                <span class="text-primary-500 dark:text-primary-400">fallback="initials"</span> adalah bawaan dan memerlukan name atau initials.
+                Ketika foto tidak tersedia, <span class="text-primary-500 dark:text-primary-400">fallback="female"</span> atau
+                <span class="text-primary-500 dark:text-primary-400">fallback="male"</span> menampilkan ilustrasi profil. Varian tidak pernah ditebak dari nama.
+                <span class="text-primary-500 dark:text-primary-400">fallback="initials"</span> adalah bawaan dan memerlukan name, initials, atau slot.
             </x-docs.lead>
             <div class="grid gap-5 sm:grid-cols-3">
                 <x-docs.demo label="Female">
@@ -209,8 +211,10 @@
         <x-docs.section id="properties" title="Properties">
             <x-docs.lead>
                 Seluruh prop yang diterima Avatar, beserta tipe dan nilai bawaannya. Atribut HTML
-                <span class="text-primary-500 dark:text-primary-400">&lt;div&gt;</span> diteruskan ke root; role, aria-label, dan data-theme dapat
-                meng-override nilai terhitung, sedangkan class digabungkan.
+                <span class="text-primary-500 dark:text-primary-400">&lt;div&gt;</span> diteruskan ke root. Gunakan
+                <span class="text-primary-500 dark:text-primary-400">alt</span> untuk menamai foto;
+                <span class="text-primary-500 dark:text-primary-400">role</span> dan
+                <span class="text-primary-500 dark:text-primary-400">aria-label</span> pada root mengganti aksesibilitas fallback.
             </x-docs.lead>
             <x-docs.props-table :rows="$props" min-width="52rem" />
         </x-docs.section>

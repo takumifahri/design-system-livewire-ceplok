@@ -1,10 +1,6 @@
 {{--
-    Modal Popup contoh untuk halaman Modal: ikon peringatan, pesan konfirmasi,
-    dan dua tombol aksi — port contoh Popup di ModalPage docs React.
-
-    Class tombolnya sama dengan docs React: Button belum punya theme bahaya,
-    jadi aksi hapus memakai override class lokal dengan merah red-700 di
-    tema terang maupun gelap. Atribut lain (mis. close-on-escape, wire:key)
+    Contoh Popup untuk halaman Modal: ikon peringatan, pesan konfirmasi,
+    dan dua tombol aksi. Atribut lain seperti close-on-escape dan wire:key
     diteruskan ke Modal.
 --}}
 @props([
@@ -22,9 +18,9 @@
     ]"
     {{ $attributes }}
 >
-    <x-slot:trigger :tone="$darkMode ? 'dark' : 'light'">{{ $triggerLabel }}</x-slot:trigger>
+    <x-slot:trigger theme="primary" :dark-mode="$darkMode">{{ $triggerLabel }}</x-slot:trigger>
 
-    <p class="mx-auto max-w-xs text-center text-body font-medium text-content-muted">
+    <p class="mx-auto max-w-xs text-center text-body font-medium text-content-subtle">
         Apakah anda yakin ingin menghapus konten ini?
     </p>
 </x-ceplok::modal>
