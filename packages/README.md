@@ -125,6 +125,12 @@ Tag versi dibuat dari CHANGELOG, bukan ditentukan CI. Untuk merilis:
 Yang dibaca hanya bagian versi teratas. Merge tanpa bagian versi baru tidak
 membuat tag. Tag yang sudah ada tidak pernah ditimpa.
 
+Bagian versi teratas yang belum punya tag akan di-tag di HEAD, apa pun
+isinya. Jadi jangan biarkan bagian versi lama yang belum pernah dirilis
+berada di atas, sementara perubahan baru masih di `[Unreleased]`: tag itu
+akan ikut membawa semua perubahan baru. Gabungkan dulu ke bagian versi yang
+akan dirilis.
+
 Setelah tag ada, pilih registry-nya:
 
 - **Packagist**, bila paket boleh publik. Daftarkan URL repo paketnya sekali;
@@ -136,7 +142,7 @@ Setelah tag ada, pilih registry-nya:
 Setelah itu project consumer cukup:
 
 ```bash
-composer require ceplok-ui/design-kit-livewire:^0.1
+composer require ceplok-ui/design-kit-livewire:^0.2
 ```
 
 ## 5. Versioning
