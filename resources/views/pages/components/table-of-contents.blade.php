@@ -220,7 +220,7 @@
                     :offset="24"
                     :dark-mode="$docsDark"
                 />
-                <div id="toc-gulir-panel" class="h-80 min-w-0 flex-1 space-y-8 overflow-y-auto rounded-xl border border-border bg-surface p-6">
+                <div id="toc-gulir-panel" class="ds-scroll-y h-80 min-w-0 flex-1 space-y-8 overflow-y-auto rounded-xl border border-border bg-surface p-6">
                     @foreach ($bagianGulir as $bagian)
                         <section id="{{ $bagian['id'] }}">
                             <h3 class="text-heading-4 font-black text-gray-900 dark:text-white">{{ $bagian['label'] }}</h3>

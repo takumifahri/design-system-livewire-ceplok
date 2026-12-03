@@ -1,5 +1,6 @@
 <?php
 
+use App\Docs\PlaygroundOptions;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -106,12 +107,12 @@ new class extends Component
         </div>
     </x-docs.stage>
     <x-docs.controls>
-        <x-docs.control label="Variant"><x-docs.segmented label="Pilih variant" model="variant" :value="$variant" :options="[['value' => 'simple', 'label' => 'Simple'], ['value' => 'article', 'label' => 'Article']]" /></x-docs.control>
-        <x-docs.control label="Platform"><x-docs.segmented label="Pilih platform" model="platform" :value="$platform" :disabled="$variant === 'article'" :options="[['value' => 'desktop', 'label' => 'Desktop'], ['value' => 'mobile', 'label' => 'Mobile']]" /></x-docs.control>
-        <x-docs.control label="Size"><x-docs.segmented label="Pilih ukuran" model="size" :value="$size" :disabled="$variant === 'simple' && $platform === 'mobile'" :options="$variant === 'article' ? [['value' => 's', 'label' => 'S'], ['value' => 'm', 'label' => 'M'], ['value' => 'l', 'label' => 'L'], ['value' => 'xl', 'label' => 'XL']] : [['value' => 's', 'label' => 'S'], ['value' => 'm', 'label' => 'M'], ['value' => 'l', 'label' => 'L']]" /></x-docs.control>
-        <x-docs.control label="Decoration"><x-docs.segmented label="Pilih dekorasi" model="decoration" :value="$decoration" :disabled="$variant === 'article'" :options="[['value' => false, 'label' => 'Tidak Ada'], ['value' => true, 'label' => 'Ada']]" /></x-docs.control>
-        <x-docs.control label="Badge"><x-docs.segmented label="Pilih badge" model="hasBadge" :value="$hasBadge" :disabled="$variant === 'article'" :options="[['value' => false, 'label' => 'Tidak Ada'], ['value' => true, 'label' => 'Ada']]" /></x-docs.control>
         <x-docs.control label="Tampilan"><x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[['value' => false, 'label' => 'Light'], ['value' => true, 'label' => 'Dark']]" /></x-docs.control>
+        <x-docs.control label="Variant"><x-docs.segmented label="Pilih variant" model="variant" :value="$variant" :options="[['value' => 'simple', 'label' => 'Simple'], ['value' => 'article', 'label' => 'Article']]" /></x-docs.control>
+        <x-docs.control label="Platform"><x-docs.segmented label="Pilih platform" model="platform" :value="$platform" :disabled="$variant === 'article'" :options="[['value' => 'mobile', 'label' => 'Mobile'], ['value' => 'desktop', 'label' => 'Desktop']]" /></x-docs.control>
+        <x-docs.control label="Size"><x-docs.segmented label="Pilih ukuran" model="size" :value="$size" :disabled="$variant === 'simple' && $platform === 'mobile'" :options="$variant === 'article' ? [['value' => 's', 'label' => 'S'], ['value' => 'm', 'label' => 'M'], ['value' => 'l', 'label' => 'L'], ['value' => 'xl', 'label' => 'XL']] : [['value' => 's', 'label' => 'S'], ['value' => 'm', 'label' => 'M'], ['value' => 'l', 'label' => 'L']]" /></x-docs.control>
+        <x-docs.control label="Decoration"><x-docs.segmented label="Tampilkan dekorasi" model="decoration" :value="$decoration" :disabled="$variant === 'article'" :options="PlaygroundOptions::presence()" /></x-docs.control>
+        <x-docs.control label="Badge"><x-docs.segmented label="Tampilkan badge" model="hasBadge" :value="$hasBadge" :disabled="$variant === 'article'" :options="PlaygroundOptions::presence()" /></x-docs.control>
     </x-docs.controls>
 </x-docs.section>
 

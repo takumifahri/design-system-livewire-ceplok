@@ -1,5 +1,6 @@
 <?php
 
+use App\Docs\PlaygroundOptions;
 use CeplokUi\DesignKit\Enums\UploadApplication;
 use CeplokUi\DesignKit\Enums\UploadPlatform;
 use CeplokUi\DesignKit\Enums\UploadType;
@@ -72,7 +73,7 @@ new class extends Component
                 ]" />
             </x-docs.control>
             <x-docs.control label="Type">
-                <x-docs.segmented label="Pilih bentuk" model="type" :value="$type" :options="[
+                <x-docs.segmented label="Pilih type" model="type" :value="$type" :options="[
                     ['value' => 'default', 'label' => 'Upload'],
                     ['value' => 'attach', 'label' => 'Attach'],
                 ]" />
@@ -87,23 +88,17 @@ new class extends Component
 
             <x-docs.control label="Platform">
                 <x-docs.segmented label="Pilih platform" model="platform" :value="$platform" :options="[
-                    ['value' => 'default', 'label' => 'Default'],
                     ['value' => 'mobile', 'label' => 'Mobile'],
+                    ['value' => 'default', 'label' => 'Desktop'],
                 ]" />
             </x-docs.control>
 
             <x-docs.control label="Label">
-                <x-docs.segmented label="Tampilkan label" model="label" :value="$label" :options="[
-                    ['value' => true, 'label' => 'Ada'],
-                    ['value' => false, 'label' => 'Tidak ada'],
-                ]" />
+                <x-docs.segmented label="Tampilkan label" model="label" :value="$label" :options="PlaygroundOptions::presence()" />
             </x-docs.control>
 
             <x-docs.control label="Helper text">
-                <x-docs.segmented label="Tampilkan helper text" model="helper" :value="$helper" :options="[
-                    ['value' => true, 'label' => 'Ada'],
-                    ['value' => false, 'label' => 'Tidak ada'],
-                ]" />
+                <x-docs.segmented label="Tampilkan helper text" model="helper" :value="$helper" :options="PlaygroundOptions::presence()" />
             </x-docs.control>
 
         </x-docs.controls>

@@ -41,13 +41,10 @@ new class extends Component
             $this->dark ? 'gelap' : 'terang',
         ]);
         $buttons = in_array($this->action, ['two', 'one'], true);
+        // Di kartu gelap tombol pertama jadi outline; keduanya memakai dark-mode.
+        $darkProp = $this->dark ? ' dark-mode' : '';
         $secondary = $this->dark
-            ? [
-                '            <'.'x-ceplok::button variant="outline" size="s"',
-                '                class="border-primary-400! text-primary-400! hover:bg-primary-400/10!">',
-                '                Button text',
-                '            </'.'x-ceplok::button>',
-            ]
+            ? ['            <'.'x-ceplok::button variant="outline" size="s" dark-mode>Button text</'.'x-ceplok::button>']
             : ['            <'.'x-ceplok::button size="s">Button text</'.'x-ceplok::button>'];
 
         return collect([
@@ -66,7 +63,7 @@ new class extends Component
             $buttons ? '    >' : '    />',
             ...($buttons ? ['        <'.'x-slot:⟦*actions⟧>'] : []),
             ...($this->action === 'two' ? $secondary : []),
-            ...($buttons ? ['            <'.'x-ceplok::button size="s">Button text</'.'x-ceplok::button>', '        </'.'x-slot:actions>', '    </'.'x-ceplok::card>'] : []),
+            ...($buttons ? ['            <'.'x-ceplok::button size="s"'.$darkProp.'>Button text</'.'x-ceplok::button>', '        </'.'x-slot:actions>', '    </'.'x-ceplok::card>'] : []),
             '</div>',
         ])->filter()->implode("\n");
     }
@@ -97,36 +94,36 @@ new class extends Component
                         @if ($action === 'two')
                             <x-docs.card-button variant="secondary" :dark="$dark" />
                         @endif
-                        <x-docs.card-button />
+                        <x-docs.card-button :dark="$dark" />
                     </x-slot:actions>
                 @endif
             </x-ceplok::card>
         </x-docs.stage>
 
         <x-docs.controls>
-            <x-docs.control label="Mode">
-                <x-docs.segmented label="Pilih mode" model="dark" :value="$dark" :options="[
-                    ['value' => false, 'label' => 'Terang'],
-                    ['value' => true, 'label' => 'Gelap'],
+            <x-docs.control label="Tampilan">
+                <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
+                    ['value' => false, 'label' => 'Light'],
+                    ['value' => true, 'label' => 'Dark'],
                 ]" />
             </x-docs.control>
-            <x-docs.control label="Lebar kolom">
-                <x-docs.segmented label="Pilih lebar kolom" model="view" :value="$view" :options="[
+            <x-docs.control label="Platform">
+                <x-docs.segmented label="Pilih platform" model="view" :value="$view" :options="[
                     ['value' => 'mobile', 'label' => 'Mobile'],
                     ['value' => 'desktop', 'label' => 'Desktop'],
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Gambar">
+            <x-docs.control label="Image">
                 <x-docs.segmented label="Tampilkan gambar" model="image" :value="$image" :options="[
                     ['value' => true, 'label' => 'Ada'],
                     ['value' => false, 'label' => 'Tidak ada'],
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Aksi">
+            <x-docs.control label="Actions">
                 <x-docs.segmented
-                    label="Pilih jenis aksi"
+                    label="Pilih actions"
                     model="action"
                     :value="$action"
                     item-class="px-2.5"

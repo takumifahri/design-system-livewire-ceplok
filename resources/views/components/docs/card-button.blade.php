@@ -1,10 +1,11 @@
 {{--
-    Tombol contoh untuk slot `actions` di halaman Card.
+    Tombol contoh untuk slot `actions` di halaman Card — padanan SampleButton
+    di docs React.
 
-    Tombol kedua (`secondary`) di kartu gelap memakai outline. Outline bawaan
-    Button memakai primary-700 yang nyaris hilang di atas gray-700, jadi
-    warnanya ditimpa ke primary-400 seperti desain — dengan `!` karena kelas
-    bawaan tombolnya tidak ikut dicabut.
+    Tombol utama selalu filled primary dan ikut `dark`. Tombol kedua
+    (`secondary`) di kartu gelap memakai outline ber-`dark-mode`; di kartu
+    terang ia sama dengan tombol utama. Button di slot tidak ikut `dark-mode`
+    kartunya, jadi halamannya meneruskan `dark` sendiri.
 --}}
 @props([
     'variant' => 'primary',
@@ -12,7 +13,9 @@
 ])
 
 @if ($variant === 'secondary' && $dark)
-    <x-ceplok::button variant="outline" size="s" class="border-primary-400! text-primary-400! hover:bg-primary-400/10!">Button text</x-ceplok::button>
+    <x-ceplok::button variant="outline" theme="primary" size="s" dark-mode>Button text</x-ceplok::button>
+@elseif ($variant === 'secondary')
+    <x-ceplok::button variant="filled" theme="primary" size="s">Button text</x-ceplok::button>
 @else
-    <x-ceplok::button size="s">Button text</x-ceplok::button>
+    <x-ceplok::button variant="filled" theme="primary" size="s" :dark-mode="(bool) $dark">Button text</x-ceplok::button>
 @endif

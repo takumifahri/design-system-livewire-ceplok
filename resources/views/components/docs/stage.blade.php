@@ -37,5 +37,6 @@
         @if ($minWidth) style="min-width: {{ $minWidth }}" @endif
         x-data
         x-bind:class="{ 'font-sans': $store.preview.font === 'sans', 'font-alt': $store.preview.font === 'alt', 'font-alt-2': $store.preview.font === 'alt2' }"
+        x-bind:style="$store.preview.fontScope"
     >{{ $slot }}</div>
 </div>

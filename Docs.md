@@ -128,10 +128,11 @@ Playground adalah komponen Livewire satu berkas di
 
 ## Mode gelap
 
-Mode gelap situs dokumentasi masih uji coba dan baru dipasang di sebagian
-halaman, mengikuti docs React. Daftar rutenya ada di
-[app/Docs/Theme.php](app/Docs/Theme.php). Di halaman lain situs tetap terang
-dan tombol bulan/matahari di rail serta top bar mobile diredupkan.
+Mode gelap situs dokumentasi mengikuti docs React dan sudah terpasang di
+semua halaman docs. Daftar rutenya ada di
+[app/Docs/Theme.php](app/Docs/Theme.php). Halaman baru yang belum didaftarkan
+tetap terang, dan tombol bulan/matahari di rail serta top bar mobile
+diredupkan di sana.
 
 - Pilihan pembaca disimpan di cookie `ceplok_docs_theme` yang ditulis
   JavaScript ([resources/js/docs/theme.js](resources/js/docs/theme.js)), jadi
@@ -171,8 +172,10 @@ Menambah halaman ke mode gelap:
    `<x-docs.stage :dark="$dark">`.
 6. Daftarkan rutenya di `Theme::PAGES`.
 
-Button kit Livewire belum punya prop `dark-mode` seperti di kit React, jadi
-tombol di pratinjau tetap memakai warna terang.
+Komponen kit di slot atau di dalam komponen lain tidak ikut `dark-mode`
+induknya, kecuali Badge dan Button theme gray di sel Table (lihat
+`InheritedDarkMode`). Tombol di slot `actions` Card, misalnya, diberi
+`:dark-mode="$docsDark"` sendiri, sama seperti di docs React.
 
 ## Tes
 

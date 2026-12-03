@@ -14,6 +14,9 @@ new class extends Component
 
     public ?string $last = null;
 
+    /** Mode gelap docs, dari halaman saat mount; request pembaruan tidak membawa rutenya. */
+    public bool $dark = false;
+
     public function removed(string $filter): void
     {
         $this->last = $filter;
@@ -29,15 +32,15 @@ new class extends Component
 
 <div class="flex flex-col items-start gap-4">
     <div class="flex flex-wrap items-center gap-3">
-        <x-ceplok::badge variant="brand" dismissible wire:model.live="filters.aktif" wire:dismiss="removed('Status')">Status: Aktif</x-ceplok::badge>
-        <x-ceplok::badge variant="brand" dismissible wire:model.live="filters.jakarta" wire:dismiss="removed('Lokasi')">Lokasi: Jakarta</x-ceplok::badge>
-        <x-ceplok::badge variant="brand" dismissible wire:model.live="filters.tahun" wire:dismiss="removed('Tahun')">Tahun: 2026</x-ceplok::badge>
+        <x-ceplok::badge variant="brand" dismissible :dark-mode="$dark" wire:model.live="filters.aktif" wire:dismiss="removed('Status')">Status: Aktif</x-ceplok::badge>
+        <x-ceplok::badge variant="brand" dismissible :dark-mode="$dark" wire:model.live="filters.jakarta" wire:dismiss="removed('Lokasi')">Lokasi: Jakarta</x-ceplok::badge>
+        <x-ceplok::badge variant="brand" dismissible :dark-mode="$dark" wire:model.live="filters.tahun" wire:dismiss="removed('Tahun')">Tahun: 2026</x-ceplok::badge>
     </div>
-    <p class="text-sm text-gray-600">
-        Filter aktif: <strong class="text-gray-900">{{ count(array_filter($filters)) }}</strong>
+    <p class="text-sm text-gray-600 dark:text-gray-400">
+        Filter aktif: <strong class="text-gray-900 dark:text-white">{{ count(array_filter($filters)) }}</strong>
         @if ($last)
             · terakhir dihapus: {{ $last }}
         @endif
     </p>
-    <x-ceplok::button size="s" variant="outline" theme="gray" wire:click="restore">Pulihkan filter</x-ceplok::button>
+    <x-ceplok::button size="s" variant="outline" theme="gray" :dark-mode="$dark" wire:click="restore">Pulihkan filter</x-ceplok::button>
 </div>

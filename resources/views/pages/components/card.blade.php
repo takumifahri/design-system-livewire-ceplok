@@ -54,12 +54,12 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-docs.demo label="Default">
                     <x-ceplok::card :image="$image" image-alt="" :title="$title" :description="$description" :dark-mode="$docsDark">
-                        <x-slot:actions><x-docs.card-button /></x-slot:actions>
+                        <x-slot:actions><x-docs.card-button :dark="$docsDark" /></x-slot:actions>
                     </x-ceplok::card>
                 </x-docs.demo>
                 <x-docs.demo label="Tanpa gambar">
                     <x-ceplok::card :title="$title" :description="$description" :dark-mode="$docsDark">
-                        <x-slot:actions><x-docs.card-button /></x-slot:actions>
+                        <x-slot:actions><x-docs.card-button :dark="$docsDark" /></x-slot:actions>
                     </x-ceplok::card>
                 </x-docs.demo>
                 <x-docs.demo label="Tanpa tombol">
@@ -170,14 +170,14 @@
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-docs.demo label="Satu tombol">
                     <x-ceplok::card :image="$image" image-alt="" :title="$title" :description="$description" :dark-mode="$docsDark">
-                        <x-slot:actions><x-docs.card-button /></x-slot:actions>
+                        <x-slot:actions><x-docs.card-button :dark="$docsDark" /></x-slot:actions>
                     </x-ceplok::card>
                 </x-docs.demo>
                 <x-docs.demo label="Dua tombol">
                     <x-ceplok::card :image="$image" image-alt="" :title="$title" :description="$description" :dark-mode="$docsDark">
                         <x-slot:actions>
                             <x-docs.card-button variant="secondary" :dark="$docsDark" />
-                            <x-docs.card-button />
+                            <x-docs.card-button :dark="$docsDark" />
                         </x-slot:actions>
                     </x-ceplok::card>
                 </x-docs.demo>
@@ -186,8 +186,9 @@
                 @verbatim
                 <x-ceplok::card⟨ dark-mode⟩>
                     <x-slot:⟦*actions⟧>
-                        <x-ceplok::button size="s">Button text</x-ceplok::button>
-                        <x-ceplok::button size="s">Button text</x-ceplok::button>
+                        {{-- Di kartu gelap tombol pertama jadi outline, dan keduanya memakai dark-mode, sama seperti pratinjaunya. --}}
+                        <x-ceplok::button⟨ variant="outline"⟩ size="s"⟨ dark-mode⟩>Button text</x-ceplok::button>
+                        <x-ceplok::button size="s"⟨ dark-mode⟩>Button text</x-ceplok::button>
                     </x-slot:actions>
                 </x-ceplok::card>
                 @endverbatim
@@ -196,12 +197,12 @@
 
         <x-docs.mode-section>
             <x-slot:lead>
-                Isi <span class="text-primary-500 dark:text-primary-400">dark-mode</span> untuk halaman berlatar gelap. Kartu berubah ke
-                gray-700, judul jadi putih, deskripsi gray-300, dan tautan primary-400
-                supaya tetap terbaca. Gambar sedikit diredupkan. Semua varian di atas
-                tetap berlaku, termasuk ukuran mobile. Tombol di <span class="text-primary-500 dark:text-primary-400">actions</span> tidak
-                ikut diubah. Tombol outline perlu diberi warna primary-400 sendiri,
-                karena primary-700 bawaannya hampir tidak terlihat di kartu gelap.
+                Isi <span class="text-primary-500 dark:text-primary-400">dark-mode</span> untuk halaman berlatar gelap. Warnanya dari token
+                <span class="text-primary-500 dark:text-primary-400">--color-card-*</span>: kartu gray-700, judul putih, deskripsi gray-300, dan
+                tautan primary-400 supaya tetap terbaca. Gambar sedikit diredupkan. Semua
+                varian di atas tetap berlaku, termasuk ukuran mobile. Tombol di
+                <span class="text-primary-500 dark:text-primary-400">actions</span> tidak ikut diubah, jadi beri <span class="text-primary-500 dark:text-primary-400">dark-mode</span> juga pada
+                tiap <span class="text-primary-500 dark:text-primary-400">x-ceplok::button</span> di dalamnya.
             </x-slot:lead>
 
             <div class="grid gap-5 sm:grid-cols-2">
@@ -209,13 +210,13 @@
                     <x-ceplok::card dark-mode :image="$image" image-alt="" :title="$title" :description="$description">
                         <x-slot:actions>
                             <x-docs.card-button variant="secondary" dark />
-                            <x-docs.card-button />
+                            <x-docs.card-button dark />
                         </x-slot:actions>
                     </x-ceplok::card>
                 </x-docs.demo>
                 <x-docs.demo label="Satu tombol" dark>
                     <x-ceplok::card dark-mode :image="$image" image-alt="" :title="$title" :description="$description">
-                        <x-slot:actions><x-docs.card-button /></x-slot:actions>
+                        <x-slot:actions><x-docs.card-button dark /></x-slot:actions>
                     </x-ceplok::card>
                 </x-docs.demo>
                 <x-docs.demo label="Dengan tautan" dark>
@@ -223,7 +224,7 @@
                 </x-docs.demo>
                 <x-docs.demo label="Tanpa gambar" dark>
                     <x-ceplok::card dark-mode :title="$title" :description="$description">
-                        <x-slot:actions><x-docs.card-button /></x-slot:actions>
+                        <x-slot:actions><x-docs.card-button dark /></x-slot:actions>
                     </x-ceplok::card>
                 </x-docs.demo>
                 <x-docs.demo label="Tanpa tombol" dark>
@@ -246,7 +247,7 @@
                                     :link-label="$action === 'link' ? 'See our guideline' : null"
                                 >
                                     @if ($action === 'one')
-                                        <x-slot:actions><x-docs.card-button /></x-slot:actions>
+                                        <x-slot:actions><x-docs.card-button dark /></x-slot:actions>
                                     @endif
                                 </x-ceplok::card>
                             </div>
@@ -264,11 +265,8 @@
                     description="…"
                 >
                     <x-slot:actions>
-                        <x-ceplok::button variant="outline" size="s"
-                            class="border-primary-400! text-primary-400! hover:bg-primary-400/10!">
-                            Button text
-                        </x-ceplok::button>
-                        <x-ceplok::button size="s">Button text</x-ceplok::button>
+                        <x-ceplok::button variant="outline" size="s" dark-mode>Button text</x-ceplok::button>
+                        <x-ceplok::button size="s" dark-mode>Button text</x-ceplok::button>
                     </x-slot:actions>
                 </x-ceplok::card>
                 @endverbatim
@@ -320,7 +318,7 @@
                         <div style="width: {{ $width }}px" class="max-w-full">
                             <p class="mb-2 text-xs font-bold text-primary-700 dark:text-primary-400">kolom {{ $width }}px</p>
                             <x-ceplok::card :image="$image" image-alt="" :title="$title" :description="$description" :dark-mode="$docsDark">
-                                <x-slot:actions><x-docs.card-button /></x-slot:actions>
+                                <x-slot:actions><x-docs.card-button :dark="$docsDark" /></x-slot:actions>
                             </x-ceplok::card>
                         </div>
                     @endforeach

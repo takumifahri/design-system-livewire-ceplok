@@ -111,10 +111,10 @@ new class extends Component
         </x-docs.stage>
 
         <x-docs.controls>
-            <x-docs.control label="Tampilan">
-                <x-docs.segmented label="Pilih lebar tampilan" model="view" :value="$view" :options="[
-                    ['value' => 'mobile', 'label' => 'Mobile', 'icon' => 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm4 15h2'],
-                    ['value' => 'desktop', 'label' => 'Desktop', 'icon' => 'M3 5h18v11H3V5Zm6 15h6m-3-4v4'],
+            <x-docs.control label="Platform">
+                <x-docs.segmented label="Pilih platform" model="view" :value="$view" :options="[
+                    ['value' => 'mobile', 'label' => 'Mobile'],
+                    ['value' => 'desktop', 'label' => 'Desktop'],
                 ]" />
             </x-docs.control>
 

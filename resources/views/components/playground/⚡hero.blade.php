@@ -80,9 +80,9 @@ new class extends Component
         <x-docs.lead>
             Keenam kontrol di bawah panggung menggabungkan prop-prop di atas dalam
             satu tampilan, dan bagian Penggunaan menuliskan kodenya. Kontrol
-            <em>Platform</em> mengubah dua hal sekaligus: prop <span class="text-primary-500">platform</span>
-            pada hero dan lebar pembungkus pratinjaunya. Pada <span class="text-primary-500">centered</span>
-            gambar memang tidak muncul walau <span class="text-primary-500">image</span> tetap diisi — itu bagian
+            <em>Platform</em> mengubah dua hal sekaligus: prop <span class="text-primary-500 dark:text-primary-400">platform</span>
+            pada hero dan lebar pembungkus pratinjaunya. Pada <span class="text-primary-500 dark:text-primary-400">centered</span>
+            gambar memang tidak muncul walau <span class="text-primary-500 dark:text-primary-400">image</span> tetap diisi — itu bagian
             dari tipenya, bukan kekeliruan.
         </x-docs.lead>
 
@@ -105,14 +105,14 @@ new class extends Component
         </x-docs.stage>
 
         <x-docs.controls>
-            <x-docs.control label="Mode">
-                <x-docs.segmented label="Pilih mode" model="dark" :value="$dark" :options="[
-                    ['value' => false, 'label' => 'Terang'],
-                    ['value' => true, 'label' => 'Gelap'],
+            <x-docs.control label="Tampilan">
+                <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
+                    ['value' => false, 'label' => 'Light'],
+                    ['value' => true, 'label' => 'Dark'],
                 ]" />
             </x-docs.control>
-            <x-docs.control label="Tipe">
-                <x-docs.segmented label="Pilih tipe hero" model="type" :value="$type" wrap :options="[
+            <x-docs.control label="Type">
+                <x-docs.segmented label="Pilih type" model="type" :value="$type" wrap :options="[
                     ['value' => 'horizontal-image-left', 'label' => 'Image Left'],
                     ['value' => 'horizontal-image-right', 'label' => 'Image Right'],
                     ['value' => 'centered', 'label' => 'Centered'],
@@ -121,15 +121,15 @@ new class extends Component
 
             <x-docs.control label="Platform">
                 <x-docs.segmented label="Pilih platform" model="platform" :value="$platform" :options="[
-                    ['value' => 'mobile', 'label' => 'Mobile', 'icon' => 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm4 15h2'],
-                    ['value' => 'desktop', 'label' => 'Desktop', 'icon' => 'M3 5h18v11H3V5Zm6 15h6m-3-4v4'],
+                    ['value' => 'mobile', 'label' => 'Mobile'],
+                    ['value' => 'desktop', 'label' => 'Desktop'],
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Gambar">
-                <x-docs.segmented label="Pilih orientasi gambar" model="orientation" :value="$orientation" :disabled="$type === HeroType::Centered" :options="[
-                    ['value' => 'portrait', 'label' => 'Potret'],
-                    ['value' => 'landscape', 'label' => 'Lanskap'],
+            <x-docs.control label="Image orientation">
+                <x-docs.segmented label="Pilih image orientation" model="orientation" :value="$orientation" :disabled="$type === HeroType::Centered" :options="[
+                    ['value' => 'portrait', 'label' => 'Portrait'],
+                    ['value' => 'landscape', 'label' => 'Landscape'],
                 ]" />
             </x-docs.control>
 
