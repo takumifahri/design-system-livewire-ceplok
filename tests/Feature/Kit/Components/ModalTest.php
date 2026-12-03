@@ -31,7 +31,7 @@ class ModalTest extends TestCase
         // Trigger: Button kit dengan atribut dialog.
         $this->assertSame('dialog', $trigger->getAttribute('aria-haspopup'));
         $this->assertSame('false', $trigger->getAttribute('aria-expanded'));
-        $this->assertSame('show()', $trigger->getAttribute('x-on:click'));
+        $this->assertSame('show($event)', $trigger->getAttribute('x-on:click'));
         $this->assertHasClasses($trigger, 'bg-primary-700 text-white');
 
         // Atribut pemakai ke <dialog>; judul menjadi nama aksesibel.
@@ -77,6 +77,24 @@ class ModalTest extends TestCase
         $this->assertLacksClasses($footer, 'border-t');
     }
 
+    public function test_modal_mewajibkan_nama_aksesibel_dan_menerima_aria_labelledby(): void
+    {
+        $this->assertPropError(
+            '<x-ceplok::modal x-model="open">Isi</x-ceplok::modal>',
+            'memerlukan nama aksesibel melalui `title`, `aria-label`, atau `aria-labelledby`',
+        );
+        $this->assertPropError(
+            '<x-ceplok::modal variant="popup" aria-label=" " x-model="open">Isi</x-ceplok::modal>',
+            'memerlukan nama aksesibel melalui `title`, `aria-label`, atau `aria-labelledby`',
+        );
+
+        $dom = $this->dom('<x-ceplok::modal aria-labelledby="dialog-title" x-model="open">Isi</x-ceplok::modal>');
+        $dialog = $this->find($dom, 'dialog');
+
+        $this->assertSame('dialog-title', $dialog->getAttribute('aria-labelledby'));
+        $this->assertFalse($dialog->hasAttribute('aria-label'));
+    }
+
     public function test_modal_popup_memiliki_icon_actions_dan_tema_seperti_react(): void
     {
         $dom = $this->dom(<<<'BLADE'
@@ -108,12 +126,35 @@ class ModalTest extends TestCase
         $this->assertHasClasses($buttons[1], 'text-white! font-semibold!');
     }
 
+    public function test_modal_action_danger_outline_dan_button_dark_mode_diteruskan(): void
+    {
+        $dom = $this->dom(<<<'BLADE'
+            <x-ceplok::modal title="Konfirmasi" x-model="open" :actions="[
+                'primary' => ['label' => 'Simpan', 'buttonProps' => ['darkMode' => true]],
+                'danger' => ['label' => 'Hapus', 'buttonProps' => ['variant' => 'outline', 'darkMode' => true]],
+            ]">Isi</x-ceplok::modal>
+            BLADE);
+        $footer = $this->childrenOf($this->find($dom, 'dialog'))[2];
+        $buttons = $footer->querySelectorAll('button');
+
+        $this->assertHasClasses($buttons[0], 'bg-primary-800 text-white');
+        $this->assertLacksClasses($buttons[0], 'bg-primary-700');
+        $this->assertHasClasses($buttons[1], 'border-[light-dark(var(--color-orange-600),var(--color-red-300))]! text-[light-dark(var(--color-orange-600),var(--color-red-300))]! bg-transparent!');
+        $this->assertLacksClasses($buttons[1], 'bg-[light-dark(var(--color-orange-600),var(--color-red-700))]!');
+    }
+
     public function test_modal_icon_dapat_diganti_atau_dihilangkan_dan_actions_tidak_dapat_dicampur_footer(): void
     {
         $custom = $this->dom('<x-ceplok::modal variant="popup" aria-label="Info" icon="ceplok-o-info-circle" x-model="open">Info</x-ceplok::modal>');
+        $customPresentation = $this->dom('<x-ceplok::modal variant="popup" aria-label="Info" :icon="svg(\'ceplok-o-info-circle\', \'size-8 text-primary-700\')" x-model="open">Info</x-ceplok::modal>');
         $without = $this->dom('<x-ceplok::modal variant="popup" aria-label="Info" :icon="false" x-model="open">Info</x-ceplok::modal>');
 
         $this->assertNotNull($this->find($custom, 'dialog')->querySelector('svg'));
+        $presentedDialog = $this->find($customPresentation, 'dialog');
+        $presentedIcon = $this->childrenOf($presentedDialog)[1]->querySelector('svg');
+        $this->assertNotNull($presentedIcon);
+        $this->assertHasClasses($presentedIcon, 'size-8 text-primary-700');
+        $this->assertLacksClasses($presentedIcon, 'size-12! text-feedback-error');
         $this->assertNull($this->find($without, 'dialog')->querySelector('[class*="text-feedback-error"]'));
         $this->assertPropError(
             '<x-ceplok::modal title="X" :actions="[\'primary\' => [\'label\' => \'Simpan\']]" x-model="open"><x-slot:footer>Footer</x-slot:footer></x-ceplok::modal>',
@@ -138,10 +179,68 @@ class ModalTest extends TestCase
         $this->assertSame('open', $root->getAttribute('wire:model'));
     }
 
+    public function test_modal_menggabungkan_handler_consumer_event_dan_override_tema_seperti_react(): void
+    {
+        $dom = $this->dom(<<<'BLADE'
+            <div data-theme="dark">
+                <x-ceplok::modal
+                    :dark-mode="false"
+                    title="Edit"
+                    wire:open-change="changed($event.detail.open)"
+                    x-on:click="track($event)"
+                >
+                    <x-slot:trigger x-on:click="prepare($event)">Buka</x-slot:trigger>
+                    Isi
+                </x-ceplok::modal>
+            </div>
+            BLADE);
+        $root = $this->find($dom, '[x-data="ceplokModal"]');
+        $trigger = $this->find($root, 'button');
+        $dialog = $this->find($root, 'dialog');
+
+        $this->assertSame('changed($event.detail.open)', $root->getAttribute('wire:open-change'));
+        $this->assertFalse($dialog->hasAttribute('wire:open-change'));
+        $this->assertSame('prepare($event); show($event)', $trigger->getAttribute('x-on:click'));
+        $this->assertSame('track($event); if (!$event.defaultPrevented) onClick($event)', $dialog->getAttribute('x-on:click'));
+        $this->assertSame('light', $dialog->getAttribute('data-theme'));
+
+        $inherited = $this->dom('<div data-theme="dark"><x-ceplok::modal title="Edit" :actions="[\'secondary\' => [\'label\' => \'Batal\'], \'primary\' => [\'label\' => \'Simpan\']]" x-model="open">Isi</x-ceplok::modal></div>');
+        $inheritedDialog = $this->find($inherited, 'dialog');
+        $this->assertFalse($inheritedDialog->hasAttribute('data-theme'));
+        $inheritedButtons = $this->childrenOf($inheritedDialog)[2]->querySelectorAll('button');
+        $this->assertHasClasses($inheritedButtons[0], 'in-data-[theme=dark]:border-gray-50! in-data-[theme=dark]:text-gray-50!');
+        $this->assertHasClasses($inheritedButtons[1], 'in-data-[theme=dark]:bg-primary-800! in-data-[theme=dark]:text-white!');
+
+        $explicit = $this->dom('<x-ceplok::modal :dark-mode="false" data-theme="dark" title="Edit"><x-slot:trigger>Buka</x-slot:trigger>Isi</x-ceplok::modal>');
+        $this->assertSame('dark', $this->find($explicit, 'dialog')->getAttribute('data-theme'));
+
+        $dark = $this->dom('<x-ceplok::modal dark-mode title="Edit"><x-slot:trigger>Buka</x-slot:trigger>Isi</x-ceplok::modal>');
+        $darkTrigger = $this->find($dark, 'body > div > button');
+        $this->assertLacksClasses($darkTrigger, 'bg-gray-50! text-gray-700!');
+    }
+
     public function test_modal_memeriksa_prop(): void
     {
         $this->assertPropError('<x-ceplok::modal size="xl"><x-slot:trigger>Buka</x-slot:trigger></x-ceplok::modal>', 'Prop `size` pada <x-ceplok::modal>');
         $this->assertPropError('<x-ceplok::modal variant="popup" title="Judul" aria-label="X"><x-slot:trigger>Buka</x-slot:trigger></x-ceplok::modal>', 'tidak memakai `size` dan `title`');
         $this->assertPropError('<x-ceplok::modal title="Tanpa pembuka">Isi</x-ceplok::modal>', 'memerlukan slot `trigger`');
+        $this->assertPropError('<x-ceplok::modal title="Anchor"><x-slot:trigger href="/tujuan">Buka</x-slot:trigger></x-ceplok::modal>', 'anchor tidak didukung');
+        $this->assertPropError('<x-ceplok::modal title="Anchor"><x-slot:trigger as="anchor">Buka</x-slot:trigger></x-ceplok::modal>', 'anchor tidak didukung');
+    }
+
+    public function test_modal_mengelola_event_native_close_dan_cancel(): void
+    {
+        foreach (['x-on:close', '@close', 'x-on:cancel', '@cancel'] as $eventAttribute) {
+            $this->assertPropError(
+                '<x-ceplok::modal title="Dialog" x-model="open" '.$eventAttribute.'="consumer()">Isi</x-ceplok::modal>',
+                'mengelola lifecycle native `close` dan `cancel`',
+            );
+        }
+
+        $dom = $this->dom('<x-ceplok::modal title="Dialog" x-model="open">Isi</x-ceplok::modal>');
+        $dialog = $this->find($dom, 'dialog');
+
+        $this->assertSame('onCancel($event)', $dialog->getAttribute('x-on:cancel'));
+        $this->assertSame('onNativeClose()', $dialog->getAttribute('x-on:close'));
     }
 }

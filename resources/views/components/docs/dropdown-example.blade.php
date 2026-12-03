@@ -31,19 +31,6 @@
 ])
 
 @php
-    // Trigger meniru Button kit. Di tampilan gelap ia menjadi tombol putih,
-    // fallback filled Button ber-darkMode di docs React, bukan primary biru
-    // yang hanya digelapkan. Button kit Livewire belum punya dark-mode, jadi
-    // warnanya ditulis di sini.
-    $triggerClass = implode(' ', [
-        'inline-flex h-10 items-center justify-center gap-2',
-        'rounded-lg px-4',
-        'text-base font-medium',
-        $dark ? 'bg-gray-50 text-gray-700 hover:bg-white hover:text-gray-700' : 'bg-primary-700 text-white hover:bg-primary-800',
-        'transition-colors duration-200',
-        'focus:outline-none focus:ring-2 focus:ring-primary-400',
-        'disabled:pointer-events-none disabled:opacity-50',
-    ]);
     $row = $dark ? 'w-full rounded-md px-2 hover:bg-gray-700' : 'w-full rounded-md px-2 hover:bg-gray-100';
     $disabledRow = 'w-full rounded-md px-2';
     $hr = $dark ? 'my-1 border-0 border-t border-gray-700' : 'my-1 border-0 border-t border-border';
@@ -88,13 +75,12 @@
             :items="$separator ? null : $sortItems"
             :groups="$separator ? [['id' => 'waktu', 'label' => 'Waktu', 'items' => array_slice($sortItems, 0, 2)], ['id' => 'nama', 'separator' => true, 'items' => array_slice($sortItems, 2)]] : null"
         >
-            <x-slot:trigger raw :class="$triggerClass">
+            <x-slot:trigger theme="primary" :dark-mode="$dark" :right-icon="$chevron">
                 @if ($model)
                     Urutkan: {{ $selected }}
                 @else
                     <span x-text="'Urutkan: ' + urut">Urutkan: {{ $selected }}</span>
                 @endif
-                {{ $chevron }}
             </x-slot:trigger>
         </x-ceplok::dropdown>
     </div>
@@ -108,11 +94,11 @@
         :groups="$separator ? [['id' => 'utama', 'items' => array_slice($actions, 0, 3)], ['id' => 'keluar', 'separator' => true, 'items' => array_slice($actions, 3)]] : null"
         aria-label="Daftar aksi"
     >
-        <x-slot:trigger raw :class="$triggerClass">Dropdown button {{ $chevron }}</x-slot:trigger>
+        <x-slot:trigger theme="primary" :dark-mode="$dark" :right-icon="$chevron">Dropdown button</x-slot:trigger>
     </x-ceplok::dropdown>
 @elseif ($example === 'scroll')
     <x-ceplok::dropdown :attributes="$attributes" :dark-mode="$dark" :align="$align" :close-on-select="$closeOnSelect" content-class="p-4" content-label="Pilih notifikasi dengan scroll">
-        <x-slot:trigger raw :class="$triggerClass">Dropdown button {{ $chevron }}</x-slot:trigger>
+        <x-slot:trigger theme="primary" :dark-mode="$dark" :right-icon="$chevron">Dropdown button</x-slot:trigger>
         <div @class(['flex max-h-48 flex-col gap-4 overflow-y-auto overscroll-y-contain', $scroll])>
             <x-ceplok::checkbox :dark-mode="$dark" :class="$row" label="Email" :helper-text="$description ? 'Notifikasi melalui email.' : null" checked />
             <x-ceplok::checkbox :dark-mode="$dark" :class="$row" label="Push notification" :helper-text="$description ? 'Notifikasi pada perangkat.' : null" />
@@ -133,7 +119,7 @@
     </x-ceplok::dropdown>
 @elseif ($example === 'radio')
     <x-ceplok::dropdown :attributes="$attributes" :dark-mode="$dark" :align="$align" :close-on-select="$closeOnSelect" content-class="p-4" content-label="Pilih akses">
-        <x-slot:trigger raw :class="$triggerClass">Dropdown button {{ $chevron }}</x-slot:trigger>
+        <x-slot:trigger theme="primary" :dark-mode="$dark" :right-icon="$chevron">Dropdown button</x-slot:trigger>
         <div class="flex flex-col gap-4">
             <x-ceplok::radio :dark-mode="$dark" :class="$row" :name="$groupName" value="viewer" label="Viewer" />
             <x-ceplok::radio :dark-mode="$dark" :class="$row" :name="$groupName" value="editor" label="Editor" :helper-text="$description ? 'Dapat mengubah konten.' : null" checked />
@@ -145,7 +131,7 @@
     </x-ceplok::dropdown>
 @else
     <x-ceplok::dropdown :attributes="$attributes" :dark-mode="$dark" :align="$align" :close-on-select="$closeOnSelect" content-class="p-4" content-label="Pilih notifikasi">
-        <x-slot:trigger raw :class="$triggerClass">Dropdown button {{ $chevron }}</x-slot:trigger>
+        <x-slot:trigger theme="primary" :dark-mode="$dark" :right-icon="$chevron">Dropdown button</x-slot:trigger>
         <div class="flex flex-col gap-4">
             <x-ceplok::checkbox :dark-mode="$dark" :class="$row" label="Email" :helper-text="$description ? 'Kirim pembaruan melalui email.' : null" />
             <x-ceplok::checkbox :dark-mode="$dark" :class="$row" label="Push notification" :helper-text="$description ? 'Tampilkan pada perangkat.' : null" checked />

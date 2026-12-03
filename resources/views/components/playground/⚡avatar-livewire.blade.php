@@ -31,14 +31,16 @@ new class extends Component
 <div class="flex flex-col items-start gap-4">
     <div class="flex items-center gap-3">
         <x-ceplok::avatar :src="$users[$selected]['avatar']" :name="$users[$selected]['name']" alt="" :dark-mode="$dark" />
-        <span class="text-sm font-semibold text-gray-900 dark:text-white">{{ $users[$selected]['name'] }}</span>
+        <span class="text-sm font-semibold text-content">{{ $users[$selected]['name'] }}</span>
     </div>
 
     <div class="flex flex-wrap gap-2" role="group" aria-label="Pilih pengguna aktif">
         @foreach ($users as $index => $option)
             <x-ceplok::button
+                theme="primary"
                 size="s"
                 :variant="$selected === $index ? 'filled' : 'outline'"
+                :dark-mode="$dark"
                 wire:click="select({{ $index }})"
             >
                 {{ $option['name'] }}

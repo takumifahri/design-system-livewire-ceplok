@@ -235,6 +235,25 @@ class TableOfContentsTest extends TestCase
         $this->assertStringNotContainsString('lg:hidden', $this->find($nav, 'dialog')->getAttribute('class'));
     }
 
+    public function test_layout_collapsible_memakai_daftar_inline_tanpa_drawer(): void
+    {
+        $nav = $this->find($this->dom($this->toc('layout="collapsible" title="Pada halaman ini"')), 'nav');
+        $trigger = $this->find($nav, 'nav > button');
+        $panel = $this->find($nav, 'nav > div');
+
+        $this->assertHasClasses($nav, 'w-full');
+        $this->assertSame('Pada halaman ini', trim($this->find($trigger, 'span')->textContent));
+        $this->assertSame('toggleCollapsible()', $trigger->getAttribute('x-on:click'));
+        $this->assertFalse($trigger->hasAttribute('aria-haspopup'));
+        $this->assertSame($panel->getAttribute('id'), $trigger->getAttribute('aria-controls'));
+        $this->assertSame("drawerOpen ? 'true' : 'false'", $trigger->getAttribute('x-bind:aria-expanded'));
+        $this->assertSame('! drawerOpen', $panel->getAttribute('x-bind:hidden'));
+        $this->assertTrue($panel->hasAttribute('hidden'));
+        $this->assertCount(3, $panel->querySelectorAll('[data-toc-list="inline"] a[data-id]'));
+        $this->assertNull($nav->querySelector('dialog'));
+        $this->assertNull($nav->querySelector('[data-toc-list="drawer"]'));
+    }
+
     public function test_drawer_contained_berupa_panel_di_dalam_bingkai(): void
     {
         $nav = $this->find($this->dom($this->toc('layout="drawer" drawer-contained :title="false"')), 'nav');

@@ -33,7 +33,7 @@
 
 <x-docs.layout title="Checkbox">
     <x-docs.page
-        eyebrow="Form"
+        eyebrow="Form · Checkbox"
         title="Checkbox"
         :description="$description"
         :toc="[

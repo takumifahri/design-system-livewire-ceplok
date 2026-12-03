@@ -30,6 +30,7 @@
 
 <x-docs.layout title="Toast">
     <x-docs.page
+        eyebrow="Components · Toast"
         title="Toast"
         description="Notifikasi sekilas yang melayang di atas konten halaman — untuk konfirmasi aksi, pembaruan status, atau ajakan tindak lanjut. Berbeda dari Alert: kartu tetap netral, hanya badge ikon yang membawa warna variant. Tersedia juga dalam tampilan gelap."
         :toc="[

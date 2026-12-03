@@ -12,34 +12,42 @@
     ];
     $search = ['placeholder' => 'Cari layanan'];
     $guestActions = ['signIn' => ['label' => 'Masuk', 'href' => '#masuk'], 'signUp' => ['label' => 'Daftar', 'href' => '#daftar']];
-    $account = ['name' => 'Ayu Lestari', 'initials' => 'AL', 'items' => [
+    $account = ['name' => 'User CEPLOK', 'items' => [
         ['type' => 'destination', 'id' => 'account-profile', 'label' => 'Profil', 'href' => '#profil-akun'],
         ['type' => 'action', 'id' => 'account-logout', 'label' => 'Keluar', 'tone' => 'danger', 'attributes' => ['x-on:click' => '']],
     ]];
-    $sidebarUser = ['name' => 'Ayu Lestari', 'initials' => 'AL'];
+    $sidebarUser = ['name' => 'Admin CEPLOK', 'profileLabel' => 'Administrator'];
     $hl = 'text-primary-500 dark:text-primary-400';
     $props = [
-        ['platform', '"front-office" | "back-office"', 'required', 'Menentukan kontrak komposisi Front Office atau Back Office.'],
-        ['brand', 'array', 'required', 'content, href, dan ariaLabel milik consumer.'],
-        ['items', 'array', '[]', 'Destination dan disclosure navigasi utama.'],
-        ['search', 'array', 'null', 'Konfigurasi Search internal. BO dapat menyertakan categories.'],
-        ['account', 'array', 'null', 'Identitas dan menu akun Front Office authenticated.'],
-        ['guest-actions', 'array', 'null', 'Aksi signIn dan signUp Front Office guest.'],
-        ['notification-trigger', 'array', 'null', 'ariaLabel, badge, dan attributes untuk tombol notifikasi.'],
-        ['sidebar-items', 'array', '[]', 'Navigasi Sidebar aplikasi Back Office yang dipakai kembali pada mobile.'],
-        ['sidebar-user', 'array', 'null', 'Identitas Sidebar Back Office yang dipakai kembali pada mobile.'],
-        ['dark-mode', 'bool', 'false', 'Boundary tema gelap Navbar dan surface mobile.'],
-        ['mobile-navigation-open', 'bool', 'false', 'State awal navigasi mobile tanpa binding.'],
+        ['navbar-type', '"front-office" | "back-office"', 'required', 'Menentukan jenis dan kontrak komposisi Navbar, bukan ukuran viewport.'],
+        ['brand', 'array', 'required', 'Brand consumer. Pada BO desktop, Sidebar aplikasi yang merendernya.'],
+        ['items', 'array', '[]', 'Navigasi Navbar desktop. Pada BO, Navbar otomatis menyajikannya di Drawer mobile.'],
+        ['sidebar-items', 'array', '[]', 'Khusus BO: navigasi Sidebar aplikasi yang dipakai Navbar pada mobile. Sidebar desktop tetap dirender consumer.'],
+        ['sidebar-user', 'array', 'null', 'Khusus BO: identitas dan aksi akun Sidebar yang digunakan kembali oleh Sidebar mobile.'],
+        ['table-of-contents', 'array', 'null', 'Khusus BO: section TableOfContents collapsible berjudul On this page setelah separator di bagian terbawah Drawer mobile. TOC desktop tetap dirender consumer.'],
+        ['search', 'array', 'null', 'Konfigurasi Search internal. Default FO: compact tanpa kategori/tombol; default BO: compact berkategori dan bertombol, dengan categories wajib.'],
+        ['data-theme', '"light" | "dark"', 'null', 'Boundary tema eksplisit pada header. Meng-override dark-mode dan tema pembungkus, lalu menjadi tema efektif seluruh komponen internal.'],
+        ['dark-mode', 'bool', 'null', 'Menggelapkan Navbar dan komponen internalnya, termasuk Search, Drawer, Sidebar mobile, dan TOC. Tanpa prop, Navbar mengikuti tema pembungkus.'],
+        ['guest-actions', 'array', 'null', 'Hanya FO guest; tidak dapat dikombinasikan dengan account atau notification-trigger.'],
+        ['account', 'array', 'null', 'Hanya FO authenticated; identitas tetap tampil tanpa menu ketika items tidak diisi, dan digunakan kembali oleh Sidebar mobile.'],
+        ['notification-trigger', 'array', 'null', 'Konfigurasi tombol notifikasi bawaan. Pada BO independen dari identitas Sidebar.'],
+        ['mobile-navigation-open', 'bool', 'false', 'State awal navigasi mobile ketika tidak diikat.'],
         ['wire:model / x-model', 'atribut', '—', 'Mengikat state navigasi mobile; padanan mobileNavigationOpen + onMobileNavigationOpenChange.'],
         ['open-change', 'event', '—', 'Dikirim saat navigasi mobile meminta perubahan state, dengan detail.open.'],
         ['class / …atribut', 'atribut HTML', '—', 'Class dan atribut tambahan diteruskan ke elemen header.'],
     ];
     $types = [
-        ['NavbarDestination', 'array', '—', 'type=destination, id, label, href; mendukung target, rel, current, disabled, icon, dan attributes.'],
-        ['NavbarDisclosure', 'array', '—', 'type=disclosure, id, label, children; parent adalah button disclosure dan tidak bernavigasi.'],
-        ['NavbarAccount', 'array', '—', 'name, description, avatarSrc, initials, dan items opsional.'],
-        ['NavbarAccountItem', 'array', '—', 'Destination atau action akun; mendukung tone default/danger, disabled, dan attributes.'],
-        ['NavbarGuestActions', 'array', '—', 'signIn wajib dan signUp opsional; tiap link berisi label, href, dan attributes.'],
+        ['NavbarBrand', 'array', '—', 'Brand wajib: content, tujuan href, dan nama aksesibel ariaLabel.'],
+        ['NavbarDestination', 'array', '—', 'Item anchor type=destination; mendukung icon, current untuk aria-current, disabled, target, rel, dan attributes.'],
+        ['NavbarDisclosure', 'array', '—', 'Grup satu tingkat type=disclosure dengan children berupa NavbarDestination.'],
+        ['NavbarAccount', 'array', '—', 'Identitas akun FO; items opsional mengaktifkan menu. Avatar membuat inisial dari name, sedangkan initials hanya untuk override.'],
+        ['NavbarAccountItem', 'array', '—', 'Destination atau action; keduanya mendukung tone default atau danger.'],
+        ['NavbarGuestActions', 'array', '—', 'Aksi guest; signIn wajib dan signUp opsional. Setiap link berisi label, href, dan attributes opsional. Tampilan tombol ditentukan Navbar.'],
+        ['NavbarNotificationTrigger', 'array', '—', 'Konfigurasi tombol Bell bawaan; consumer mengelola interaksi dan state panel.'],
+        ['NavbarTableOfContents', 'array', '—', 'Data untuk TableOfContents di disclosure mobile; label bawaan On this page. Gunakan items dan href yang sama dengan TOC desktop.'],
+        ['NavbarSearchConfig', 'array', '—', 'Konfigurasi Search FO. Navbar memberi default platform compact, show-button false, dan tema efektif Navbar.'],
+        ['NavbarBackOfficeSearchConfig', 'array', '—', 'Konfigurasi Search BO dengan categories wajib. Defaultnya compact, show-button true, dan tema efektif Navbar.'],
+        ['SidebarItem', 'array', '—', 'Data navigasi Sidebar BO yang dimiliki layout consumer dan dipakai Navbar pada mobile.'],
     ];
 @endphp
 
@@ -50,29 +58,28 @@
         description="Header navigasi global yang menyatukan brand, navigasi utama, pencarian, notifikasi, dan akses akun dalam komposisi Front Office atau Back Office yang responsif."
         :toc="[
             'navbar' => 'Navbar',
-            'platform' => 'Platform',
+            'navbar-type' => 'Jenis Navbar',
             'identity-account' => 'Identity & Account',
             'navigation' => 'Navigation & Disclosure',
             'slots' => 'Search & consumer slots',
             'responsive' => 'Responsive behavior',
-            'dark-mode' => 'Dark Mode',
+            'dark-mode' => 'Dark mode',
             'playground' => 'Playground',
             'penggunaan' => 'Penggunaan',
+            'livewire' => 'Livewire',
             'properties' => 'Properties',
         ]"
     >
         <x-docs.section id="navbar" title="Navbar">
             <x-docs.lead>
-                Navbar adalah header navigasi global aplikasi. Komponen menyusun brand, navigasi utama,
-                Search, tombol notifikasi, dan identitas atau aksi pengguna, lalu otomatis mengganti
-                komposisi desktop dan mobile. Navbar tidak menangani routing, hasil pencarian, atau data
-                notifikasi; consumer memasok datanya dan memperbarui current route.
+                Navbar menyatukan brand, navigasi utama, pencarian, notifikasi, dan akses akun dalam header
+                yang responsif. Consumer memasok data serta menangani navigasi, pencarian, dan aksi pengguna.
             </x-docs.lead>
-            <x-docs.navbar-frame title="Front Office" :src="route('previews.navbar', ['dark' => (int) $docsDark])" :dark="$docsDark" />
+            <x-docs.navbar-frame title="Front Office" :src="route('previews.navbar', ['dark' => (int) $docsDark])" :dark="$docsDark" loading="eager" />
             <x-docs.code>
                 @verbatim
                 <x-ceplok::navbar⟨ dark-mode⟩
-                    ⟦platform⟧="front-office"
+                    ⟦navbar-type⟧="front-office"
                     :brand="$brand"
                     :items="$items"
                     :search="$search"
@@ -82,73 +89,119 @@
             </x-docs.code>
         </x-docs.section>
 
-        <x-docs.section id="platform" title="Platform">
+        <x-docs.section id="navbar-type" title="Jenis Navbar">
             <x-docs.lead>
-                Front Office dan Back Office memiliki kontrak komposisi berbeda. Pada BO, items adalah
-                navigasi Navbar desktop sekaligus navigasi mobile, sedangkan sidebarItems dan sidebarUser
-                berasal dari Sidebar aplikasi yang dirender consumer pada desktop dan dipakai kembali pada mobile.
+                Gunakan Front Office untuk halaman publik dan Back Office untuk aplikasi yang memiliki Sidebar.
+                Pada Back Office, items mengisi Navbar desktop dan Drawer navigasi mobile; sidebarItems serta
+                sidebarUser digunakan kembali dari Sidebar aplikasi.
             </x-docs.lead>
             <div class="space-y-8">
-                <div class="space-y-4">
-                    <x-docs.navbar-frame title="Front Office" :src="route('previews.navbar', ['dark' => (int) $docsDark])" :dark="$docsDark" />
-                    <x-docs.code>@verbatim<x-ceplok::navbar platform="front-office" :brand="$brand" :items="$items" :search="$search" :guest-actions="$guestActions" />@endverbatim</x-docs.code>
-                </div>
-                <div class="space-y-4">
-                    <x-docs.navbar-frame title="Back Office" :src="route('previews.navbar', ['platform' => 'back-office', 'identity' => 'authenticated', 'notification' => 1, 'dark' => (int) $docsDark])" :width="1184" :dark="$docsDark" />
-                    <x-docs.code>@verbatim<x-ceplok::navbar platform="back-office" :brand="$brand" :items="$navbarItems" :sidebar-items="$sidebarItems" :sidebar-user="$sidebarUser" :search="$search" :notification-trigger="$notificationTrigger" />@endverbatim</x-docs.code>
-                </div>
+                <x-docs.navbar-frame title="Front Office" :src="route('previews.navbar', ['dark' => (int) $docsDark])" :dark="$docsDark" />
+                <x-docs.navbar-frame title="Back Office" :src="route('previews.navbar', ['navbar-type' => 'back-office', 'identity' => 'authenticated', 'notification' => 1, 'dark' => (int) $docsDark])" :width="1184" :dark="$docsDark" />
+                <x-docs.code :mark="['navbar-type', 'dark-mode']">@verbatim<x-ceplok::navbar
+    navbar-type="back-office"
+    :brand="$brand"
+    :items="$navbarItems"
+    :sidebar-items="$sidebarItems"
+    :sidebar-user="$sidebarUser"
+    :search="$search"
+    :notification-trigger="$notificationTrigger"
+    ⟨dark-mode⟩
+/>@endverbatim</x-docs.code>
             </div>
         </x-docs.section>
 
         <x-docs.section id="identity-account" title="Identity & Account">
             <x-docs.lead>
-                FO guest memakai guestActions dan FO authenticated memakai account. Pada BO, identitas
-                beserta aksi akun dimiliki Sidebar; Navbar memakai sidebarUser kembali pada komposisi mobile.
+                Pada Front Office, gunakan guestActions untuk pengunjung atau account untuk pengguna yang sudah
+                masuk. Pada Back Office, identitas dan aksi akun berasal dari sidebarUser. Consumer memasok isi
+                dan handler; Navbar menentukan tampilan tombolnya.
             </x-docs.lead>
             <div class="space-y-8">
-                <div class="space-y-4"><x-docs.navbar-frame title="FO guest" :src="route('previews.navbar', ['identity' => 'guest', 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code>@verbatim<x-ceplok::navbar platform="front-office" :brand="$brand" :items="$items" :search="$search" :guest-actions="$guestActions" />@endverbatim</x-docs.code></div>
-                <div class="space-y-4"><x-docs.navbar-frame title="FO authenticated" :src="route('previews.navbar', ['identity' => 'authenticated', 'notification' => 1, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code>@verbatim<x-ceplok::navbar platform="front-office" :brand="$brand" :items="$items" :search="$search" :account="$account" :notification-trigger="$notificationTrigger" />@endverbatim</x-docs.code></div>
-                <div class="space-y-4"><x-docs.navbar-frame title="Back Office identity in Sidebar" :src="route('previews.navbar', ['platform' => 'back-office', 'identity' => 'authenticated', 'notification' => 0, 'dark' => (int) $docsDark])" :width="1184" :dark="$docsDark" /><x-docs.code>@verbatim<x-ceplok::sidebar :user="$sidebarUser" />
-<x-ceplok::navbar platform="back-office" :sidebar-user="$sidebarUser" ... />@endverbatim</x-docs.code></div>
+                <div class="space-y-4"><x-docs.navbar-frame title="FO guest" :src="route('previews.navbar', ['identity' => 'guest', 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code :mark="[':guest-actions', 'dark-mode']">@verbatim<x-ceplok::navbar
+    navbar-type="front-office"
+    :brand="$brand"
+    :items="$items"
+    :search="$search"
+    :guest-actions="$guestActions"
+    ⟨dark-mode⟩
+/>@endverbatim</x-docs.code></div>
+                <div class="space-y-4"><x-docs.navbar-frame title="FO authenticated" :src="route('previews.navbar', ['identity' => 'authenticated', 'notification' => 0, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code :mark="[':account', 'dark-mode']">@verbatim<x-ceplok::navbar
+    navbar-type="front-office"
+    :brand="$brand"
+    :items="$items"
+    :search="$search"
+    :account="$account"
+    ⟨dark-mode⟩
+/>@endverbatim</x-docs.code></div>
             </div>
         </x-docs.section>
 
         <x-docs.section id="navigation" title="Navigation & Disclosure">
             <x-docs.lead>
-                Destination memakai anchor native; Disclosure dan trigger mobile memakai button native.
-                <span class="{{ $hl }}">current</span> menjadi aria-current. Item disabled tidak memiliki
-                tujuan atau event. Parent disclosure tidak bernavigasi; hanya children yang menjadi destination.
+                Gunakan destination untuk tautan dan disclosure untuk submenu. Tandai halaman aktif dengan
+                current dan nonaktifkan item dengan disabled. Item yang tidak muat dipindahkan ke Lainnya.
+                Navbar menangani pembukaan panel, Escape, dan pemulihan fokus; consumer tetap menangani
+                perpindahan halaman serta state aktif.
             </x-docs.lead>
             <div class="space-y-8">
-                <div class="space-y-4"><x-docs.navbar-frame title="Destination" :src="route('previews.navbar', ['identity' => 'authenticated', 'disclosure' => 0, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code>@verbatim['type' => 'destination', 'id' => 'home', 'label' => 'Beranda', 'href' => '/beranda']@endverbatim</x-docs.code></div>
-                <div class="space-y-4"><x-docs.navbar-frame title="Disclosure" :src="route('previews.navbar', ['identity' => 'authenticated', 'disclosure' => 1, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code>@verbatim['type' => 'disclosure', 'id' => 'services', 'label' => 'Layanan Digital', 'children' => $destinations]@endverbatim</x-docs.code></div>
-                <div class="space-y-4"><x-docs.navbar-frame title="Disabled" :src="route('previews.navbar', ['identity' => 'authenticated', 'disclosure' => 0, 'disabled' => 1, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code>@verbatim['type' => 'destination', 'id' => 'information', 'label' => 'Informasi Publik', 'href' => '/informasi-publik', 'disabled' => true]@endverbatim</x-docs.code></div>
+                <div class="space-y-4"><x-docs.navbar-frame title="Destination" :src="route('previews.navbar', ['identity' => 'authenticated', 'disclosure' => 0, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code mark="type">@verbatim[
+    'type' => 'destination',
+    'id' => 'home',
+    'label' => 'Beranda',
+    'href' => '/beranda',
+]@endverbatim</x-docs.code></div>
+                <div class="space-y-4"><x-docs.navbar-frame title="Disclosure" :src="route('previews.navbar', ['identity' => 'authenticated', 'disclosure' => 1, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code :mark="['type', 'children']">@verbatim[
+    'type' => 'disclosure',
+    'id' => 'services',
+    'label' => 'Layanan Digital',
+    'children' => $destinations,
+]@endverbatim</x-docs.code></div>
+                <div class="space-y-4"><x-docs.navbar-frame title="Disabled" :src="route('previews.navbar', ['identity' => 'authenticated', 'disclosure' => 0, 'disabled' => 1, 'dark' => (int) $docsDark])" :dark="$docsDark" /><x-docs.code mark="disabled">@verbatim[
+    'type' => 'destination',
+    'id' => 'information',
+    'label' => 'Informasi Publik',
+    'href' => '/informasi-publik',
+    'disabled' => true,
+]@endverbatim</x-docs.code></div>
             </div>
-            <p class="mt-3 max-w-2xl text-body-sm text-gray-500 dark:text-gray-400">
-                Jangan gunakan href pada parent disclosure. Untuk mempertahankan halaman ringkasan lama,
-                tambahkan destination “Ringkasan” sebagai child pertama.
-            </p>
         </x-docs.section>
 
         <x-docs.section id="slots" title="Search & consumer slots">
             <x-docs.lead>
-                Navbar merender Search internal dari konfigurasi consumer. notificationTrigger mengonfigurasi
-                tombol Bell bawaan. Search FO compact tanpa kategori dan tombol secara default; Search BO dapat
-                memakai kategori dan tombol. Untuk filter atau panel kontekstual lain, render Drawer di luar Navbar.
+                Gunakan search untuk pencarian dan notificationTrigger untuk notifikasi. Search Back Office dapat
+                memakai kategori dari sidebarItems atau daftar khusus. tableOfContents menambahkan daftar isi ke
+                navigasi mobile Back Office.
             </x-docs.lead>
             <div class="space-y-8">
                 <div class="space-y-4">
                     <x-docs.navbar-frame title="Front Office Search & notification" :src="route('previews.navbar', ['identity' => 'authenticated', 'notification' => 1, 'dark' => (int) $docsDark])" :dark="$docsDark" />
-                    <x-docs.code>@verbatim<x-ceplok::navbar platform="front-office" :search="$search" :account="$account" :notification-trigger="$notificationTrigger" ... />@endverbatim</x-docs.code>
+                    <x-docs.code :mark="[':search', ':notification-trigger', 'dark-mode']">@verbatim<x-ceplok::navbar
+    navbar-type="front-office"
+    :brand="$brand"
+    :items="$items"
+    :search="$search"
+    :account="$account"
+    :notification-trigger="$notificationTrigger"
+    ⟨dark-mode⟩
+/>@endverbatim</x-docs.code>
                 </div>
                 <div class="space-y-4">
-                    <x-docs.navbar-frame title="Back Office categorized Search & automatic navigation Drawer" :src="route('previews.navbar', ['platform' => 'back-office', 'identity' => 'authenticated', 'dark' => (int) $docsDark])" :width="1184" :dark="$docsDark" />
-                    <x-docs.code>@verbatim<x-ceplok::navbar
-    platform="back-office"
+                    <x-docs.navbar-frame title="Back Office categorized Search" :src="route('previews.navbar', ['navbar-type' => 'back-office', 'identity' => 'authenticated', 'dark' => (int) $docsDark])" :width="1184" :dark="$docsDark" />
+                    <x-docs.code :mark="['categories', 'categoryPlaceholder', ':search', 'dark-mode']">@verbatim@php
+$searchCategories = collect($sidebarItems)
+    ->map(fn ($item) => [
+        'value' => $item['id'] ?? $item['label'],
+        'label' => $item['label'],
+    ])->all();
+@endphp
+
+<x-ceplok::navbar
+    navbar-type="back-office"
+    :brand="$brand"
+    :items="$navbarItems"
     :search="['categories' => $searchCategories, 'categoryPlaceholder' => 'Kategori']"
-    :sidebar-items="$sidebarItems"
-    :sidebar-user="$sidebarUser"
-    ...
+    ⟨dark-mode⟩
 />@endverbatim</x-docs.code>
                 </div>
             </div>
@@ -156,46 +209,106 @@
 
         <x-docs.section id="responsive" title="Responsive behavior">
             <x-docs.lead>
-                Viewport berasal dari environment consumer, bukan prop Navbar. Pada BO desktop, consumer merender
-                Sidebar aplikasi dan TOC halaman di layout konten. Pada mobile, Navbar merender sidebarItems dan
-                sidebarUser di dialog Sidebar serta menyajikan items melalui Drawer navigasi. Search kategori BO
-                kembali ke baris utama mulai 576px.
+                Navbar menyesuaikan susunan berdasarkan lebar viewport. Pada Back Office mobile, sidebarItems dan
+                sidebarUser tampil di Sidebar, sedangkan items dan tableOfContents tampil di Drawer navigasi.
+                Sidebar dan daftar isi desktop tetap dirender oleh consumer.
             </x-docs.lead>
             <div class="grid gap-5 lg:grid-cols-2">
-                <x-docs.navbar-frame title="FO mobile · 412px" :src="route('previews.navbar', ['identity' => 'authenticated', 'dark' => (int) $docsDark])" :width="412" :height="140" :dark="$docsDark" />
-                <x-docs.navbar-frame title="BO mobile · 458px" :src="route('previews.navbar', ['platform' => 'back-office', 'identity' => 'authenticated', 'dark' => (int) $docsDark])" :width="458" :height="140" :dark="$docsDark" />
+                <div class="space-y-4">
+                    <x-docs.navbar-frame title="FO mobile · 440px" :src="route('previews.navbar', ['identity' => 'authenticated', 'dark' => (int) $docsDark])" :width="440" :height="140" :dark="$docsDark" />
+                    <x-docs.code :mark="['navbar-type', 'dark-mode']">@verbatim<x-ceplok::navbar
+    navbar-type="front-office"
+    :brand="$brand"
+    :items="$items"
+    :search="$search"
+    :account="$account"
+    ⟨dark-mode⟩
+/>@endverbatim</x-docs.code>
+                </div>
+                <div class="space-y-4">
+                    <x-docs.navbar-frame title="BO mobile · 440px" :src="route('previews.navbar', ['navbar-type' => 'back-office', 'identity' => 'authenticated', 'dark' => (int) $docsDark])" :width="440" :height="140" :dark="$docsDark" />
+                    <x-docs.code :mark="['navbar-type', 'dark-mode']">@verbatim<x-ceplok::navbar
+    navbar-type="back-office"
+    :brand="$brand"
+    :items="$navbarItems"
+    :sidebar-items="$sidebarItems"
+    :sidebar-user="$sidebarUser"
+    :table-of-contents="$tableOfContents"
+    :search="$searchWithSidebarCategories"
+    ⟨dark-mode⟩
+/>@endverbatim</x-docs.code>
+                </div>
             </div>
-            <p class="mt-3 max-w-2xl text-body-sm text-gray-500 dark:text-gray-400">
-                Gunakan <span class="{{ $hl }}">wire:model</span> atau <span class="{{ $hl }}">x-model</span>
-                bila shell perlu mengontrol state mobile. Saat kembali ke desktop, Navbar membersihkan dialog
-                tanpa mengembalikan fokus ke trigger yang sudah tersembunyi.
-            </p>
         </x-docs.section>
 
-        <x-docs.section id="dark-mode" title="Dark Mode">
+        <x-docs.section id="dark-mode" title="Dark mode">
             <x-docs.lead>
-                Gunakan dark-mode untuk menggelapkan Navbar, Search, Dropdown, dan surface mobile. Boundary
-                ambient data-theme juga didukung; data-theme langsung pada Navbar menjadi override eksplisit.
+                Gunakan <span class="{{ $hl }}">dark-mode</span> untuk menerapkan tampilan gelap pada Navbar dan
+                komponen internalnya. Tanpa prop ini, Navbar mengikuti tema dari elemen pembungkus.
             </x-docs.lead>
             <div class="space-y-8">
-                <div class="space-y-8 lg:grid lg:grid-cols-2 lg:gap-5 lg:space-y-0">
+                <div class="space-y-8">
                     <x-docs.navbar-frame title="FO desktop Dark" :src="route('previews.navbar', ['dark' => 1])" dark />
-                    <x-docs.navbar-frame title="BO desktop Dark" :src="route('previews.navbar', ['platform' => 'back-office', 'identity' => 'authenticated', 'dark' => 1])" :width="1184" dark />
+                    <div class="space-y-4"><x-docs.navbar-frame title="BO desktop Dark" :src="route('previews.navbar', ['navbar-type' => 'back-office', 'identity' => 'authenticated', 'notification' => 1, 'dark' => 1])" :width="1184" dark /><x-docs.code :mark="['dark-mode']">@verbatim<x-ceplok::navbar navbar-type="back-office" :brand="$brand" :items="$items" :notification-trigger="$notificationTrigger" dark-mode />@endverbatim</x-docs.code></div>
                 </div>
                 <div class="grid gap-5 lg:grid-cols-2">
-                    <x-docs.navbar-frame title="FO mobile Dark" :src="route('previews.navbar', ['identity' => 'authenticated', 'dark' => 1])" :width="412" :height="140" dark />
-                    <x-docs.navbar-frame title="BO mobile Dark" :src="route('previews.navbar', ['platform' => 'back-office', 'identity' => 'authenticated', 'dark' => 1])" :width="458" :height="140" dark />
+                    <x-docs.navbar-frame title="FO mobile Dark" :src="route('previews.navbar', ['identity' => 'authenticated', 'dark' => 1])" :width="440" :height="140" dark />
+                    <x-docs.navbar-frame title="BO mobile Dark" :src="route('previews.navbar', ['navbar-type' => 'back-office', 'identity' => 'authenticated', 'notification' => 1, 'dark' => 1])" :width="440" :height="140" dark />
                 </div>
             </div>
         </x-docs.section>
 
         <livewire:playground.navbar :dark="$docsDark" />
 
+        <x-docs.section id="livewire" title="Livewire">
+            <x-docs.lead>
+                Pasang <span class="{{ $hl }}">wire:click</span> melalui kunci
+                <span class="{{ $hl }}">attributes</span> pada destination agar aksi tetap dimiliki consumer.
+                Navbar mempertahankan anchor, tujuan, serta perilaku responsifnya; Livewire hanya menangani
+                aksi server yang dipasok. Untuk status Sidebar mobile, gunakan
+                <span class="{{ $hl }}">wire:model.live</span> pada Navbar.
+            </x-docs.lead>
+            <x-docs.navbar-frame
+                title="Aksi navigasi desktop · 1440px"
+                :src="route('previews.navbar', ['livewire' => 1, 'dark' => (int) $docsDark])"
+                :width="1440"
+                :height="150"
+                :dark="$docsDark"
+            />
+            <x-docs.code mark="'attributes'">@verbatim@php
+$navbarItems = [
+    [
+        'id' => 'home',
+        'type' => 'destination',
+        'label' => 'Beranda',
+        'href' => '#beranda',
+        'attributes' => ['wire:click' => "pilih('Beranda')"],
+    ],
+    [
+        'id' => 'services',
+        'type' => 'destination',
+        'label' => 'Layanan',
+        'href' => '#layanan',
+        'attributes' => ['wire:click' => "pilih('Layanan')"],
+    ],
+];
+@endphp
+
+<x-ceplok::navbar
+    navbar-type="front-office"
+    :brand="$brand"
+    :items="$navbarItems"
+    :search="$search"
+    :guest-actions="$guestActions"
+/>
+@endverbatim</x-docs.code>
+        </x-docs.section>
+
         <x-docs.section id="properties" title="Properties">
-            <x-docs.lead>Kontrak Navbar dibedakan oleh platform. Tabel kedua merangkum bentuk data yang dipasok consumer.</x-docs.lead>
+            <x-docs.lead>Daftar prop, tipe, dan nilai bawaan berdasarkan jenis Navbar. Tabel kedua merangkum bentuk data yang dipasok consumer.</x-docs.lead>
             <div class="space-y-8">
-                <div><h3 class="mb-3 text-heading-4 font-bold text-content">Navbar props</h3><x-docs.props-table :rows="$props" min-width="54rem" /></div>
-                <div><h3 class="mb-3 text-heading-4 font-bold text-content">Supporting types</h3><x-docs.props-table :rows="$types" min-width="54rem" /></div>
+                <div><h3 class="mb-3 text-heading-4 font-bold text-content dark:text-white">NavbarProps</h3><x-docs.props-table :rows="$props" min-width="54rem" /></div>
+                <div><h3 class="mb-3 text-heading-4 font-bold text-content dark:text-white">Supporting types</h3><x-docs.props-table :rows="$types" min-width="54rem" /></div>
             </div>
         </x-docs.section>
     </x-docs.page>

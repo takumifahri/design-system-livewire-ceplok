@@ -42,7 +42,7 @@
 
 <x-docs.layout title="Search Form">
     <x-docs.page
-        eyebrow="Form"
+        eyebrow="Form · Search Form"
         title="Search Form"
         description="Kolom pencarian dengan tombol cari. Tersedia sebagai satu kotak polos atau tiga ruas menyatu dengan dropdown kategori di kiri, memakai warna, radius, dan jarak dari Foundations."
         :toc="[

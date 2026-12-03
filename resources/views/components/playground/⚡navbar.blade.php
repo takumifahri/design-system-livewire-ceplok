@@ -6,25 +6,49 @@ use Livewire\Component;
 new class extends Component
 {
     public bool $dark = false;
+
     public string $platform = 'front-office';
+
     public string $identity = 'guest';
+
     public int $menuCount = 4;
-    public int $viewportWidth = 1440;
-    public int $viewportHeight = 94;
+
+    public int|string $viewportWidth = 1440;
+
+    public int|string $viewportHeight = 220;
+
     public bool $disclosure = true;
+
     public bool $search = true;
+
     public bool $disabled = false;
+
     public bool $icons = true;
+
     public bool $notification = false;
 
     public function updatedIdentity(string $identity): void
     {
-        if ($identity !== 'authenticated') $this->notification = false;
+        if ($identity !== 'authenticated') {
+            $this->notification = false;
+        }
     }
 
     public function updatedPlatform(string $platform): void
     {
-        if ($platform === 'front-office' && $this->identity !== 'authenticated') $this->notification = false;
+        if ($platform === 'front-office' && $this->identity !== 'authenticated') {
+            $this->notification = false;
+        }
+    }
+
+    public function updatedViewportWidth(int|string $width): void
+    {
+        $this->viewportWidth = max(320, min(2560, (int) $width));
+    }
+
+    public function updatedViewportHeight(int|string $height): void
+    {
+        $this->viewportHeight = max(94, min(1200, (int) $height));
     }
 
     /** @return list<array<string, mixed>> */
@@ -58,29 +82,61 @@ new class extends Component
     #[Computed]
     public function usage(): string
     {
-        $lines = [
+        $itemLines = [];
+        foreach ($this->items as $index => $item) {
+            $icon = $this->icons ? ", '⟦icon⟧' => svg('".($index % 2 ? 'ceplok-o-info-circle' : 'ceplok-o-home')."')" : '';
+            if ($item['type'] === 'disclosure') {
+                $children = array_map(
+                    fn (array $child) => "        ['⟦type⟧' => 'destination', '⟦id⟧' => '{$child['id']}', '⟦label⟧' => '{$child['label']}', '⟦href⟧' => '{$child['href']}'],",
+                    $item['children'],
+                );
+                $itemLines[] = "    ['⟦type⟧' => 'disclosure', '⟦id⟧' => '{$item['id']}', '⟦label⟧' => '{$item['label']}'{$icon}, '⟦children⟧' => [\n".implode("\n", $children)."\n    ]],";
+
+                continue;
+            }
+
+            $disabled = ! empty($item['disabled']) ? ", '⟦disabled⟧' => true" : '';
+            $itemLines[] = "    ['⟦type⟧' => 'destination', '⟦id⟧' => '{$item['id']}', '⟦label⟧' => '{$item['label']}', '⟦href⟧' => '{$item['href']}'{$icon}{$disabled}],";
+        }
+
+        $itemsVariable = $this->platform === 'back-office' ? 'navbarItems' : 'items';
+        $backOfficeDefinitions = $this->platform === 'back-office' ? "\$sidebarItems = [\n    ['id' => 'dashboard', 'label' => 'Dasbor', 'href' => '/admin'],\n    ['id' => 'submissions', 'label' => 'Pengajuan', 'href' => '/admin/pengajuan'],\n    ['id' => 'applicants', 'label' => 'Pemohon', 'href' => '/admin/pemohon'],\n    ['id' => 'settings', 'label' => 'Pengaturan', 'href' => '/admin/pengaturan'],\n];\n\$sidebarUser = ['⟦name⟧' => 'Admin CEPLOK', 'profileLabel' => 'Administrator'];\n\$tocItems = [\n    ['id' => 'ringkasan', 'label' => 'Ringkasan'],\n    ['id' => 'penggunaan', 'label' => 'Penggunaan'],\n    ['id' => 'properties', 'label' => 'Properties'],\n];\n\$tableOfContents = ['⟦items⟧' => \$tocItems];" : null;
+        $definitions = [
+            "@php\nuse Illuminate\\Support\\HtmlString;\n\n\$brand = [\n    '⟦content⟧' => new HtmlString('<span>CEPLOK</span>'),\n    '⟦href⟧' => '/',\n    '⟦ariaLabel⟧' => 'CEPLOK — Beranda',\n];\n\n\${$itemsVariable} = [\n".implode("\n", $itemLines)."\n];",
+            $backOfficeDefinitions,
+            $this->search ? ($this->platform === 'back-office'
+                ? "\$searchCategories = collect(\$sidebarItems)->map(fn (\$item) => [\n    'value' => \$item['id'] ?? \$item['label'],\n    'label' => \$item['label'],\n])->all();\n\n\$search = ['⟦categories⟧' => \$searchCategories, '⟦categoryPlaceholder⟧' => 'Kategori'];"
+                : "\$search = ['⟦aria-label⟧' => 'Cari dokumentasi', 'placeholder' => 'Cari dokumentasi ...'];") : null,
+            $this->platform === 'front-office' && $this->identity === 'guest' ? "\$guestActions = [\n    'signIn' => ['label' => 'Masuk', 'href' => '/masuk'],\n    'signUp' => ['label' => 'Daftar', 'href' => '/daftar'],\n];" : null,
+            $this->platform === 'front-office' && $this->identity === 'authenticated' ? "\$account = [\n    '⟦name⟧' => 'User CEPLOK',\n    '⟦items⟧' => [\n        ['type' => 'destination', 'id' => 'profile', 'label' => 'Profil', 'href' => '/profil'],\n        ['type' => 'action', 'id' => 'logout', 'label' => 'Keluar', 'tone' => 'danger', 'attributes' => ['wire:click' => 'logout']],\n    ],\n];" : null,
+            $this->notification ? "\$notificationTrigger = ['⟦ariaLabel⟧' => 'Buka notifikasi', 'attributes' => ['wire:click' => 'bukaNotifikasi']];" : null,
+            '@endphp',
+        ];
+
+        $component = [
             '<x-ceplok::navbar',
-            '    platform="'.$this->platform.'"',
-            $this->dark ? '    dark-mode' : null,
-            '    :brand="$brand"',
-            '    :items="$items"',
-            $this->search ? '    :search="$search"' : null,
-            $this->platform === 'front-office' && $this->identity === 'guest' ? '    :guest-actions="$guestActions"' : null,
-            $this->platform === 'front-office' && $this->identity === 'authenticated' ? '    :account="$account"' : null,
-            $this->platform === 'back-office' ? '    :sidebar-items="$sidebarItems"' : null,
-            $this->platform === 'back-office' ? '    :sidebar-user="$sidebarUser"' : null,
-            $this->notification ? '    :notification-trigger="$notificationTrigger"' : null,
+            '    ⟦navbar-type⟧="'.$this->platform.'"',
+            $this->dark ? '    ⟦dark-mode⟧' : null,
+            '    ⟦:brand⟧="$brand"',
+            '    ⟦:items⟧="$'.$itemsVariable.'"',
+            $this->search ? '    ⟦:search⟧="$search"' : null,
+            $this->platform === 'front-office' && $this->identity === 'guest' ? '    ⟦:guest-actions⟧="$guestActions"' : null,
+            $this->platform === 'front-office' && $this->identity === 'authenticated' ? '    ⟦:account⟧="$account"' : null,
+            $this->platform === 'back-office' ? '    ⟦:sidebar-items⟧="$sidebarItems"' : null,
+            $this->platform === 'back-office' ? '    ⟦:sidebar-user⟧="$sidebarUser"' : null,
+            $this->platform === 'back-office' ? '    ⟦:table-of-contents⟧="$tableOfContents"' : null,
+            $this->notification ? '    ⟦:notification-trigger⟧="$notificationTrigger"' : null,
             '/>',
         ];
 
-        return implode("\n", array_filter($lines, fn (?string $line) => $line !== null));
+        return implode("\n\n", array_filter($definitions))."\n\n".implode("\n", array_filter($component));
     }
 
     #[Computed]
     public function previewUrl(): string
     {
         return route('previews.navbar', [
-            'platform' => $this->platform,
+            'navbar-type' => $this->platform,
             'identity' => $this->identity,
             'items' => $this->menuCount,
             'disclosure' => (int) $this->disclosure,
@@ -103,51 +159,68 @@ new class extends Component
         ])
         : null;
     $guestActions = ['signIn' => ['label' => 'Masuk', 'href' => '#masuk'], 'signUp' => ['label' => 'Daftar', 'href' => '#daftar']];
-    $account = ['name' => 'Ayu Lestari', 'initials' => 'AL', 'items' => [
+    $account = ['name' => 'User CEPLOK', 'items' => [
         ['type' => 'destination', 'id' => 'account-profile', 'label' => 'Profil', 'href' => '#profil-akun'],
         ['type' => 'action', 'id' => 'account-logout', 'label' => 'Keluar', 'tone' => 'danger', 'attributes' => ['x-on:click' => '']],
     ]];
-    $sidebarItems = $this->items;
-    $sidebarUser = ['name' => 'Ayu Lestari', 'initials' => 'AL'];
+    $sidebarItems = [
+        ['id' => 'dashboard', 'label' => 'Dasbor', 'href' => '/admin'],
+        ['id' => 'submissions', 'label' => 'Pengajuan', 'href' => '/admin/pengajuan'],
+        ['id' => 'applicants', 'label' => 'Pemohon', 'href' => '/admin/pemohon'],
+        ['id' => 'settings', 'label' => 'Pengaturan', 'href' => '/admin/pengaturan'],
+    ];
+    $sidebarUser = ['name' => 'Admin CEPLOK', 'profileLabel' => 'Administrator'];
     $notificationTrigger = $notification ? ['ariaLabel' => 'Buka notifikasi'] : null;
 @endphp
 
-<div>
+<div class="space-y-16">
 <x-docs.section id="playground" title="Playground">
     <x-docs.lead>
-        Playground merender Navbar production. Tema awal mengikuti dokumentasi; kontrol lain hanya
-        mengubah data consumer dan komposisi yang diberikan ke Navbar.
+        Ubah jenis Navbar, identitas, navigasi, dan ukuran viewport untuk melihat hasilnya.
     </x-docs.lead>
     <x-docs.navbar-frame
         wire:key="navbar-preview-{{ $platform }}-{{ $identity }}-{{ $menuCount }}-{{ $viewportWidth }}-{{ $viewportHeight }}-{{ (int) $disclosure }}-{{ (int) $search }}-{{ (int) $disabled }}-{{ (int) $icons }}-{{ (int) $notification }}-{{ (int) $dark }}"
-        title="Preview"
         :src="$this->previewUrl"
         :width="$viewportWidth"
         :height="$viewportHeight"
         :dark="$dark"
+        centered
+        loading="eager"
     />
 
     <x-docs.controls>
-        <x-docs.control label="Theme"><x-docs.segmented label="Theme" model="dark" :value="$dark" :options="[['value' => false, 'label' => 'Light'], ['value' => true, 'label' => 'Dark']]" /></x-docs.control>
-        <x-docs.control label="Platform"><x-docs.segmented label="Platform" model="platform" :value="$platform" :options="[['value' => 'front-office', 'label' => 'Front Office'], ['value' => 'back-office', 'label' => 'Back Office']]" /></x-docs.control>
+        <x-docs.control label="Tampilan"><x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[['value' => false, 'label' => 'Light'], ['value' => true, 'label' => 'Dark']]" /></x-docs.control>
+        <x-docs.control label="Jenis Navbar"><x-docs.segmented label="Pilih jenis Navbar" model="platform" :value="$platform" :options="[['value' => 'front-office', 'label' => 'Front Office'], ['value' => 'back-office', 'label' => 'Back Office']]" /></x-docs.control>
         @if ($platform === 'front-office')
-            <x-docs.control label="Identity"><x-docs.segmented label="Identity" model="identity" :value="$identity" :options="[['value' => 'guest', 'label' => 'Guest'], ['value' => 'authenticated', 'label' => 'Authenticated'], ['value' => 'none', 'label' => 'No actions']]" /></x-docs.control>
+            <x-docs.control label="Identity"><x-docs.segmented label="Pilih identity" model="identity" :value="$identity" :options="[['value' => 'guest', 'label' => 'Guest'], ['value' => 'authenticated', 'label' => 'Authenticated'], ['value' => 'none', 'label' => 'No actions']]" /></x-docs.control>
         @endif
-        <x-docs.control label="Viewport width"><x-docs.segmented label="Viewport width" model="viewportWidth" :value="$viewportWidth" :options="[['value' => 375, 'label' => '375px'], ['value' => 412, 'label' => '412px'], ['value' => 768, 'label' => '768px'], ['value' => 1024, 'label' => '1024px'], ['value' => 1440, 'label' => '1440px']]" /></x-docs.control>
-        <x-docs.control label="Viewport height"><x-docs.segmented label="Viewport height" model="viewportHeight" :value="$viewportHeight" :options="[['value' => 94, 'label' => '94px'], ['value' => 140, 'label' => '140px'], ['value' => 320, 'label' => '320px']]" /></x-docs.control>
-        <x-docs.control label="Navigation count"><x-docs.segmented label="Navigation count" model="menuCount" :value="$menuCount" :options="[['value' => 2, 'label' => '2 items'], ['value' => 4, 'label' => '4 items'], ['value' => 6, 'label' => '6 items'], ['value' => 8, 'label' => '8 items'], ['value' => 10, 'label' => '10 items']]" /></x-docs.control>
-        <x-docs.control label="Disclosure"><x-docs.segmented label="Disclosure" model="disclosure" :value="$disclosure" :options="[['value' => true, 'label' => 'On'], ['value' => false, 'label' => 'Off']]" /></x-docs.control>
-        <x-docs.control label="Search"><x-docs.segmented label="Search" model="search" :value="$search" :options="[['value' => true, 'label' => 'On'], ['value' => false, 'label' => 'Off']]" /></x-docs.control>
-        <x-docs.control label="Disabled item"><x-docs.segmented label="Disabled item" model="disabled" :value="$disabled" :options="[['value' => true, 'label' => 'On'], ['value' => false, 'label' => 'Off']]" /></x-docs.control>
-        <x-docs.control label="Icons"><x-docs.segmented label="Icons" model="icons" :value="$icons" :options="[['value' => true, 'label' => 'On'], ['value' => false, 'label' => 'Off']]" /></x-docs.control>
+        <x-docs.control label="Viewport">
+            <div class="space-y-3">
+                <x-docs.segmented label="Pilih viewport" model="viewportWidth" :value="$viewportWidth" wrap :options="collect([375, 412, 440, 768, 1024, 1280, 1440])->map(fn ($width) => ['value' => $width, 'label' => $width.'px'])->all()" />
+                <div class="flex flex-wrap gap-3">
+                    <label class="grid w-40 gap-1 text-sm font-medium text-content dark:text-gray-100">
+                        Lebar custom
+                        <input type="number" min="320" max="2560" wire:model.live.blur="viewportWidth" class="h-9 rounded-lg border border-border bg-surface px-3 text-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" />
+                    </label>
+                    <label class="grid w-40 gap-1 text-sm font-medium text-content dark:text-gray-100">
+                        Tinggi custom
+                        <input type="number" min="94" max="1200" wire:model.live.blur="viewportHeight" class="h-9 rounded-lg border border-border bg-surface px-3 text-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100" />
+                    </label>
+                </div>
+            </div>
+        </x-docs.control>
+        <x-docs.control label="Jumlah menu"><x-docs.segmented label="Pilih jumlah menu" model="menuCount" :value="$menuCount" wrap :options="collect(range(2, 10))->map(fn ($count) => ['value' => $count, 'label' => $count.' items'])->all()" /></x-docs.control>
+        <x-docs.control label="Disclosure"><x-docs.segmented label="Tampilkan disclosure" model="disclosure" :value="$disclosure" :options="[['value' => true, 'label' => 'Ada'], ['value' => false, 'label' => 'Tidak Ada']]" /></x-docs.control>
+        <x-docs.control label="Search"><x-docs.segmented label="Tampilkan search" model="search" :value="$search" :options="[['value' => true, 'label' => 'Ada'], ['value' => false, 'label' => 'Tidak Ada']]" /></x-docs.control>
+        <x-docs.control label="Disabled item"><x-docs.segmented label="Tampilkan disabled item" model="disabled" :value="$disabled" :options="[['value' => true, 'label' => 'Ada'], ['value' => false, 'label' => 'Tidak Ada']]" /></x-docs.control>
         @if ($platform === 'back-office' || $identity === 'authenticated')
-            <x-docs.control label="Notification"><x-docs.segmented label="Notification" model="notification" :value="$notification" :options="[['value' => true, 'label' => 'On'], ['value' => false, 'label' => 'Off']]" /></x-docs.control>
+            <x-docs.control label="Notification"><x-docs.segmented label="Tampilkan notification" model="notification" :value="$notification" :options="[['value' => true, 'label' => 'Ada'], ['value' => false, 'label' => 'Tidak Ada']]" /></x-docs.control>
         @endif
     </x-docs.controls>
 </x-docs.section>
 
 <x-docs.section id="penggunaan" title="Penggunaan">
-    <x-docs.lead>Blok ini mengikuti kontrol Playground. Prop yang masih memakai nilai bawaan sengaja tidak ditulis.</x-docs.lead>
-    <x-docs.code flush>{{ $this->usage }}</x-docs.code>
+    <x-docs.lead>Blok ini mengikuti kontrol di Playground. Prop yang nilainya masih bawaan sengaja tidak ditulis.</x-docs.lead>
+    <x-docs.code :code="$this->usage" flush />
 </x-docs.section>
 </div>

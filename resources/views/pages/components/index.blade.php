@@ -1,6 +1,7 @@
 @php
     use App\Docs\Navigation;
     use App\Docs\Theme;
+    use Illuminate\Support\HtmlString;
 
     // Di mode gelap docs pratinjaunya ikut gelap: komponen dengan prop
     // `dark-mode` menerimanya, sedangkan tiruan statis dan komponen yang
@@ -14,6 +15,21 @@
         ['label' => 'Facebook', 'url' => '#', 'icon' => $socials['Facebook']['icon']],
         ['label' => 'Twitter', 'url' => '#', 'icon' => $socials['X']['icon']],
         ['label' => 'Instagram', 'url' => '#', 'icon' => $socials['Instagram']['icon']],
+    ];
+
+    $navbarBrand = [
+        'content' => new HtmlString('<span class="flex items-center gap-2 text-sm font-black text-content"><img src="/images/ceplok.svg" alt="" class="size-8 object-contain">CEPLOK</span>'),
+        'href' => '#',
+        'ariaLabel' => 'CEPLOK — Beranda',
+    ];
+    $navbarItems = [
+        ['id' => 'menu-1', 'type' => 'destination', 'label' => 'Menu 1', 'href' => '#menu-1'],
+        ['id' => 'menu-2', 'type' => 'destination', 'label' => 'Menu 2', 'href' => '#menu-2'],
+    ];
+    $navbarSearch = ['aria-label' => 'Cari dokumentasi', 'placeholder' => 'Cari dokumentasi ...'];
+    $navbarGuestActions = [
+        'signIn' => ['label' => 'Masuk', 'href' => '#masuk'],
+        'signUp' => ['label' => 'Daftar', 'href' => '#daftar'],
     ];
 
     // Ditulis di blok PHP ini karena di luarnya Blade ikut mengompilasi teks
@@ -271,14 +287,15 @@
                 </div>
             </x-docs.overview-card>
 
-            <x-docs.overview-card route="components.navbar" name="Navbar" desc="Navigasi responsif dengan search, menu, guest actions, dan account controls.">
-                <div class="overflow-hidden rounded-xl bg-surface-subtle p-4 dark:bg-gray-900" aria-hidden="true">
-                    <div class="flex h-14 items-center gap-3 rounded-lg bg-white px-4 shadow-sm dark:bg-gray-700">
-                        <img src="/images/ceplok.svg" alt="" class="size-7 shrink-0 object-contain">
-                        <div class="h-7 min-w-0 flex-1 rounded-md bg-gray-100 dark:bg-gray-600"></div>
-                        <div class="hidden h-2 w-12 rounded bg-gray-300 sm:block dark:bg-gray-500"></div>
-                        <div class="h-8 w-16 rounded-lg bg-primary-700"></div>
-                    </div>
+            <x-docs.overview-card route="components.navbar" name="Navbar" desc="Navigasi responsif dengan search, menu, guest actions, dan account controls." wide>
+                <div @if ($docsDark) data-theme="dark" @endif class="overflow-hidden rounded-xl bg-surface-subtle p-2 dark:bg-gray-900">
+                    <x-ceplok::navbar
+                        navbar-type="front-office"
+                        :brand="$navbarBrand"
+                        :items="$navbarItems"
+                        :search="$navbarSearch"
+                        :guest-actions="$navbarGuestActions"
+                    />
                 </div>
             </x-docs.overview-card>
 

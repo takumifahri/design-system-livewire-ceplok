@@ -20,7 +20,7 @@ class PlaygroundTest extends TestCase
     {
         $names = [
             'alert', 'alert-notice', 'avatar', 'avatar-livewire', 'badge', 'badge-filters', 'breadcrumb', 'button', 'card', 'container',
-            'footer', 'hero', 'pagination', 'pagination-list', 'table', 'table-demo', 'popover', 'popover-livewire', 'modal', 'modal-livewire', 'navbar', 'spinner', 'spinner-loading', 'clipboard', 'clipboard-livewire', 'toast', 'toast-saved',
+            'footer', 'hero', 'pagination', 'pagination-list', 'table', 'table-demo', 'popover', 'popover-livewire', 'modal', 'modal-livewire', 'navbar', 'navbar-livewire', 'spinner', 'spinner-loading', 'clipboard', 'clipboard-livewire', 'toast', 'toast-saved',
             'dropdown', 'dropdown-actions', 'dropdown-sort', 'drawer', 'drawer-livewire', 'sidebar', 'sidebar-livewire', 'list-view', 'list-view-livewire',
             'input-field', 'input-field-validate', 'floating-label', 'floating-label-fill', 'text-area', 'text-area-send',
             'select', 'select-region', 'search', 'search-live', 'datepicker', 'datepicker-filter', 'upload', 'upload-livewire',
@@ -98,6 +98,65 @@ class PlaygroundTest extends TestCase
         $this->assertStringNotContainsString('tone=', $this->code($dom));
     }
 
+    public function test_typography_mendahului_tampilan_di_playground(): void
+    {
+        foreach (['avatar', 'clipboard', 'dropdown', 'modal', 'navbar', 'popover'] as $name) {
+            $dom = $this->domOf(Livewire::test("playground.{$name}"));
+            $groups = $dom->querySelectorAll('div.mt-4.grid[x-data] [role="group"]');
+
+            $this->assertSame('Pilih font', $groups->item(0)?->getAttribute('aria-label'), $name);
+            $this->assertSame('Pilih tampilan', $groups->item(1)?->getAttribute('aria-label'), $name);
+        }
+
+        $spinner = $this->domOf(Livewire::test('playground.spinner'));
+        $groups = $spinner->querySelectorAll('div.mt-4.grid[x-data] [role="group"]');
+
+        $this->assertSame(1, $groups->length);
+        $this->assertSame('Pilih size', $groups->item(0)?->getAttribute('aria-label'));
+    }
+
+    public function test_modal_playground_preview_dan_snippet_selaras(): void
+    {
+        $default = Livewire::test('playground.modal');
+        $defaultDom = $this->domOf($default);
+        $defaultDialog = $this->find($defaultDom, 'dialog');
+        $defaultButtons = $this->childrenOf($defaultDialog)[2]->querySelectorAll('button');
+
+        $this->assertSame('Ketentuan Layanan', trim($this->find($defaultDialog, 'h2')->textContent));
+        $this->assertCount(1, $defaultButtons);
+        $this->assertSame('Ya, saya setuju', trim($defaultButtons[0]->textContent));
+        $this->assertStringContainsString('⟦title⟧="Ketentuan Layanan"', $default->get('usage'));
+
+        $popup = Livewire::test('playground.modal')->set('variant', 'popup');
+        $popupDialog = $this->find($this->domOf($popup), 'dialog');
+        $popupButtons = $this->childrenOf($popupDialog)[2]->querySelectorAll('button');
+
+        $this->assertCount(2, $popupButtons);
+        $this->assertSame('Tidak, Batalkan', trim($popupButtons[0]->textContent));
+        $this->assertSame('Ya, hapus konten ini', trim($popupButtons[1]->textContent));
+
+        $nested = Livewire::test('playground.modal')->set('example', 'nested');
+        $nestedDom = $this->domOf($nested);
+        $dialogs = $nestedDom->querySelectorAll('dialog');
+        $nestedCode = $nested->get('usage');
+
+        $this->assertCount(2, $dialogs);
+        $this->assertSame(
+            'if (!$event.detail.open) popupOpen = false',
+            $dialogs->item(0)->parentElement->getAttribute('x-on:open-change'),
+        );
+        $this->assertStringContainsString('popupOpen = false', $nestedCode);
+        $this->assertStringContainsString("'primary' => ['label' => 'Selesai'", $nestedCode);
+        $this->assertStringContainsString("'danger' => ['label' => 'Ya, hapus konten ini'", $nestedCode);
+        $this->assertStringContainsString('⟦x-model⟧="defaultOpen"', $nestedCode);
+        $this->assertStringContainsString('⟦aria-label⟧="Konfirmasi hapus konten"', $nestedCode);
+
+        $longCode = Livewire::test('playground.modal')->set('example', 'long')->get('usage');
+        $this->assertStringContainsString('Modal dapat memuat informasi yang perlu dibaca', $longCode);
+        $this->assertStringContainsString('Consumer tetap menentukan hasil aksi', $longCode);
+        $this->assertStringNotContainsString('Kalau proses simpannya lama', $longCode);
+    }
+
     public function test_clipboard_playground_mengikuti_kontrol(): void
     {
         $component = Livewire::test('playground.clipboard')
@@ -105,7 +164,20 @@ class PlaygroundTest extends TestCase
             ->set('platform', 'mobile')
             ->set('withPrefix', true);
 
+        $dom = $this->domOf($component);
+        $root = $this->find($dom, 'div[x-data="ceplokClipboard"]');
+        $input = $this->find($root, 'input');
+        $label = $this->find($root, 'label');
+        $prefix = $this->find($root, 'span.bg-clipboard-prefix-surface');
+        $button = $this->find($root, 'button[aria-label="Copy to clipboard"]');
         $code = $component->get('usage');
+
+        $this->assertSame('INV-2026-001', $root->getAttribute('data-value'));
+        $this->assertSame($input->getAttribute('id'), $label->getAttribute('for'));
+        $this->assertSame('Nomor referensi', trim($label->textContent));
+        $this->assertHasClasses($input, 'h-9.25 px-3 text-xs');
+        $this->assertSame('ID', trim($prefix->textContent));
+        $this->assertSame('Copy to clipboard', $button->getAttribute('aria-label'));
         $this->assertStringContainsString('variant⟧="segmented"', $code);
         $this->assertStringContainsString('platform⟧="mobile"', $code);
         $this->assertStringContainsString('prefix⟧="ID"', $code);
@@ -128,15 +200,27 @@ class PlaygroundTest extends TestCase
     {
         $component = Livewire::test('playground.popover-livewire');
 
-        $component->assertSeeText('$open = false · berubah 0×');
+        $component->assertSeeText('Popover tertutup');
         $component->call('changed', true)
             ->assertSet('open', true)
-            ->assertSet('changes', 1)
-            ->assertSeeText('$open = true · berubah 1×');
+            ->assertSeeText('Popover terbuka');
 
         $root = $this->find($this->domOf($component), 'div[x-data="ceplokPopover"]');
         $this->assertSame('open', $root->getAttribute('wire:model.live'));
         $this->assertSame('changed($event.detail.open)', $root->getAttribute('wire:open-change'));
+        $this->assertSame('polite', $this->find($this->domOf($component), 'p[aria-live]')->getAttribute('aria-live'));
+    }
+
+    public function test_navbar_livewire_meneruskan_aksi_destination_ke_consumer(): void
+    {
+        $component = Livewire::test('playground.navbar-livewire')
+            ->assertSet('pilihan', 'Belum ada')
+            ->call('pilih', 'Layanan')
+            ->assertSet('pilihan', 'Layanan');
+
+        $dom = $this->domOf($component);
+        $this->assertSame("pilih('Layanan')", $this->find($dom, 'a[href="#layanan"]')->getAttribute('wire:click'));
+        $this->assertStringContainsString('Item terakhir dipilih: Layanan', preg_replace('/\s+/', ' ', $this->find($dom, 'p[role="status"]')->textContent));
     }
 
     public function test_avatar_playground_nama_kosong_tetap_valid_dan_kode_mewakili_preview(): void
@@ -145,7 +229,7 @@ class PlaygroundTest extends TestCase
             ->set('content', 'auto')
             ->set('name', '   ');
 
-        $component->assertSeeText('Nama kosong memakai initials UI agar fallback tetap valid.');
+        $component->assertSeeText('Nama kosong memakai inisial UI agar fallback tetap valid.');
         $code = $component->get('usage');
         $this->assertStringContainsString('initials⟧="UI"', $code);
         $this->assertStringContainsString('alt⟧=""', $code);
@@ -161,7 +245,7 @@ class PlaygroundTest extends TestCase
     public function test_avatar_profile_fallback_hanya_aktif_pada_mode_profile(): void
     {
         $component = Livewire::test('playground.avatar');
-        $buttons = fn () => $this->domOf($component)->querySelectorAll('[aria-label="Pilih ilustrasi profile"] button');
+        $buttons = fn () => $this->domOf($component)->querySelectorAll('[aria-label="Pilih ilustrasi profil"] button');
 
         $this->assertTrue($buttons()->item(0)->hasAttribute('disabled'));
         $this->assertTrue($buttons()->item(1)->hasAttribute('disabled'));

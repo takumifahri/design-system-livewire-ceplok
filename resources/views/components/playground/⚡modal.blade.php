@@ -58,16 +58,6 @@ new class extends Component
             'Hindari menetapkan tinggi tetap hanya demi menyamai satu contoh desain; panjang isi dan ukuran layar selalu berubah.',
             'Pada layar sempit, lebar Modal menyesuaikan ruang yang ada sambil menyisakan jarak di kedua sisinya.',
             'Consumer tetap menentukan hasil aksi, validasi, status memuat, dan kapan proses dinyatakan selesai.',
-            'Kalau proses simpannya lama, tampilkan statusnya pada tombol aksi tanpa mengubah tanggung jawab Modal.',
-            'Pesan error dari server tetap bagian dari konten atau form yang Anda susun sendiri di dalam Modal.',
-            'Konten yang terstruktur sebaiknya menjaga urutan baca yang jelas supaya tetap terbaca saat digulir.',
-            'Pakai label yang spesifik pada tombol aksi supaya pengguna paham akibatnya sebelum menekan.',
-            'Untuk tindakan yang merusak data, sediakan pilihan batal dan jangan arahkan fokus awal ke tombol perusaknya.',
-            'Gambar boleh diletakkan bersama teks selama sumber, teks alternatif, dan perilaku responsifnya Anda tentukan.',
-            'Tabel atau daftar panjang tetap bisa dipakai, tapi Anda yang memastikan isinya ikut responsif.',
-            'Tombol di footer menjalankan aksi milik consumer dan tidak menutup Modal secara otomatis.',
-            'Secara bawaan, klik latar dan tombol Escape menutup Modal melalui state internalnya.',
-            'Contoh ini sengaja tidak menetapkan tinggi tetap — gulirannya muncul sendiri dari panjang isi dan ukuran layar.',
         ];
     }
 
@@ -89,32 +79,49 @@ new class extends Component
     #[Computed]
     public function usage(): string
     {
-        $themeProp = $this->dark ? '    dark-mode' : null;
+        $themeProp = $this->dark ? '    ⟦dark-mode⟧' : null;
+        $triggerThemeProp = $this->dark ? ' ⟦dark-mode⟧' : '';
         $dismissal = array_values(array_filter([
             $this->closeOnBackdrop ? null : '    :⟦close-on-backdrop⟧="false"',
             $this->closeOnEscape ? null : '    :⟦close-on-escape⟧="false"',
             $this->showCloseButton ? null : '    :⟦show-close-button⟧="false"',
         ]));
+        $nestedDismissal = array_map(fn (string $line) => '    '.$line, $dismissal);
+        $defaultAction = "        :⟦actions⟧=\"['primary' => ['label' => 'Selesai', 'attributes' => ['x-on:click' => 'close()']]]\"";
+        $popupActions = [
+            '        :⟦actions⟧="[',
+            "            'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],",
+            "            'danger' => ['label' => 'Ya, hapus konten ini', 'attributes' => ['x-on:click' => 'close()']],",
+            '        ]"',
+        ];
 
         if ($this->example === 'nested') {
             return implode("\n", array_filter([
                 '<div x-data="{ defaultOpen: false, popupOpen: false }">',
-                '    <x-ceplok::button x-on:click="defaultOpen = true">Buka Modal Bertingkat</x-ceplok::button>',
+                '    <x-ceplok::button'.$triggerThemeProp.' theme="primary" x-on:click="defaultOpen = true">Buka Modal Bertingkat</x-ceplok::button>',
                 '',
                 '    <x-ceplok::modal',
-                $themeProp ? '    dark-mode' : null,
-                '        x-model="defaultOpen"',
+                $themeProp ? '        ⟦dark-mode⟧' : null,
+                '        ⟦x-model⟧="defaultOpen"',
+                '        ⟦x-on:open-change⟧="if (!$event.detail.open) popupOpen = false"',
+                ...$nestedDismissal,
                 ...($this->size === ModalSize::M ? ['        size="m"'] : []),
                 '        title="Kelola konten"',
+                $defaultAction,
                 '    >',
-                '        <x-ceplok::button size="xs" x-on:click="popupOpen = true">Hapus konten</x-ceplok::button>',
+                '        <div class="space-y-4">',
+                '            <p>Buka konfirmasi untuk menghapus konten tanpa menutup Modal ini.</p>',
+                '            <x-ceplok::button size="xs" x-on:click="popupOpen = true">Hapus konten</x-ceplok::button>',
+                '        </div>',
                 '    </x-ceplok::modal>',
                 '',
                 '    <x-ceplok::modal',
-                $themeProp ? '    dark-mode' : null,
-                '        x-model="popupOpen"',
-                '        variant="popup"',
-                '        aria-label="Konfirmasi hapus konten"',
+                $themeProp ? '        ⟦dark-mode⟧' : null,
+                '        ⟦x-model⟧="popupOpen"',
+                ...$nestedDismissal,
+                '        ⟦variant⟧="popup"',
+                '        ⟦aria-label⟧="Konfirmasi hapus konten"',
+                ...$popupActions,
                 '    >',
                 '        <p>Apakah anda yakin ingin menghapus konten ini?</p>',
                 '    </x-ceplok::modal>',
@@ -129,14 +136,14 @@ new class extends Component
                 '    ⟦variant⟧="popup"',
                 '    ⟦aria-label⟧="Konfirmasi hapus konten"',
                 ...$dismissal,
-                '    :actions="[',
+                '    :⟦actions⟧="[',
                 "        'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],",
                 "        'danger' => ['label' => 'Ya, hapus konten ini', 'attributes' => ['x-on:click' => 'close()']],",
                 '    ]"',
                 '>',
-                '    <x-slot:trigger>Buka Modal</x-slot:trigger>',
+                '    <x-slot:trigger'.$triggerThemeProp.' theme="primary">Buka Modal</x-slot:trigger>',
                 '',
-                '    <p class="mx-auto max-w-xs text-center text-body font-medium text-content-muted">',
+                '    <p class="mx-auto max-w-xs text-center text-body font-medium text-content-subtle">',
                 '        Apakah anda yakin ingin menghapus konten ini?',
                 '    </p>',
                 '</x-ceplok::modal>',
@@ -156,7 +163,11 @@ new class extends Component
                 '        <p>…</p>',
                 '    </div>',
             ],
-            'long' => ['    {{-- Konten panjang; body Modal akan menggulir secara otomatis. --}}'],
+            'long' => [
+                '    <div class="space-y-5">',
+                ...array_map(fn (string $paragraph) => '        <p>'.$paragraph.'</p>', self::longContent()),
+                '    </div>',
+            ],
             default => ['    <div class="space-y-4">', '        <p>…</p>', '        <p>…</p>', '    </div>'],
         };
 
@@ -165,10 +176,10 @@ new class extends Component
             $themeProp,
             ...$dismissal,
             ...($this->size === ModalSize::M ? ['    ⟦size⟧="m"'] : []),
-            '    title="'.($long ? 'Ketentuan Layanan' : 'Terms of Service').'"',
-            "    :actions=\"['primary' => ['label' => '".($long ? 'Saya mengerti' : 'Ya, saya setuju')."', 'attributes' => ['x-on:click' => 'close()']]]\"",
+            '    ⟦title⟧="Ketentuan Layanan"',
+            "    :⟦actions⟧=\"['primary' => ['label' => '".($long ? 'Saya mengerti' : 'Ya, saya setuju')."', 'attributes' => ['x-on:click' => 'close()']]]\"",
             '>',
-            '    <x-slot:trigger>Buka Modal</x-slot:trigger>',
+            '    <x-slot:trigger'.$triggerThemeProp.' theme="primary">Buka Modal</x-slot:trigger>',
             '',
             ...$body,
             '</x-ceplok::modal>',
@@ -191,23 +202,34 @@ new class extends Component
         </x-docs.lead>
 
         <x-docs.stage max-width="max-w-[420px]" :dark="$dark">
-            <div data-theme="{{ $dark ? 'dark' : 'light' }}" class="flex min-h-40 items-center justify-center rounded-lg bg-surface">
+            <div class="flex min-h-40 items-center justify-center">
                 @if ($isNested)
                     <div x-data="{ defaultOpen: false, popupOpen: false }">
-                        <x-ceplok::button :tone="$dark ? 'dark' : 'light'" x-on:click="defaultOpen = true">Buka Modal Bertingkat</x-ceplok::button>
+                        <x-ceplok::button theme="primary" :dark-mode="$dark" x-on:click="defaultOpen = true">Buka Modal Bertingkat</x-ceplok::button>
                         <x-ceplok::modal
+                            :wire:key="$this->modalKey.'-default'"
                             x-model="defaultOpen"
+                            x-on:open-change="if (!$event.detail.open) popupOpen = false"
                             :dark-mode="$dark"
                             :size="$size"
+                            :close-on-backdrop="$closeOnBackdrop"
+                            :close-on-escape="$closeOnEscape"
+                            :show-close-button="$showCloseButton"
                             title="Kelola konten"
                             :actions="['primary' => ['label' => 'Selesai', 'attributes' => ['x-on:click' => 'close()']]]"
                         >
-                            <p class="mb-4">Buka konfirmasi tanpa menutup Modal ini.</p>
-                            <x-ceplok::button size="xs" x-on:click="popupOpen = true">Hapus konten</x-ceplok::button>
+                            <div class="space-y-4">
+                                <p>Buka konfirmasi untuk menghapus konten tanpa menutup Modal ini.</p>
+                                <x-ceplok::button size="xs" x-on:click="popupOpen = true">Hapus konten</x-ceplok::button>
+                            </div>
                         </x-ceplok::modal>
                         <x-ceplok::modal
+                            :wire:key="$this->modalKey.'-popup'"
                             x-model="popupOpen"
                             :dark-mode="$dark"
+                            :close-on-backdrop="$closeOnBackdrop"
+                            :close-on-escape="$closeOnEscape"
+                            :show-close-button="$showCloseButton"
                             variant="popup"
                             aria-label="Konfirmasi hapus konten"
                             :actions="[
@@ -226,19 +248,19 @@ new class extends Component
                         :close-on-backdrop="$closeOnBackdrop"
                         :close-on-escape="$closeOnEscape"
                         :show-close-button="$showCloseButton"
-                        :actions="['primary' => ['label' => $long ? 'Saya mengerti' : 'Ya, saya setuju', 'attributes' => ['x-on:click' => 'close()']]]"
                     />
                 @else
                     <x-ceplok::modal
                         :dark-mode="$dark"
                         :wire:key="$this->modalKey"
                         :size="$size"
-                        :title="$long ? 'Ketentuan Layanan' : 'Terms of Service'"
+                        title="Ketentuan Layanan"
                         :close-on-backdrop="$closeOnBackdrop"
                         :close-on-escape="$closeOnEscape"
                         :show-close-button="$showCloseButton"
+                        :actions="['primary' => ['label' => $long ? 'Saya mengerti' : 'Ya, saya setuju', 'attributes' => ['x-on:click' => 'close()']]]"
                     >
-                        <x-slot:trigger :tone="$dark ? 'dark' : 'light'">Buka Modal</x-slot:trigger>
+                        <x-slot:trigger theme="primary" :dark-mode="$dark">Buka Modal</x-slot:trigger>
 
                         @if ($example === 'image')
                             <img src="/images/ceplok.svg" alt="Ilustrasi motif Ceplok" class="aspect-[600/437] w-full rounded-lg object-cover">
@@ -267,30 +289,30 @@ new class extends Component
         </x-docs.stage>
 
         <x-docs.controls>
-            <x-docs.control label="Mode">
-                <x-docs.segmented label="Pilih mode warna Modal" model="dark" :value="$dark" :options="[
+            <x-docs.control label="Tampilan">
+                <x-docs.segmented label="Pilih tampilan" model="dark" :value="$dark" :options="[
                     ['value' => false, 'label' => 'Light'],
                     ['value' => true, 'label' => 'Dark'],
                 ]" />
             </x-docs.control>
             <x-docs.control label="Variant">
-                <x-docs.segmented label="Pilih variant Modal" model="variant" :value="$variant" :disabled="$isNested" :options="[
+                <x-docs.segmented label="Pilih variant" model="variant" :value="$variant" :disabled="$isNested" :options="[
                     ['value' => 'default', 'label' => 'Default'],
                     ['value' => 'popup', 'label' => 'Popup'],
                 ]" />
             </x-docs.control>
             <x-docs.control label="Size">
-                <x-docs.segmented label="Pilih ukuran Modal" model="size" :value="$size" :disabled="$isPopup" :options="[
+                <x-docs.segmented label="Pilih size" model="size" :value="$size" :disabled="$isPopup" :options="[
                     ['value' => 's', 'label' => 'S'],
                     ['value' => 'm', 'label' => 'M'],
                 ]" />
             </x-docs.control>
             <x-docs.control label="Contoh">
-                <x-docs.segmented label="Pilih contoh susunan Modal" model="example" :value="$example" :disabled="$isPopup" wrap item-class="basis-1/2 justify-center px-2.5" :options="[
+                <x-docs.segmented label="Pilih contoh" model="example" :value="$example" :disabled="$isPopup" wrap item-class="basis-1/2 justify-center px-2.5" :options="[
                     ['value' => 'basic', 'label' => 'Dasar'],
                     ['value' => 'image', 'label' => 'Dengan Gambar'],
                     ['value' => 'long', 'label' => 'Konten Panjang'],
-                    ['value' => 'nested', 'label' => 'Nested Modal'],
+                    ['value' => 'nested', 'label' => 'Modal Bertingkat'],
                 ]" />
             </x-docs.control>
             <x-docs.control label="Cara Menutup">
@@ -305,35 +327,27 @@ new class extends Component
             </x-docs.control>
         </x-docs.controls>
 
-        <p class="mt-4 max-w-2xl text-body-sm text-gray-500">
-            Variant menentukan struktur Modal. Contoh hanya mengubah komposisi konten pada Default,
-            sedangkan Size mengatur lebar maksimum Default Modal.
-        </p>
-        @if ($isPopup)
-            <p class="mt-2 max-w-2xl text-body-sm text-gray-500">
-                Popup digunakan untuk konfirmasi ringkas. Gunakan <span class="text-primary-500">aria-label</span> atau
-                <span class="text-primary-500">aria-labelledby</span> sebagai nama aksesibel, susun icon dan pesan di slot bawaan,
-                lalu tempatkan tombol di slot footer. Contoh dan Size hanya tersedia untuk Default Modal.
-            </p>
-        @elseif ($isNested)
+        @if ($isNested)
             <p class="mt-2 max-w-2xl text-body-sm text-gray-500 dark:text-gray-400">
-                Nested Modal memakai state terpisah untuk dialog Default dan Popup. Dialog yang dibuka
-                terakhir berada di top layer dan penutupannya tidak menutup dialog pertama.
+                Modal Bertingkat selalu memakai alur Default ke Popup. Variant dikunci pada Default; Size dan
+                Cara Menutup diterapkan pada kedua dialog.
             </p>
-        @elseif ($example === 'image')
-            <p class="mt-2 max-w-2xl text-body-sm text-gray-500">
-                Gambar disusun sebagai bagian dari slot bawaan; Modal tidak memiliki prop khusus untuk gambar.
-            </p>
-        @elseif ($long)
-            <p class="mt-2 max-w-2xl text-body-sm text-gray-500">
-                Konten panjang menggunakan gulir body Modal secara otomatis tanpa prop khusus.
+        @elseif ($isPopup)
+            <p class="mt-2 max-w-2xl text-body-sm text-gray-500 dark:text-gray-400">
+                Popup digunakan untuk konfirmasi ringkas. Gunakan
+                <span class="text-primary-500 dark:text-primary-400">aria-label</span> atau
+                <span class="text-primary-500 dark:text-primary-400">aria-labelledby</span> sebagai nama aksesibel,
+                susun pesan di slot isi, atur ikon melalui prop
+                <span class="text-primary-500 dark:text-primary-400">icon</span>, lalu tentukan tombol melalui
+                <span class="text-primary-500 dark:text-primary-400">actions</span>. Contoh dan Size hanya tersedia
+                untuk Default Modal.
             </p>
         @endif
     </x-docs.section>
 
     <x-docs.section id="penggunaan" title="Penggunaan">
         <x-docs.lead>
-            Kode mengikuti pilihan di Playground. Prop yang nilainya masih bawaan sengaja tidak ditulis.
+            Blok ini mengikuti kontrol di Playground. Prop yang nilainya masih bawaan sengaja tidak ditulis.
         </x-docs.lead>
         <x-docs.code :code="$this->usage" flush />
     </x-docs.section>

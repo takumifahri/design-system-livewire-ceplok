@@ -46,6 +46,33 @@ class DropdownTest extends TestCase
         $this->assertHasClasses($this->find($dom, '[popover]'), 'm-0 overflow-y-auto overscroll-contain');
     }
 
+    public function test_atribut_internal_pemicu_tidak_dapat_ditimpa_consumer(): void
+    {
+        $dom = $this->dom(<<<'BLADE'
+            <x-ceplok::dropdown content-label="Urutan" :items="[['label' => 'Terbaru', 'selected' => true]]">
+                <x-slot:trigger
+                    raw
+                    type="submit"
+                    popovertarget="panel-lain"
+                    popovertargetaction="hide"
+                    aria-expanded="true"
+                    aria-haspopup="dialog"
+                    aria-controls="kontrol-lain"
+                >Urutkan</x-slot:trigger>
+            </x-ceplok::dropdown>
+            BLADE);
+        $trigger = $this->find($dom, 'body > div > button');
+        $panel = $this->find($dom, '[popover]');
+
+        // Type eksplisit tetap milik consumer; atribut kontrak Dropdown selalu milik komponen.
+        $this->assertSame('submit', $trigger->getAttribute('type'));
+        $this->assertSame($panel->getAttribute('id'), $trigger->getAttribute('popovertarget'));
+        $this->assertSame('toggle', $trigger->getAttribute('popovertargetaction'));
+        $this->assertSame('false', $trigger->getAttribute('aria-expanded'));
+        $this->assertSame('listbox', $trigger->getAttribute('aria-haspopup'));
+        $this->assertSame($panel->getAttribute('id'), $trigger->getAttribute('aria-controls'));
+    }
+
     public function test_kelompok_dengan_judul_pemisah_ikon_dan_keterangan(): void
     {
         $dom = $this->dom(<<<'BLADE'
@@ -88,6 +115,49 @@ class DropdownTest extends TestCase
         $this->assertFalse($second->hasAttribute('x-on:click'));
     }
 
+    public function test_sumber_isi_harus_tepat_satu(): void
+    {
+        $this->assertPropError(
+            '<x-ceplok::dropdown><x-slot:trigger raw>Buka</x-slot:trigger></x-ceplok::dropdown>',
+            'memerlukan tepat satu sumber isi',
+        );
+        $this->assertPropError(
+            '<x-ceplok::dropdown :items="[[\'label\' => \'A\']]" :groups="[]"><x-slot:trigger raw>Buka</x-slot:trigger></x-ceplok::dropdown>',
+            'memerlukan tepat satu sumber isi',
+        );
+        $this->assertPropError(
+            '<x-ceplok::dropdown :items="[[\'label\' => \'A\']]"><x-slot:trigger raw>Buka</x-slot:trigger>Isi kustom</x-ceplok::dropdown>',
+            'memerlukan tepat satu sumber isi',
+        );
+
+        $panel = $this->find($this->dom('<x-ceplok::dropdown :items="[]"><x-slot:trigger raw>Buka</x-slot:trigger></x-ceplok::dropdown>'), '[popover]');
+        $this->assertHasClasses($panel, 'py-1');
+    }
+
+    public function test_selection_memerlukan_nama_aksesibel(): void
+    {
+        $this->assertPropError(
+            '<x-ceplok::dropdown :items="[[\'label\' => \'Terbaru\', \'selected\' => true]]"><x-slot:trigger raw>Urutkan</x-slot:trigger></x-ceplok::dropdown>',
+            'memerlukan `content-label` yang tidak kosong',
+        );
+        $this->assertPropError(
+            '<x-ceplok::dropdown content-label=" " :items="[[\'label\' => \'Terbaru\', \'selected\' => true]]"><x-slot:trigger raw>Urutkan</x-slot:trigger></x-ceplok::dropdown>',
+            'memerlukan `content-label` yang tidak kosong',
+        );
+    }
+
+    public function test_trigger_tidak_boleh_dirender_sebagai_anchor(): void
+    {
+        $this->assertPropError(
+            '<x-ceplok::dropdown :items="[[\'label\' => \'A\']]"><x-slot:trigger href="/tujuan">Buka</x-slot:trigger></x-ceplok::dropdown>',
+            'harus menghasilkan native <button>',
+        );
+        $this->assertPropError(
+            '<x-ceplok::dropdown :items="[[\'label\' => \'A\']]"><x-slot:trigger as="anchor">Buka</x-slot:trigger></x-ceplok::dropdown>',
+            'harus menghasilkan native <button>',
+        );
+    }
+
     public function test_isi_bebas_tanpa_items(): void
     {
         $panel = $this->find($this->dom('<x-ceplok::dropdown content-label="Pengaturan tampilan" content-class="p-4"><x-slot:trigger raw>Buka</x-slot:trigger><p id="isi">Bebas</p></x-ceplok::dropdown>'), '[popover]');
@@ -102,7 +172,7 @@ class DropdownTest extends TestCase
     public function test_aksi_dan_pilihan_tidak_boleh_dicampur(): void
     {
         $this->assertPropError(
-            "<x-ceplok::dropdown :items=\"[['label' => 'A', 'selected' => true], ['label' => 'B']]\"><x-slot:trigger raw>X</x-slot:trigger></x-ceplok::dropdown>",
+            "<x-ceplok::dropdown content-label=\"Pilihan\" :items=\"[['label' => 'A', 'selected' => true], ['label' => 'B']]\"><x-slot:trigger raw>X</x-slot:trigger></x-ceplok::dropdown>",
             'tidak bisa mencampur baris aksi dan baris pilihan',
         );
         $this->assertPropError(

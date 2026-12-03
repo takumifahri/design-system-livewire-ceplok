@@ -33,6 +33,7 @@ class PopoverTest extends TestCase
         $this->assertSame($panel->getAttribute('id').'-trigger', $trigger->getAttribute('id'));
         $this->assertSame('lain '.$panel->getAttribute('id'), $trigger->getAttribute('aria-controls'));
         $this->assertSame('false', $trigger->getAttribute('aria-expanded'));
+        $this->assertSame('button', $trigger->getAttribute('type'));
         $this->assertSame('Info', $trigger->getAttribute('aria-label'));
         $this->assertSame('toggle($event)', $trigger->getAttribute('x-on:click'));
         $this->assertSame('size-9', $trigger->getAttribute('class'));
@@ -60,7 +61,9 @@ class PopoverTest extends TestCase
 
         $this->assertSame('true', $root->getAttribute('data-open'));
         $this->assertSame('dark', $panel->getAttribute('data-theme'));
-        $this->assertSame('true', $this->find($dom, 'body > div > button')->getAttribute('aria-expanded'));
+        $trigger = $this->find($dom, 'body > div > button');
+        $this->assertSame('true', $trigger->getAttribute('aria-expanded'));
+        $this->assertSame('button', $trigger->getAttribute('type'));
         $this->assertHasClasses($arrow, 'top-[-8px]');
         // Panah bawah menyentuh header, jadi warnanya ikut header gelap.
         $this->assertHasClasses($this->find($arrow, 'span'), 'border-popover-border bg-popover-header-surface');
@@ -129,13 +132,14 @@ class PopoverTest extends TestCase
     {
         $dom = $this->dom(<<<'BLADE'
             <x-ceplok::popover title="P">
-                <x-slot:trigger raw x-on:click="audit()" aria-expanded="consumer">Buka</x-slot:trigger>
+                <x-slot:trigger raw type="submit" x-on:click="audit()" aria-expanded="consumer">Buka</x-slot:trigger>
                 Isi
             </x-ceplok::popover>
             BLADE);
         $trigger = $this->find($dom, 'button');
 
         $this->assertSame('audit(); if (!$event.defaultPrevented) toggle($event)', $trigger->getAttribute('x-on:click'));
+        $this->assertSame('submit', $trigger->getAttribute('type'));
         $this->assertSame('false', $trigger->getAttribute('aria-expanded'));
         $this->assertSame("open ? 'true' : 'false'", $trigger->getAttribute('x-bind:aria-expanded'));
     }
@@ -144,5 +148,7 @@ class PopoverTest extends TestCase
     {
         $this->assertPropError('<x-ceplok::popover title="P" side="tengah"><x-slot:trigger>Buka</x-slot:trigger>Isi</x-ceplok::popover>', 'Prop `side` pada <x-ceplok::popover>');
         $this->assertPropError('<x-ceplok::popover title="P"><x-slot:trigger href="/tujuan">Buka</x-slot:trigger>Isi</x-ceplok::popover>', 'harus dirender sebagai <button>');
+        $this->assertPropError('<x-ceplok::popover title="P"><x-slot:trigger raw href="/tujuan">Buka</x-slot:trigger>Isi</x-ceplok::popover>', 'harus dirender sebagai <button>');
+        $this->assertPropError('<x-ceplok::popover title="P"><x-slot:trigger raw as="anchor">Buka</x-slot:trigger>Isi</x-ceplok::popover>', 'harus dirender sebagai <button>');
     }
 }

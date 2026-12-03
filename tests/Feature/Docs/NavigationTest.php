@@ -51,6 +51,20 @@ class NavigationTest extends TestCase
         }
     }
 
+    public function test_urutan_sidebar_components_mengikuti_docs_react(): void
+    {
+        $this->assertSame(
+            [
+                'Overview', 'Container', 'Button', 'Clipboard', 'Badge', 'Avatar',
+                'Spinner', 'Popover', 'Dropdown', 'Modal', 'Drawer', 'Alert',
+                'Toast', 'Card', 'Navbar', 'Hero', 'Footer', 'Breadcrumb',
+                'Pagination', 'Sidebar', 'List View', 'Table', 'Table of Contents',
+                'Timeline View',
+            ],
+            array_column(Navigation::sidebars()['components']['items'], 'label'),
+        );
+    }
+
     public function test_pencarian_memuat_seluruh_halaman_tanpa_duplikat(): void
     {
         $pages = Navigation::pages();

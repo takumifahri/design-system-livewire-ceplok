@@ -166,13 +166,39 @@ class FormPlaygroundTest extends TestCase
 
         $this->assertNotNull($selection->querySelector('#playground [popover][role="listbox"]'));
         $this->assertSame('Waktu', trim($this->find($selection, '#playground [role="group"] p')->textContent));
-        $this->assertTrue($this->find($selection, '[aria-label="Pilih contoh Dropdown"] button')->hasAttribute('disabled'));
+        $this->assertTrue($this->find($selection, '[aria-label="Pilih contoh"] button')->hasAttribute('disabled'));
         $this->assertStringContainsString("'separator' => true", $this->code($selection));
 
         $radio = $this->domOf(Livewire::test('playground.dropdown')->set('example', 'radio')->set('dark', true));
 
         $this->assertCount(3, $radio->querySelectorAll('#playground [popover] input[type="radio"]'));
         $this->assertStringContainsString('@php($dark = true)', $this->code($radio));
+    }
+
+    public function test_dropdown_navigation_preview_dan_snippet_selaras(): void
+    {
+        $component = Livewire::test('playground.dropdown')
+            ->set('mode', 'navigation')
+            ->set('dark', true)
+            ->set('disabled', true);
+        $dom = $this->domOf($component);
+        $items = iterator_to_array($dom->querySelectorAll('#playground [popover] [data-baris]'), false);
+        $labels = array_map(fn ($item) => trim($item->textContent), $items);
+        $usage = $component->get('usage');
+
+        $this->assertSame(['Dropdown', 'Button', 'Select', 'Paket Composer', 'Modal'], $labels);
+        $this->assertSame(route('components.dropdown'), $items[0]->getAttribute('href'));
+        $this->assertSame(route('components.button'), $items[1]->getAttribute('href'));
+        $this->assertSame(route('form.select'), $items[2]->getAttribute('href'));
+        $this->assertSame('noopener noreferrer', $items[3]->getAttribute('rel'));
+        $this->assertTrue($items[4]->hasAttribute('disabled'));
+        $this->assertStringContainsString(':⟦items⟧=', $usage);
+        $this->assertStringContainsString('⟦href⟧', $usage);
+        $this->assertStringContainsString('⟦current⟧', $usage);
+        $this->assertStringContainsString('⟦target⟧', $usage);
+        $this->assertStringContainsString('⟦rel⟧', $usage);
+        $this->assertStringContainsString('⟦dark-mode⟧', $usage);
+        $this->assertStringContainsString('⟦right-icon⟧', $usage);
     }
 
     public function test_dropdown_selection_dan_aksi_livewire(): void

@@ -26,6 +26,7 @@
 
 <x-docs.layout title="Card">
     <x-docs.page
+        eyebrow="Components · Card"
         title="Card"
         description="Wadah ringkas untuk menampilkan satu unit informasi: gambar, judul, deskripsi, dan aksi. Setiap bagian bersifat opsional, sehingga seluruh varian pada desain terbentuk dari komponen yang sama."
         :toc="[

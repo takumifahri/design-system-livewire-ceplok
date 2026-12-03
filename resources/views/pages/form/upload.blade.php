@@ -31,7 +31,7 @@
 
 <x-docs.layout title="Upload Form">
     <x-docs.page
-        eyebrow="Form"
+        eyebrow="Form · Upload Form"
         title="Upload Form"
         description="Pemilih berkas dalam dua bentuk: satu baris tombol dengan nama berkas di sampingnya, atau area seret-lepas yang mengambil ruang lebih besar. Keduanya membungkus input berkas bawaan, jadi dialog, penyaringan accept, dan pengiriman formulir bekerja apa adanya."
         :toc="[

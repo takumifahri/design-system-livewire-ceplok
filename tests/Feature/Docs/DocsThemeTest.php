@@ -109,7 +109,7 @@ class DocsThemeTest extends TestCase
             ['components.dropdown', '[data-theme="dark"]', false],
             ['components.list-view', '[data-theme="dark"]', true],
             ['components.pagination', '.border-gray-600.bg-gray-700', true],
-            ['components.popover', '[data-theme="dark"]', false],
+            ['components.popover', '[data-theme="dark"]', true],
             ['components.sidebar', '[data-theme="dark"]', true],
             ['components.table-of-contents', '[data-theme="dark"]', true],
         ];
@@ -288,10 +288,9 @@ class DocsThemeTest extends TestCase
         $this->assertSame('collapsed', $ringkas->parentElement->getAttribute('x-show'));
         $this->assertSame('display: none;', $ringkas->parentElement->getAttribute('style'));
 
-        // Sidebar di Drawer layar sempit juga membawa pilihan tema (beda dari docs React),
-        // supaya tema tetap bisa diganti di lebar 576px–lg. Sidebar ini tidak pernah
-        // diringkas, jadi tanpa tombol berikon.
-        $this->assertSame('portalTema(true)', $this->find($sidebarSeluler, '[role="group"][aria-label="Pilih tema"]')->getAttribute('x-data'));
+        // Sidebar mobile dirender Navbar dan mengikuti kontrak React: pilihan tema
+        // tetap dimiliki Sidebar desktop, bukan disisipkan ke panel mobile.
+        $this->assertNull($sidebarSeluler->querySelector('[role="group"][aria-label="Pilih tema"]'));
         $this->assertNull($sidebarSeluler->querySelector('button[aria-label="Mode gelap"]'));
     }
 

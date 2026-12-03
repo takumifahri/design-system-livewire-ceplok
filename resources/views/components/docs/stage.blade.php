@@ -13,7 +13,7 @@
     docs keduanya tidak mengubah apa pun. Sengaja tidak bergantung pada mode
     docs, karena request pembaruan Livewire tidak membawa rute halamannya.
 
-    Isinya memakai font pratinjau dari kontrol "Font" (lihat
+    Isinya memakai font pratinjau dari kontrol "Typography" (lihat
     x-docs.controls), yang disimpan di Alpine store `preview`: pilihannya murni
     tampilan, jadi tidak memicu request dan bertahan saat Livewire merender
     ulang Playground.

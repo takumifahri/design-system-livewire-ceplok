@@ -50,6 +50,7 @@
 
 <x-docs.layout title="Hero">
     <x-docs.page
+        eyebrow="Components · Hero"
         title="Hero"
         description="Blok pembuka halaman: judul, sub heading, deskripsi, satu tombol, dan gambar pendamping. Susunannya mengikuti lebar hero itu sendiri, bukan lebar layar."
         :toc="[

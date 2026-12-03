@@ -55,6 +55,7 @@
 
 <x-docs.layout title="Container">
     <x-docs.page
+        eyebrow="Components · Container"
         title="Container"
         description="Pembungkus paling luar untuk isi halaman. Tugasnya satu: menjaga konten berhenti di lebar yang sama di mana pun ia dipakai — 380px saat ruangnya sempit dan 1126px saat lapang — lalu memusatkannya. Tingginya selalu mengikuti konten."
         :toc="[

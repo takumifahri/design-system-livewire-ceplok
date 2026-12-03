@@ -27,7 +27,7 @@
 
 <x-docs.layout title="Toggle Button">
     <x-docs.page
-        eyebrow="Form"
+        eyebrow="Form · Toggle Button"
         title="Toggle Button"
         :description="$description"
         :toc="[

@@ -46,6 +46,29 @@ class ClipboardTest extends TestCase
         $this->assertTrue($input->hasAttribute('disabled'));
         $this->assertTrue($button->hasAttribute('disabled'));
         $this->assertHasClasses($input, 'h-9.75 px-2.5 text-xs');
+        $this->assertHasClasses($button, 'bg-primary-700 enabled:hover:bg-primary-800 in-data-[theme=dark]:bg-primary-800 in-data-[theme=dark]:enabled:hover:bg-primary-700');
+    }
+
+    public function test_tombol_aksi_mengikuti_tema_gelap_ambient(): void
+    {
+        $root = $this->find($this->dom('<div data-theme="dark"><x-ceplok::clipboard value="ABC" aria-label="Kode" variant="segmented" /></div>'), 'div[data-theme="dark"] > div');
+        $button = $this->find($root, 'button');
+
+        $this->assertHasClasses($button, 'bg-primary-700 enabled:hover:bg-primary-800 in-data-[theme=dark]:bg-primary-800 in-data-[theme=dark]:enabled:hover:bg-primary-700');
+    }
+
+    public function test_segmented_mobile_memiliki_tinggi_total_39px(): void
+    {
+        $root = $this->find($this->dom('<x-ceplok::clipboard value="ABC" aria-label="Kode" variant="segmented" platform="mobile" />'), 'div');
+        $input = $this->find($root, 'input');
+        $actionWrapper = $this->find($root, 'div.relative.-me-px');
+        $button = $this->find($actionWrapper, 'button');
+
+        $this->assertHasClasses($input, 'h-9.25 px-3 text-xs');
+        $this->assertHasClasses($actionWrapper, 'h-9.25');
+        $this->assertHasClasses($button, 'h-9.75 w-10.5');
+        $this->assertLacksClasses($input, 'h-10');
+        $this->assertLacksClasses($button, 'h-10.5');
     }
 
     public function test_event_listener_dan_class_dipasang_di_pembungkus(): void

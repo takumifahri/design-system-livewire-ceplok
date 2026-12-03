@@ -68,35 +68,31 @@ class PortalDashboardTest extends TestCase
             $sidebar->getAttribute('x-on:collapse'),
         );
 
-        // Drawer layar sempit hanya menjadi shell off-canvas; isinya tetap komponen Sidebar.
-        $drawer = $this->find($dom, 'dialog#portal-menu');
-        $this->assertSame('Menu Portal Dashboard', $drawer->getAttribute('aria-label'));
+        // Navbar back-office merender Sidebar aplikasi yang sama di dialog mobile.
+        $drawer = $this->find($dom, 'dialog[aria-label="Navigasi utama"]');
         $sidebarSeluler = $this->find($drawer, 'aside[x-data="ceplokSidebar"]');
-        // Tombol "<" hanya menutup Drawer; Sidebar-nya tidak ikut ringkas saat dibuka lagi.
-        $this->assertSame('collapsed = false; $wire.menuSeluler = false', $sidebarSeluler->getAttribute('x-on:collapse'));
-        // Pilihan tema tetap ada di Sidebar layar sempit.
-        $this->assertNotNull($sidebarSeluler->querySelector('[aria-label="Pilih tema"]'));
 
         foreach ([$sidebar, $sidebarSeluler] as $sidebarResponsif) {
-            $this->assertSame('page', $this->find($sidebarResponsif, 'a[href="'.route('portal.app').'"]')->getAttribute('aria-current'));
+            $this->assertSame('page', $this->find($sidebarResponsif, 'a[href="'.route('portal.app').'"][aria-current]')->getAttribute('aria-current'));
             $this->assertNotNull($sidebarResponsif->querySelector('a[wire\:click\.prevent="menuDemo(\'kms\')"]'));
             // Pengumuman, Forum, Berita, dan Event pindah ke Navbar, seperti docs React.
             $this->assertNull($sidebarResponsif->querySelector('a[wire\:click\.prevent="menuDemo(\'forum\')"]'));
             $this->assertNotNull($sidebarResponsif->querySelector('a[href="'.route('portal.index').'"][wire\:navigate]'));
-            $this->assertNotNull($sidebarResponsif->querySelector('img[alt="CEPLOK"]'));
+            $this->assertNotNull($sidebarResponsif->querySelector('img[src="/images/ceplok.svg"]'));
             $this->assertStringContainsString('RAFLI ARANDHANA', $sidebarResponsif->textContent);
         }
 
-        // Tautan Navbar: di header desktop dan di Drawer kanan layar sempit.
+        // Tautan Navbar tersedia di header desktop dan Drawer kanan bawaan Navbar.
         $navbar = $this->find($dom, 'header nav[aria-label="Navigasi utama"]');
-        $drawerNavbar = $this->find($dom, 'dialog#portal-menu-navbar');
+        $drawerNavbar = $this->find($dom, 'dialog[aria-label="Menu"]');
         $this->assertSame('Menu', $drawerNavbar->getAttribute('aria-label'));
         foreach (['pengumuman', 'forum', 'berita', 'event'] as $id) {
             $this->assertNotNull($navbar->querySelector('a[wire\:click\.prevent="menuDemo(\''.$id.'\')"]'));
-            $this->assertNotNull($drawerNavbar->querySelector('[wire\:click\.prevent="menuDemo(\''.$id.'\')"]'));
+            $this->assertNotNull($drawerNavbar->querySelector('a[wire\:click\.prevent="menuDemo(\''.$id.'\')"]'));
         }
-        $this->assertSame('$wire.menuNavbar = true', $this->find($dom, 'button[aria-label="Buka navigasi Navbar"]')->getAttribute('x-on:click'));
-        $this->assertSame('$wire.menuSeluler = true', $this->find($dom, 'button[aria-label="Buka navigasi utama"]')->getAttribute('x-on:click'));
+        $this->assertSame('drawerOpen', $drawerNavbar->getAttribute('x-model'));
+        $this->assertSame('toggleDrawer()', $this->find($dom, 'button[aria-label="Buka navigasi Navbar"]')->getAttribute('x-on:click'));
+        $this->assertSame('mobileOpen ? closeMobile() : openMobile()', $this->find($dom, 'button[x-ref="mobileTrigger"]')->getAttribute('x-on:click'));
     }
 
     public function test_sidebar_desktop_memulihkan_posisi_collapsed_dari_cookie(): void
@@ -169,7 +165,7 @@ class PortalDashboardTest extends TestCase
 
         $this->assertHasClasses($tombol($gelap, 'Pengaturan layout'), 'bg-primary-800 text-white hover:bg-primary-700');
         $this->assertHasClasses($tombol($gelap, 'Halaman buat forum'), 'border border-gray-50 text-gray-50 hover:bg-white');
-        $this->assertHasClasses($this->find($gelap, 'button[aria-label="Buka navigasi utama"]'), 'text-content-subtle in-data-[theme=dark]:text-gray-400');
+        $this->assertHasClasses($this->find($gelap, 'button[x-ref="mobileTrigger"]'), 'text-gray-400');
         $this->assertHasClasses($this->find($gelap, 'button[aria-label="Tampilkan semua aplikasi"]'), 'bg-primary-800 text-white');
         $this->assertHasClasses($checkOut, 'justify-self-start sm:justify-self-stretch bg-primary-800 text-white');
         $this->assertHasClasses(

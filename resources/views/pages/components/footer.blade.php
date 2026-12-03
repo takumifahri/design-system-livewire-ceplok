@@ -28,6 +28,7 @@
 
 <x-docs.layout title="Footer">
     <x-docs.page
+        eyebrow="Components · Footer"
         title="Footer"
         description="Penutup halaman berisi logo, navigasi ringkas, hak cipta, dan tautan media sosial. Tata letaknya mengikuti lebar footer itu sendiri, bukan lebar layar."
         :toc="[

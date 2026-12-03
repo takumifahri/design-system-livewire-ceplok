@@ -8,7 +8,7 @@
 
 <x-docs.layout title="Input Field Form">
     <x-docs.hero
-        eyebrow="Form · Overview"
+        eyebrow="Form · Input Field Form"
         title="Input Field Form"
         description="Kumpulan isian teks pada formulir: Input Field satu baris, Floating Label, dan Text Area untuk isian panjang. Seluruh warna, radius, dan jarak memakai token dari Foundations."
     />

@@ -18,6 +18,13 @@ new class extends Component
 
     public int $tersimpan = 0;
 
+    public int $berubah = 0;
+
+    public function changed(bool $open): void
+    {
+        $this->berubah++;
+    }
+
     public function simpan(): void
     {
         $this->tersimpan++;
@@ -28,13 +35,19 @@ new class extends Component
 
 <div class="mt-4 space-y-3">
     <div class="flex flex-wrap items-center gap-3">
-        <x-ceplok::button :tone="$dark ? 'dark' : 'light'" wire:click="$set('open', true)">Edit data</x-ceplok::button>
+        <x-ceplok::button theme="primary" :dark-mode="$dark" wire:click="$set('open', true)">Edit data</x-ceplok::button>
         @if ($tersimpan > 0)
             <span class="text-body-sm text-gray-500">Tersimpan {{ $tersimpan }}× — nama: {{ $nama }}</span>
         @endif
+        <span class="text-body-sm text-gray-500">Perubahan state: {{ $berubah }}×</span>
     </div>
 
-    <x-ceplok::modal wire:model="open" title="Edit data" :dark-mode="$dark">
+    <x-ceplok::modal
+        wire:model.live="open"
+        wire:open-change="changed($event.detail.open)"
+        title="Edit data"
+        :dark-mode="$dark"
+    >
         <x-ceplok::input-field label="Nama" wire:model="nama" />
 
         <x-slot:footer>

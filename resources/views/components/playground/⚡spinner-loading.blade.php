@@ -24,9 +24,9 @@ new class extends Component
     <x-ceplok::button wire:click="load" wire:loading.attr="disabled" wire:target="load">Muat data</x-ceplok::button>
     <div wire:loading.flex wire:target="load" class="items-center gap-3">
         <x-ceplok::spinner aria-hidden="true" />
-        <span class="text-body-sm text-gray-700">Memuat data…</span>
+        <span class="text-body-sm text-gray-700 dark:text-gray-300">Memuat data…</span>
     </div>
-    <span wire:loading.remove wire:target="load" class="text-body-sm text-gray-500">
+    <span wire:loading.remove wire:target="load" class="text-body-sm text-gray-500 dark:text-gray-400">
         {{ $loaded ? "Data dimuat {$loaded}×." : 'Belum ada data.' }}
     </span>
 </div>
