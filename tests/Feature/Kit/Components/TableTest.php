@@ -188,6 +188,8 @@ class TableTest extends TestCase
         $this->assertSame(['true', 'false'], array_map(fn (Element $o) => $o->getAttribute('aria-selected'), $options));
         $this->assertSame('setPageSize(5)', $options[1]->getAttribute('x-on:click'));
         $this->assertNotNull($options[0]->querySelector('svg.text-primary-700'));
+        // Prop lama `attached` sudah dihapus dari Dropdown; jangan sampai tercetak sebagai atribut HTML.
+        $this->assertNull($dom->querySelector('[attached]'));
     }
 
     public function test_seleksi_baris_dan_pilih_semua(): void
@@ -257,6 +259,13 @@ class TableTest extends TestCase
         $this->assertTrue($boxes[2]->hasAttribute('disabled'));
         $this->assertFalse($boxes[2]->hasAttribute('x-bind:disabled'));
 
+        // Checkbox platform default di tabel lebar; ukuran mobile di rupa mobile
+        // (`data-table-mobile`), ditimpa lewat kelas di pembungkus Checkbox.
+        $box = $boxes[0]->parentElement;
+        $this->assertHasClasses($box, 'size-4 mt-0.5');
+        $this->assertHasClasses($this->find($dom, '[popover] label'), 'text-sm');
+        $this->assertHasClasses($box->parentElement, 'in-data-[table-mobile]:[&>span]:size-3.5 in-data-[table-mobile]:[&>span]:mt-px in-data-[table-mobile]:[&_label]:text-xs');
+
         // Grup tersembunyi sejak HTML pertama, judul induk dan semua anaknya.
         $grup = $this->all($dom, '[x-show="! isHidden(\'grup\')"]');
         $this->assertCount(5, $grup);
@@ -266,19 +275,34 @@ class TableTest extends TestCase
         $this->assertFalse($this->find($dom, 'td[x-show="! isHidden(\'nama\')"]')->hasAttribute('style'));
     }
 
-    public function test_kotak_pencarian_meneruskan_atribut_ke_input(): void
+    public function test_kotak_pencarian_memakai_komponen_search(): void
     {
         $dom = $this->table(":search=\"['wire:model.live' => 'q', 'class' => 'w-80']\"");
-        $label = $this->find($dom, 'body > div > div:first-child > label');
-        $input = $this->find($label, 'input');
+        $box = $this->find($dom, 'body > div > div:first-child > [x-data^="ceplokSearch"]');
+        $field = $this->find($box, '[role="search"]');
+        $input = $this->find($field, 'input');
 
-        $this->assertHasClasses($label, 'flex h-10 w-full rounded-lg border border-field-border bg-field @xl:w-auto @xl:min-w-40 @xl:max-w-[22rem] @xl:flex-1 w-80');
+        // Pembungkus Search menerima `class`; ukurannya platform compact tanpa tombol.
+        $this->assertHasClasses($box, 'w-full @xl:w-auto @xl:min-w-40 @xl:max-w-[22rem] @xl:flex-1 w-80');
+        $this->assertHasClasses($field, 'h-[37px] text-sm border-field-border bg-search-field-surface focus-within:border-primary-500');
+        $this->assertNull($box->querySelector('button'));
+
         $this->assertSame('search', $input->getAttribute('type'));
         $this->assertSame('Cari Data', $input->getAttribute('placeholder'));
         $this->assertSame('Cari Data', $input->getAttribute('aria-label'));
         $this->assertSame('q', $input->getAttribute('wire:model.live'));
         $this->assertHasClasses($input, '[&::-webkit-search-cancel-button]:appearance-none');
         $this->assertLacksClasses($input, 'w-80');
+    }
+
+    public function test_kotak_pencarian_disabled_memakai_rupa_search(): void
+    {
+        $dom = $this->table(":search=\"['disabled' => true, 'placeholder' => 'Cari pengajuan']\"");
+        $field = $this->find($dom, '[role="search"]');
+
+        $this->assertHasClasses($field, 'bg-field-disabled');
+        $this->assertTrue($this->find($field, 'input')->hasAttribute('disabled'));
+        $this->assertSame('Cari pengajuan', $this->find($field, 'input')->getAttribute('aria-label'));
     }
 
     public function test_slot_actions_di_kanan_toolbar(): void
@@ -321,6 +345,67 @@ class TableTest extends TestCase
         $this->assertTrue($this->find($second, 'button[disabled]')->hasAttribute('disabled'));
         $this->assertNull($first->querySelector('[aria-label="Hapus"]'));
         $this->assertNotNull($second->querySelector('[aria-label="Hapus"]'));
+    }
+
+    public function test_tombol_aksi_outline_di_dark_mode_menjadi_putih(): void
+    {
+        $columns = <<<'PHP'
+            [['key' => 'aksi', 'header' => 'Aksi', 'actions' => [
+                ['key' => 'lihat', 'icon' => 'ceplok-s-eye', 'label' => 'Lihat detail', 'show-label' => true, 'variant' => 'outline'],
+                ['key' => 'hapus', 'icon' => 'ceplok-s-trash-bin', 'label' => 'Hapus', 'theme' => 'orange'],
+            ]]]
+            PHP;
+        $dom = $this->dom('<x-ceplok::table :columns="'.$columns.'" :data="[[\'id\' => 1]]" row-key="id" dark-mode />');
+
+        $lihat = $this->find($dom, 'tbody td button:not([aria-label])');
+        $this->assertHasClasses($lihat, 'border border-gray-50 text-gray-50 hover:border-gray-50 hover:bg-white hover:text-gray-700');
+        $this->assertStringNotContainsString('text-primary-700', $lihat->getAttribute('class'));
+
+        // Filled tetap memakai warna theme-nya.
+        $this->assertHasClasses($this->find($dom, 'button[aria-label="Hapus"]'), 'bg-orange-600 text-white');
+    }
+
+    public function test_max_width_membatasi_isi_dua_baris_dengan_title(): void
+    {
+        $columns = <<<'PHP'
+            [
+                ['key' => 'catatan', 'header' => 'Catatan', 'max-width' => '16rem'],
+                ['key' => 'status', 'header' => 'Status', 'max-width' => '10rem', 'cell' => fn ($row) => new \Illuminate\Support\HtmlString('<b>'.$row['status'].'</b>')],
+                ['key' => 'nama', 'header' => 'Nama'],
+            ]
+            PHP;
+        $dom = $this->dom('<x-ceplok::table :columns="'.$columns.'" :data="[[\'id\' => 1, \'catatan\' => \'Berkas lengkap.\', \'status\' => \'Aktif\', \'nama\' => \'Budi\']]" row-key="id" />');
+        [$catatan, $status, $nama] = $this->all($dom, 'tbody td');
+
+        // Batasnya di pembungkus, bukan di <td>; teks biasa disalin ke `title`.
+        $clamp = $this->find($catatan, 'div');
+        $this->assertHasClasses($clamp, 'line-clamp-2 whitespace-normal break-words');
+        $this->assertSame('max-width: 16rem', $clamp->getAttribute('style'));
+        $this->assertSame('Berkas lengkap.', $clamp->getAttribute('title'));
+        $this->assertStringNotContainsString('max-width', (string) $catatan->getAttribute('style'));
+
+        // Isi berupa elemen tetap dibatasi, tapi tanpa `title`.
+        $this->assertSame('max-width: 10rem', $this->find($status, 'div.line-clamp-2')->getAttribute('style'));
+        $this->assertFalse($this->find($status, 'div.line-clamp-2')->hasAttribute('title'));
+
+        // Tanpa `max-width` tidak dibungkus.
+        $this->assertNull($nama->querySelector('div'));
+        $this->assertSame('Budi', trim($nama->textContent));
+    }
+
+    public function test_max_width_tidak_berlaku_untuk_actions_image_dan_file(): void
+    {
+        $columns = <<<'PHP'
+            [
+                ['key' => 'aksi', 'header' => 'Aksi', 'max-width' => '5rem', 'actions' => [['key' => 'lihat', 'icon' => 'ceplok-s-eye', 'label' => 'Lihat']]],
+                ['key' => 'foto', 'header' => 'Foto', 'max-width' => '5rem', 'image' => ['src' => fn ($row) => '/a.png']],
+                ['key' => 'berkas', 'header' => 'Berkas', 'max-width' => '5rem', 'file' => ['name' => fn ($row) => 'a.pdf', 'href' => fn ($row) => '/a.pdf']],
+            ]
+            PHP;
+        $dom = $this->dom('<x-ceplok::table :columns="'.$columns.'" :data="[[\'id\' => 1]]" row-key="id" />');
+
+        $this->assertNull($dom->querySelector('tbody .line-clamp-2'));
+        $this->assertNull($dom->querySelector('tbody [style*="max-width"]'));
     }
 
     public function test_kolom_gambar_dan_berkas(): void

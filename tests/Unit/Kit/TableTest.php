@@ -15,6 +15,7 @@ class TableTest extends TestCase
 
         $this->assertSame(['id', 'namaLayanan', 'jenis_layanan'], array_column($columns, 'key'));
         $this->assertSame(['Id', 'Nama layanan', 'Jenis layanan'], array_column($columns, 'header'));
+        $this->assertSame(['left', 'left', 'left'], array_column($columns, 'align'));
         $this->assertSame([], Table::columns(null, []));
     }
 

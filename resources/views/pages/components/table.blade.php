@@ -1,6 +1,23 @@
 @php
     use App\Docs\Theme;
 
+    // Contoh `max-width`, satu baris per kasus: pendek (1 baris), pas 2 baris
+    // tanpa "…", panjang (dipotong "…"), satu kata panjang tanpa spasi
+    // (dipatahkan lalu "…"), dan kosong ("—"). Sama dengan catatanRows di React.
+    $catatanRows = [
+        ['id' => 1, 'nama' => 'Budi Santoso', 'layanan' => 'Pembuatan KTP', 'keterangan' => 'Berkas lengkap.'],
+        ['id' => 2, 'nama' => 'Siti Rahma', 'layanan' => 'Akta Kelahiran', 'keterangan' => 'Fotokopi KK belum dilegalisir, mohon legalisir di kelurahan.'],
+        ['id' => 3, 'nama' => 'Andi Wijaya', 'layanan' => 'Pindah Domisili', 'keterangan' => 'Surat pengantar RT dan RW sudah diterima, tetapi surat keterangan pindah dari daerah asal belum dilampirkan. Pengajuan ditunda sampai berkas dilengkapi dalam 14 hari kerja.'],
+        ['id' => 4, 'nama' => 'Dewi Lestari', 'layanan' => 'Kartu Keluarga', 'keterangan' => 'https://layanan.contoh.go.id/berkas/kartu-keluarga/2024/11/KK-3273012345670001-revisi-ketiga.pdf'],
+        ['id' => 5, 'nama' => 'Rudi Hartono', 'layanan' => 'Surat Keterangan Usaha', 'keterangan' => ''],
+    ];
+    // Isi sel rata kiri seperti judulnya (isi sel ikut posisi judul di semua contoh halaman ini).
+    $catatanColumns = [
+        ['key' => 'nama', 'header' => 'Nama', 'align' => 'left', 'emphasis' => true],
+        ['key' => 'layanan', 'header' => 'Layanan', 'align' => 'left'],
+        ['key' => 'keterangan', 'header' => 'Keterangan', 'align' => 'left', 'max-width' => '16rem'],
+    ];
+
     $autoRows = [
         ['id' => 1, 'namaLayanan' => 'Pembuatan KTP', 'jenis_layanan' => 'Kependudukan', 'estimasiHari' => 3, 'aktif' => true],
         ['id' => 2, 'namaLayanan' => 'Akta Kelahiran', 'jenis_layanan' => 'Pencatatan Sipil', 'estimasiHari' => 7, 'aktif' => true],
@@ -12,7 +29,7 @@
         ['data', 'array | Collection | LengthAwarePaginator', '[]', 'Isi tabel. Dengan manual atau paginator, cukup baris halaman yang sedang tampil.'],
         ['row-key', 'string | Closure', '—', 'Field yang nilainya unik di tiap baris, biasanya "id".'],
         ['size', '"normal" | "compact"', 'normal', 'Ukuran tabel. compact lebih rapat dan teksnya lebih kecil. Di bawah lebar 640px (mobile) tabel otomatis compact.'],
-        ['search', 'array | bool | null', 'null', 'Menampilkan kotak pencarian di kiri atas. Isi array berisi atribut <input>, mis. placeholder dan wire:model.live.debounce.300ms.'],
+        ['search', 'array | bool | null', 'null', 'Menampilkan kotak pencarian (komponen Search, platform compact) di kiri atas. Isi array berisi atribut <input>, mis. placeholder dan wire:model.live.debounce.300ms; class ke pembungkusnya.'],
         ['filter', 'array | bool | null', 'null', 'Menampilkan tombol "Filter Data" untuk memilih kolom yang tampil. Isi [] untuk memakai pengaturan bawaan.'],
         ['actions', 'slot', '—', 'Tombol di kanan atas tabel, mis. "Tambah Data".'],
         ['selectable', 'bool', 'false', 'Menambahkan checkbox di tiap baris.'],
@@ -51,6 +68,7 @@
         ['emphasis', 'bool', 'false', 'Teks lebih gelap, biasanya untuk kolom utama seperti nama.'],
         ['width', 'string', 'null', 'Lebar kolom, mis. "12rem".'],
         ['min-width', 'string', 'null', 'Lebar paling kecil kolom.'],
+        ['max-width', 'string', 'null', 'Lebar paling besar isi kolom, mis. lebar dari desain. Teks yang lebih panjang turun baris, paling banyak 2 baris, lalu dipotong "…". Teks lengkap muncul saat kursor diarahkan. Tidak berlaku untuk kolom actions, image, dan file.'],
         ['hideable', 'bool', 'true', 'Kolom bisa disembunyikan lewat Filter Data. Isi false untuk kolom yang harus selalu tampil.'],
         ['wrap', 'bool', 'false', 'Izinkan teks turun baris, mis. untuk alamat panjang.'],
     ];
@@ -133,6 +151,7 @@
             'sort' => 'Sorting',
             'filter' => 'Filter kolom',
             'scroll' => 'Scroll',
+            'lebar-maksimum' => 'Lebar maksimum',
             'otomatis' => 'Kolom otomatis',
             'server' => 'Data server',
             'playground' => 'Playground',
@@ -650,6 +669,41 @@
             </x-docs.code>
         </x-docs.section>
 
+        <x-docs.section id="lebar-maksimum" title="Lebar maksimum">
+            <x-docs.lead>
+                Isi <span class="{{ $hl }}">max-width</span> di kolom dengan lebar kolom dari desain. Kolomnya tidak akan lebih
+                lebar dari itu.
+            </x-docs.lead>
+            <ul class="{{ $points }}">
+                <li>Teks yang lebih panjang turun baris, paling banyak 2 baris.</li>
+                <li>Lebih dari 2 baris, sisanya dipotong dengan "…". Arahkan kursor ke sel untuk melihat teks lengkapnya.</li>
+                <li>Tidak berlaku untuk kolom <span class="{{ $hl }}">actions</span>, <span class="{{ $hl }}">image</span>, dan <span class="{{ $hl }}">file</span>.</li>
+            </ul>
+            <x-docs.lead>
+                Di contoh ini kolom Keterangan dibatasi 16rem. Isinya dari atas ke bawah: teks pendek,
+                teks yang pas 2 baris, teks panjang yang dipotong, alamat berkas tanpa spasi, dan isi
+                kosong.
+            </x-docs.lead>
+
+            <div class="mb-4">
+                <x-ceplok::table :columns="$catatanColumns" :data="$catatanRows" row-key="id" :dark-mode="$docsDark" />
+            </div>
+
+            <x-docs.code>
+                @verbatim
+                @php
+                    $columns = [
+                        ['key' => 'nama', 'header' => 'Nama', 'emphasis' => true],
+                        ['key' => 'layanan', 'header' => 'Layanan'],
+                        ['key' => 'keterangan', 'header' => 'Keterangan', ⟦'max-width'⟧ => '16rem'],
+                    ];
+                @endphp
+
+                <x-ceplok::table :columns="$columns" :data="$rows" row-key="id"⟨ dark-mode⟩ />
+                @endverbatim
+            </x-docs.code>
+        </x-docs.section>
+
         <x-docs.section id="otomatis" title="Kolom otomatis">
             <x-docs.lead>
                 Anda cukup kirim <span class="{{ $hl }}">data</span> tanpa <span class="{{ $hl }}">columns</span>, dan tabelnya langsung jadi.
@@ -672,6 +726,7 @@
                         <li>Teks dan angka → tampil biasa</li>
                         <li><span class="{{ $hl }}">true</span> / <span class="{{ $hl }}">false</span> → tulisan "true" / "false"</li>
                         <li>Kosong atau <span class="{{ $hl }}">null</span> → "—"</li>
+                        <li>Semua kolom rata kiri, judul maupun isinya.</li>
                     </ul>
                 </div>
             </div>
@@ -730,13 +785,14 @@
         </x-docs.section>
 
         <x-docs.section id="server" title="Data server">
+            {{-- Susunan dan kalimatnya mengikuti docs React; nama prop dan event memakai padanan Livewire. --}}
             <x-docs.lead>
                 Ada dua cara memberi data ke Table. Bedanya ada di siapa yang mengurutkan dan
-                membagi data per halaman: Table sendiri, atau database.
+                membagi data per halaman: Table sendiri, atau server.
             </x-docs.lead>
             <ul class="{{ $points }}">
-                <li><b>Bawaan:</b> kirim <b>semua</b> data sekaligus. Table yang mengurutkan dan membagi per halaman sesuai <span class="{{ $hl }}">sort</span> dan <span class="{{ $hl }}">pagination.page</span>.</li>
-                <li><b>Paginator atau <span class="{{ $hl }}">manual</span>:</b> kirim <b>satu halaman</b> saja. Database yang mengurutkan, mencari, dan membagi. Table hanya menampilkan.</li>
+                <li><b>Bawaan:</b> kirim <b>semua</b> data sekaligus. Table yang mengurutkan dan membagi per halaman.</li>
+                <li><b><span class="{{ $hl }}">manual</span>:</b> kirim <b>satu halaman</b> saja. Server yang mengurutkan, mencari, dan membagi. Table hanya menampilkan.</li>
             </ul>
 
             <div class="mb-6 grid gap-4 sm:grid-cols-2">
@@ -744,33 +800,44 @@
                     <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai bawaan bila</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Datanya kurang dari sekitar 1.000 baris.</li>
-                        <li>Datanya sudah berupa array kecil, mis. dari config atau satu kali query.</li>
+                        <li>Semua data sudah diambil sekaligus, mis. dari satu kali query.</li>
+                        <li>Sumber datanya tidak mendukung page, sort, atau search.</li>
                     </ul>
                 </div>
                 <div class="{{ $box }}">
-                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai paginator bila</p>
+                    <p class="mb-2 font-semibold text-gray-900 dark:text-white">Pakai manual bila</p>
                     <ul class="list-disc space-y-1 pl-5">
                         <li>Datanya ribuan baris atau lebih.</li>
-                        <li>Datanya dari Eloquent: cukup <span class="{{ $hl }}">->paginate(10)</span>.</li>
+                        <li>Query sudah mengembalikan data per halaman, mis. Eloquent <span class="{{ $hl }}">->paginate(10)</span>.</li>
                         <li>Data berubah terus, jadi harus selalu diambil yang terbaru.</li>
                     </ul>
                 </div>
             </div>
 
-            <p class="mb-2 text-body-sm font-semibold text-gray-900 dark:text-white">Yang perlu diperhatikan</p>
+            <p class="mb-2 text-body-sm font-semibold text-gray-900 dark:text-white">Yang harus diisi saat memakai manual</p>
             <ul class="{{ $points }}">
-                <li>Isi <span class="{{ $hl }}">data</span> dengan <span class="{{ $hl }}">LengthAwarePaginator</span>. Halaman, jumlah per halaman, dan total ikut terbaca, dan <span class="{{ $hl }}">manual</span> menyala sendiri.</li>
-                <li>Tanpa paginator, pasang <span class="{{ $hl }}">manual</span> dan isi <span class="{{ $hl }}">pagination.total</span>. Tanpa total jumlah halamannya salah.</li>
-                <li>Kirim kata pencarian ke query juga. Table hanya memegang 10 baris, jadi mencari di sana hanya mencari 10 baris itu.</li>
+                <li>Pasang <span class="{{ $hl }}">manual</span>. Bila <span class="{{ $hl }}">data</span> berupa <span class="{{ $hl }}">LengthAwarePaginator</span>, <span class="{{ $hl }}">manual</span> menyala sendiri.</li>
+                <li>Isi <span class="{{ $hl }}">data</span> dengan baris halaman yang sedang tampil saja, mis. 10 baris.</li>
+                <li>Isi <span class="{{ $hl }}">pagination.total</span> dengan jumlah seluruh data dari server. Tanpa ini jumlah halamannya salah. Paginator mengisinya sendiri.</li>
+                <li>Saat user pindah halaman, event <span class="{{ $hl }}">page-change</span> dikirim. Tangkap dengan <span class="{{ $hl }}">wire:page-change</span>, lalu ambil halaman itu dari server.</li>
+                <li>Saat user klik judul kolom, event <span class="{{ $hl }}">sort-change</span> dikirim. Tangkap dengan <span class="{{ $hl }}">wire:sort-change</span>, lalu ambil data yang sudah diurutkan dari server.</li>
+                <li>Kirim kata pencarian ke server juga. Table hanya memegang 10 baris, jadi mencari di browser hanya mencari 10 baris itu.</li>
                 <li>Kembalikan ke halaman 1 setiap kali sort atau pencarian berubah.</li>
-                <li>Tunda pencarian sekitar 300ms dengan <span class="{{ $hl }}">wire:model.live.debounce.300ms</span>, supaya tidak mengirim request di setiap huruf.</li>
-                <li>Selama request berjalan, <span class="{{ $hl }}">wire:loading</span> bisa meredupkan tabel.</li>
+                <li>Tunda pencarian sekitar 300ms setelah user berhenti mengetik (<i>debounce</i>), mis. <span class="{{ $hl }}">wire:model.live.debounce.300ms</span>, supaya tidak mengirim request di setiap huruf.</li>
+                <li>Pasang <span class="{{ $hl }}">loading</span> atau <span class="{{ $hl }}">wire:loading</span> selama menunggu jawaban server.</li>
             </ul>
 
-            <x-docs.demo label="Coba sendiri: 1000 baris, satu halaman per request" class="mb-2">
+            <x-docs.demo label="Coba sendiri: 1000 baris di server, satu halaman per request" class="mb-2">
                 <livewire:playground.table-demo example="server" :dark="$docsDark" />
             </x-docs.demo>
-            <p class="mb-6 text-body-sm text-gray-500 dark:text-gray-400">Klik halaman, judul kolom, atau ketik di pencarian, lalu lihat kotak hitam di bawah tabel.</p>
+            <div class="mb-6 text-body-sm text-gray-500 dark:text-gray-400">
+                <p>Klik halaman, judul kolom, atau ketik di pencarian, lalu lihat kotak hitam di bawah tabel.</p>
+                <ul class="{{ $points }} mt-2">
+                    <li>Server hanya mengirim 10 baris setiap kali. Browser tidak pernah memegang 1000 baris.</li>
+                    <li>Matikan <b>Tunda pencarian</b>, lalu ketik "Record 12". Request terkirim naik 9, satu per huruf.</li>
+                    <li>Nyalakan lagi, lalu ketik kata yang sama. Request terkirim hanya naik 1.</li>
+                </ul>
+            </div>
 
             <x-docs.code flush>
                 @verbatim
