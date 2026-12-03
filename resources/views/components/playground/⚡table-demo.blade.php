@@ -36,6 +36,15 @@ new class extends Component
     public array $deleted = [];
 
     /**
+     * Contoh `server`: tunda pencarian 300ms (debounce), seperti ServerTable di
+     * docs React. Off mengirim request di setiap huruf.
+     */
+    public bool $debounce = true;
+
+    /** Contoh `server`: jumlah request data ke server. Mulai dari 1, request pertama saat tabel tampil. */
+    public int $sent = 1;
+
+    /**
      * Mode gelap docs, dari halaman saat mount; request pembaruan Livewire
      * tidak membawa rutenya. Contoh `dark` selalu gelap.
      */
@@ -52,11 +61,19 @@ new class extends Component
     {
         $this->sort = $sort;
         $this->page = 1;
+        $this->sent++;
     }
 
+    /** Kata pencarian baru dikirim ke server: selalu mulai lagi dari halaman 1. */
     public function updatedQ(): void
     {
         $this->page = 1;
+        $this->sent++;
+    }
+
+    public function updatedPage(): void
+    {
+        $this->sent++;
     }
 
     public function updatedPageSize(): void
@@ -156,22 +173,22 @@ new class extends Component
     public function columns(): array
     {
         $records = [
-            ['key' => 'field1', 'header' => 'Field 1', 'sortable' => true, 'sort-resettable' => false, 'emphasis' => true],
-            ['key' => 'field2', 'header' => 'Field 2', 'sortable' => true, 'sort-resettable' => false],
-            ['key' => 'file', 'header' => 'Field 3', 'image' => [
+            ['key' => 'field1', 'header' => 'Field 1', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false, 'emphasis' => true],
+            ['key' => 'field2', 'header' => 'Field 2', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false],
+            ['key' => 'file', 'header' => 'Field 3', 'align' => 'left', 'image' => [
                 'src' => fn ($row) => self::image($row['id']),
                 'alt' => fn ($row) => $row['file'],
                 'caption' => fn ($row) => $row['file'],
             ]],
-            ['key' => 'status', 'header' => 'Field 4', 'cell' => fn ($row) => self::badge($row['status'], $row['field1'])],
-            ['key' => 'aksi', 'header' => 'Field 5', 'actions' => self::rowActions(), 'hideable' => false],
+            ['key' => 'status', 'header' => 'Field 4', 'align' => 'left', 'cell' => fn ($row) => self::badge($row['status'], $row['field1'])],
+            ['key' => 'aksi', 'header' => 'Field 5', 'align' => 'left', 'actions' => self::rowActions(), 'hideable' => false],
         ];
         $orderBadge = ['Delivered' => 'success', 'Process' => 'warning', 'Canceled' => 'danger'];
 
         return match ($this->example) {
             'states' => array_slice($records, 0, 3),
             'compact', 'filter' => [
-                ['key' => 'kode', 'header' => 'ID', 'sortable' => true, 'sort-resettable' => false, 'sort-value' => fn ($row) => (int) substr($row['kode'], 1)],
+                ['key' => 'kode', 'header' => 'ID', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false, 'sort-value' => fn ($row) => (int) substr($row['kode'], 1)],
                 ['key' => 'gambar', 'header' => 'Gambar', 'align' => 'left', 'image' => ['src' => fn ($row) => self::image($row['id']), 'alt' => fn ($row) => 'Produk '.$row['kode']]],
                 ['key' => 'customer', 'header' => 'Customer', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false],
                 ['key' => 'tanggal', 'header' => 'Date', 'align' => 'left', 'sortable' => true, 'sort-resettable' => false, 'sort-value' => function ($row) {
@@ -182,27 +199,27 @@ new class extends Component
                 ['key' => 'jumlah', 'header' => 'Amount', 'align' => 'left', 'cell' => fn ($row) => 'Rp.'.number_format($row['jumlah'])],
                 ['key' => 'pembayaran', 'header' => 'Payment Mode', 'align' => 'left'],
                 ['key' => 'status', 'header' => 'Status', 'align' => 'left', 'cell' => fn ($row) => self::badge($orderBadge[$row['status']], $row['status'])],
-                ['key' => 'aksi', 'header' => 'Action', 'actions' => self::rowActions(), 'hideable' => false],
+                ['key' => 'aksi', 'header' => 'Action', 'align' => 'left', 'actions' => self::rowActions(), 'hideable' => false],
             ],
             'actions' => [
                 ['key' => 'nama', 'header' => 'Nama', 'emphasis' => true, 'align' => 'left'],
                 ['key' => 'email', 'header' => 'Email', 'align' => 'left'],
-                ['key' => 'aksi', 'header' => 'Aksi', 'actions' => [
+                ['key' => 'aksi', 'header' => 'Aksi', 'align' => 'left', 'actions' => [
                     ['key' => 'detail', 'icon' => 'ceplok-s-eye', 'label' => 'Lihat detail', 'show-label' => true, 'variant' => 'outline'],
                     ['key' => 'hapus', 'icon' => 'ceplok-s-trash-bin', 'label' => 'Hapus', 'theme' => 'orange', 'disabled' => fn ($row) => $row['id'] === 1],
                 ]],
             ],
             'align' => [
                 ['key' => 'nama', 'header' => 'Kiri (bawaan)', 'emphasis' => true, 'align' => 'left'],
-                ['key' => 'tempatLahir', 'header' => 'Tengah', 'header-align' => 'center'],
+                ['key' => 'tempatLahir', 'header' => 'Tengah', 'align' => 'center', 'header-align' => 'center'],
                 ['key' => 'telepon', 'header' => 'Kanan', 'align' => 'right'],
             ],
             'image' => [
-                ['key' => 'field1', 'header' => 'Nama', 'emphasis' => true],
-                ['key' => 'file', 'header' => 'Dengan pratinjau', 'image' => [
+                ['key' => 'field1', 'header' => 'Nama', 'align' => 'left', 'emphasis' => true],
+                ['key' => 'file', 'header' => 'Dengan pratinjau', 'align' => 'left', 'image' => [
                     'src' => fn ($row) => self::image($row['id']), 'alt' => fn ($row) => $row['file'], 'caption' => fn ($row) => $row['file'],
                 ]],
-                ['key' => 'tanpa', 'header' => 'Tanpa pratinjau', 'image' => [
+                ['key' => 'tanpa', 'header' => 'Tanpa pratinjau', 'align' => 'left', 'image' => [
                     'src' => fn ($row) => self::image($row['id']), 'alt' => fn ($row) => $row['file'], 'caption' => fn ($row) => $row['file'], 'preview' => false,
                 ]],
             ],
@@ -213,14 +230,14 @@ new class extends Component
             ],
             'group' => [
                 ['key' => 'nama', 'header' => 'Nama', 'children' => [
-                    ['key' => 'namaAwal', 'header' => 'Nama Awal', 'emphasis' => true, 'sortable' => true],
-                    ['key' => 'namaAkhir', 'header' => 'Nama Akhir', 'emphasis' => true, 'sortable' => true],
+                    ['key' => 'namaAwal', 'header' => 'Nama Awal', 'align' => 'left', 'emphasis' => true, 'sortable' => true],
+                    ['key' => 'namaAkhir', 'header' => 'Nama Akhir', 'align' => 'left', 'emphasis' => true, 'sortable' => true],
                 ]],
                 ['key' => 'kelahiran', 'header' => 'Kelahiran', 'children' => [
-                    ['key' => 'tempatLahir', 'header' => 'Tempat'],
-                    ['key' => 'tanggalLahir', 'header' => 'Tanggal'],
+                    ['key' => 'tempatLahir', 'header' => 'Tempat', 'align' => 'left'],
+                    ['key' => 'tanggalLahir', 'header' => 'Tanggal', 'align' => 'left'],
                 ]],
-                ['key' => 'email', 'header' => 'Email'],
+                ['key' => 'email', 'header' => 'Email', 'align' => 'left'],
             ],
             'sort' => [
                 // Bawaan: naik → turun → tanpa urutan.
@@ -236,22 +253,22 @@ new class extends Component
             ],
             'scroll' => [
                 ...array_map(fn (array $c) => $c + ['align' => 'left'], [
-                    ['key' => 'nama', 'header' => 'Nama', 'emphasis' => true],
-                    ['key' => 'tempatLahir', 'header' => 'Tempat Lahir'],
-                    ['key' => 'tanggalLahir', 'header' => 'Tanggal Lahir'],
-                    ['key' => 'alamat', 'header' => 'Alamat'],
-                    ['key' => 'kecamatan', 'header' => 'Kecamatan'],
-                    ['key' => 'kota', 'header' => 'Kota'],
-                    ['key' => 'provinsi', 'header' => 'Provinsi'],
-                    ['key' => 'telepon', 'header' => 'Telepon'],
-                    ['key' => 'email', 'header' => 'Email'],
+                    ['key' => 'nama', 'header' => 'Nama', 'align' => 'left', 'emphasis' => true],
+                    ['key' => 'tempatLahir', 'header' => 'Tempat Lahir', 'align' => 'left'],
+                    ['key' => 'tanggalLahir', 'header' => 'Tanggal Lahir', 'align' => 'left'],
+                    ['key' => 'alamat', 'header' => 'Alamat', 'align' => 'left'],
+                    ['key' => 'kecamatan', 'header' => 'Kecamatan', 'align' => 'left'],
+                    ['key' => 'kota', 'header' => 'Kota', 'align' => 'left'],
+                    ['key' => 'provinsi', 'header' => 'Provinsi', 'align' => 'left'],
+                    ['key' => 'telepon', 'header' => 'Telepon', 'align' => 'left'],
+                    ['key' => 'email', 'header' => 'Email', 'align' => 'left'],
                 ]),
-                ['key' => 'aksi', 'header' => 'Aksi', 'actions' => self::rowActions()],
+                ['key' => 'aksi', 'header' => 'Aksi', 'align' => 'left', 'actions' => self::rowActions()],
             ],
             'server' => [
                 ['key' => 'field1', 'header' => 'Field 1', 'sortable' => true, 'emphasis' => true, 'align' => 'left'],
                 ['key' => 'field2', 'header' => 'Field 2', 'sortable' => true, 'align' => 'left'],
-                ['key' => 'status', 'header' => 'Status', 'sortable' => true, 'cell' => fn ($row) => self::badge($row['status'], $row['status'])],
+                ['key' => 'status', 'header' => 'Status', 'align' => 'left', 'sortable' => true, 'cell' => fn ($row) => self::badge($row['status'], $row['status'])],
             ],
             default => $records,
         };
@@ -264,7 +281,7 @@ new class extends Component
 
         return match ($this->example) {
             'states' => [],
-            'compact', 'filter' => array_values(array_filter(self::orders(), fn ($row) => str_contains($row['kode'], $q) || str_contains(mb_strtolower($row['customer']), $q))),
+            'compact', 'filter' => array_values(array_filter(self::orders(), fn ($row) => ! in_array($row['id'], $this->deleted, true) && (str_contains($row['kode'], $q) || str_contains(mb_strtolower($row['customer']), $q)))),
             'zebra' => array_slice(self::records(), 0, 6),
             'dark' => array_values(array_filter(array_slice(self::records(), 0, 12), fn ($row) => str_contains(mb_strtolower($row['field1']), $q))),
             'normal', 'image' => array_slice(self::records(), 0, 3),
@@ -332,14 +349,21 @@ new class extends Component
             >
                 <x-slot:actions>
                     <x-ceplok::button size="s" :left-icon="svg('ceplok-o-plus')">Tambah Data</x-ceplok::button>
-                    <x-ceplok::button
-                        size="s"
-                        theme="orange"
-                        :left-icon="svg('ceplok-s-trash-bin')"
-                        :disabled="$selected === []"
-                        wire:click="deleteSelected"
-                        :wire:confirm="'Apakah anda yakin ingin menghapus '.count($selected).' data terpilih?'"
-                    >Hapus Data</x-ceplok::button>
+                    {{-- Konfirmasi hapus memakai Modal popup, seperti DeleteSelectedButton di docs React. --}}
+                    <x-ceplok::modal
+                        variant="popup"
+                        aria-label="Konfirmasi hapus data"
+                        :dark-mode="$dark"
+                        :actions="[
+                            'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],
+                            'danger' => ['label' => 'Ya, hapus '.count($selected).' data', 'attributes' => ['wire:click' => 'deleteSelected', 'x-on:click' => 'close()']],
+                        ]"
+                    >
+                        <x-slot:trigger size="s" theme="orange" :left-icon="svg('ceplok-s-trash-bin')" :disabled="$selected === []">Hapus Data</x-slot:trigger>
+                        <div class="text-center">
+                            <p class="mx-auto max-w-xs text-body font-medium text-content-subtle">Apakah anda yakin ingin menghapus {{ count($selected) }} data terpilih?</p>
+                        </div>
+                    </x-ceplok::modal>
                 </x-slot:actions>
             </x-ceplok::table>
             @break
@@ -363,6 +387,8 @@ new class extends Component
                 row-key="id"
                 size="compact"
                 :dark-mode="$dark"
+                selectable
+                wire:model.live="selected"
                 :sort="$sort"
                 :search="['wire:model.live.debounce.300ms' => 'q']"
                 :filter="['default-hidden-columns' => $example === 'filter' ? ['pembayaran'] : []]"
@@ -373,7 +399,21 @@ new class extends Component
             >
                 <x-slot:actions>
                     <x-ceplok::button size="s" :left-icon="svg('ceplok-o-plus')">Tambah Data</x-ceplok::button>
-                    <x-ceplok::button size="s" theme="orange" :left-icon="svg('ceplok-s-trash-bin')">Hapus Data</x-ceplok::button>
+                    {{-- Redup sampai ada baris dicentang, lalu konfirmasi lewat Modal, sama seperti contoh Table lain. --}}
+                    <x-ceplok::modal
+                        variant="popup"
+                        aria-label="Konfirmasi hapus data"
+                        :dark-mode="$dark"
+                        :actions="[
+                            'secondary' => ['label' => 'Tidak, Batalkan', 'attributes' => ['x-on:click' => 'close()']],
+                            'danger' => ['label' => 'Ya, hapus '.count($selected).' data', 'attributes' => ['wire:click' => 'deleteSelected', 'x-on:click' => 'close()']],
+                        ]"
+                    >
+                        <x-slot:trigger size="s" theme="orange" :left-icon="svg('ceplok-s-trash-bin')" :disabled="$selected === []">Hapus Data</x-slot:trigger>
+                        <div class="text-center">
+                            <p class="mx-auto max-w-xs text-body font-medium text-content-subtle">Apakah anda yakin ingin menghapus {{ count($selected) }} data terpilih?</p>
+                        </div>
+                    </x-ceplok::modal>
                 </x-slot:actions>
             </x-ceplok::table>
             @break
@@ -397,24 +437,64 @@ new class extends Component
             @break
 
         @case ('server')
-            <div class="space-y-3">
+            {{--
+                `pending`: ada ketikan yang masih ditahan debounce. Dipasang saat
+                mengetik dengan tunda On, dilepas begitu request komponen ini selesai
+                (hook `commit`). Tidak bisa membandingkan isi kotak cari dengan
+                $wire.q, karena wire:model langsung mengubah $wire.q di browser;
+                yang ditunda hanya request-nya. Ketikan yang tertunda juga ikut
+                terkirim bersama request berikutnya, mis. saat tunda dimatikan.
+                Ekspresi x-data sengaja tetap supaya tidak diinisialisasi ulang.
+            --}}
+            <div
+                class="space-y-3"
+                x-data="{
+                    pending: false,
+                    unhook: null,
+                    init() {
+                        this.unhook = Livewire.hook('commit', ({ component, succeed }) => {
+                            if (component.id === this.$wire.$id) succeed(() => { this.pending = false })
+                        })
+                    },
+                    destroy() {
+                        if (typeof this.unhook === 'function') this.unhook()
+                    },
+                }"
+                x-on:input="if ($event.target.type === 'search') pending = $wire.debounce"
+            >
                 {{-- Paginator Laravel membuat Table otomatis manual: halaman, jumlah per halaman, dan total ikut dari paginator. --}}
+                {{-- wire:key ikut `debounce`: atribut wire:model kotak cari berganti, jadi tabelnya dipasang ulang. --}}
                 <x-ceplok::table
+                    wire:key="server-{{ (int) $debounce }}"
                     :columns="$this->columns()"
                     :data="$this->rows()"
                     row-key="id"
                     :dark-mode="$dark"
                     :sort="$sort"
-                    :search="['wire:model.live.debounce.300ms' => 'q']"
+                    :search="[$debounce ? 'wire:model.live.debounce.300ms' : 'wire:model.live' => 'q']"
                     wire:sort-change="sortBy($event.detail.sort)"
                     wire:page-change="$set('page', $event.detail.page)"
                     wire:loading.class="opacity-60"
                 />
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-body-sm font-semibold text-gray-900 dark:text-white">Tunda pencarian 300ms</span>
+                    <x-docs.segmented label="Tunda pencarian" model="debounce" :value="$debounce" :options="[
+                        ['value' => true, 'label' => 'On'],
+                        ['value' => false, 'label' => 'Off'],
+                    ]" />
+                </div>
+
                 {{-- Kotak log sudah gelap; di mode gelap docs diberi garis supaya tidak lebur dengan latar halaman. --}}
                 <div class="space-y-1 rounded-lg border border-transparent bg-gray-900 px-4 py-2.5 font-mono text-xs text-gray-300 dark:border-gray-700">
                     <p>
+                        <span class="text-gray-500">Request terkirim: </span>
+                        <span class="font-bold text-white">{{ $sent }}</span>
+                    </p>
+                    <p>
                         <span class="text-gray-500">Request terakhir: </span>{{ $this->requestUrl() }}
-                        <span wire:loading.delay class="text-yellow-300"> · menunggu jawaban server…</span>
+                        <span x-show="pending" x-cloak class="text-yellow-300"> · menunggu user berhenti mengetik…</span>
+                        <span x-show="! pending"><span wire:loading.delay class="text-yellow-300"> · menunggu jawaban server…</span></span>
                     </p>
                 </div>
             </div>

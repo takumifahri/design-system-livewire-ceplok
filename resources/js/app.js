@@ -38,8 +38,28 @@ Alpine.directive('scroll-progress', scrollProgress);
 Alpine.directive('parallax', parallax);
 Alpine.magic('docsTheme', () => setDocsTheme);
 
-// Font pratinjau Playground (kontrol "Font" di x-docs.controls, dipakai
-// x-docs.stage). Store, karena kontrol dan panggungnya elemen terpisah.
-Alpine.store('preview', { font: 'sans' });
+// Font pratinjau Playground (kontrol "Typography" di x-docs.controls, dipakai
+// x-docs.stage dan panggung Playground yang dibuat sendiri). Store, karena
+// kontrol dan panggungnya elemen terpisah. `fontScope` padanan fontScopeStyle
+// di docs React.
+const fontVars = { sans: '--font-sans', alt: '--font-alt', alt2: '--font-alt-2' };
+Alpine.store('preview', {
+    font: 'sans',
+
+    /**
+     * Kelas saja tidak cukup: beberapa komponen memasang `font-sans` sendiri
+     * (mis. tombol danger Modal), jadi tidak ikut mewarisi. Di panggung, token
+     * font lainnya diarahkan ke font pilihan. Token font pilihan sendiri
+     * dikosongkan, bukan ditimpa, supaya var() tidak melingkar dan nilai
+     * pilihan sebelumnya terhapus.
+     */
+    get fontScope() {
+        const target = `var(${fontVars[this.font]})`;
+
+        return Object.fromEntries(
+            Object.entries(fontVars).map(([key, name]) => [name, key === this.font ? '' : target]),
+        );
+    },
+});
 
 Livewire.start();

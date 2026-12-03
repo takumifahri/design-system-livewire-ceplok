@@ -358,6 +358,175 @@ class PlaygroundTest extends TestCase
         $this->assertStringContainsString('dark-mode', $this->code($dom));
     }
 
+    /**
+     * Label Playground mengikuti docs React (usulan standar): nama aksesibel
+     * kontrol beserta pilihannya, berurutan.
+     *
+     * @return array<string, array{string, string, list<string>}>
+     */
+    public static function labelKontrol(): array
+    {
+        return [
+            'container tampilan' => ['container', 'Pilih tampilan', ['Light', 'Dark']],
+            'container size' => ['container', 'Pilih size', ['Prose', 'Default', 'Wide', 'Full']],
+            'container platform' => ['container', 'Pilih platform', ['Mobile', 'Desktop', 'Custom']],
+            'card tampilan' => ['card', 'Pilih tampilan', ['Light', 'Dark']],
+            'card platform' => ['card', 'Pilih platform', ['Mobile', 'Desktop']],
+            'card image' => ['card', 'Tampilkan gambar', ['Ada', 'Tidak ada']],
+            'card actions' => ['card', 'Pilih actions', ['Dua tombol', 'Satu tombol', 'Tautan', 'Tanpa aksi']],
+            'hero type' => ['hero', 'Pilih type', ['Image Left', 'Image Right', 'Centered']],
+            'hero platform' => ['hero', 'Pilih platform', ['Mobile', 'Desktop']],
+            'hero image orientation' => ['hero', 'Pilih image orientation', ['Portrait', 'Landscape']],
+            'footer platform' => ['footer', 'Pilih platform', ['Mobile', 'Desktop']],
+            'toc platform' => ['table-of-contents', 'Pilih platform', ['Mobile', 'Desktop']],
+            'toc title' => ['table-of-contents', 'Tampilkan judul', ['Ada', 'Tidak ada']],
+            'toc anchor' => ['table-of-contents', 'Pakai anchor', ['Ya', 'Tidak']],
+            'badge size' => ['badge', 'Pilih size', ['S', 'L']],
+            'badge ikon kiri' => ['badge', 'Tampilkan ikon kiri', ['Ada', 'Tidak ada']],
+            'table align' => ['table', 'Pilih align isi sel', ['Left', 'Center', 'Right']],
+            'table max width' => ['table', 'Pakai max width di kolom Catatan', ['Ya', 'Tidak']],
+            'table striped' => ['table', 'Pakai baris zebra', ['Ya', 'Tidak']],
+            'table selectable' => ['table', 'Tampilkan checkbox baris', ['Ada', 'Tidak ada']],
+        ];
+    }
+
+    /** @param  list<string>  $pilihan */
+    #[DataProvider('labelKontrol')]
+    public function test_label_kontrol_playground_sama_dengan_react(string $nama, string $kontrol, array $pilihan): void
+    {
+        $dom = $this->domOf(Livewire::test('playground.'.$nama));
+        $buttons = $dom->querySelectorAll('[aria-label="'.$kontrol.'"] button');
+
+        $this->assertSame($pilihan, array_map(fn ($b) => trim($b->textContent), iterator_to_array($buttons)));
+        // Pilihan Platform tanpa ikon.
+        foreach ($buttons as $button) {
+            $this->assertNull($button->querySelector('svg'), "{$nama} · {$kontrol}");
+        }
+    }
+
+    public function test_playground_container_tanpa_kontrol_typography(): void
+    {
+        // Sama dengan docs React (`<Controls fonts={false}>`): Container tidak memasang font.
+        $dom = $this->domOf(Livewire::test('playground.container'));
+
+        $this->assertNull($dom->querySelector('[aria-label="Pilih font"]'));
+        $this->assertNotNull($dom->querySelector('[aria-label="Pilih tampilan"]'));
+    }
+
+    public function test_urutan_kontrol_table_sama_dengan_react(): void
+    {
+        $dom = $this->domOf(Livewire::test('playground.table')->set('rowActions', true));
+        // Label x-docs.control: span yang langsung diikuti pembungkus isinya.
+        $controls = array_filter(
+            iterator_to_array($dom->querySelectorAll('span.uppercase')),
+            fn ($el) => $el->nextElementSibling?->classList->contains('mt-2') === true,
+        );
+        $labels = array_values(array_map(fn ($el) => trim($el->textContent), $controls));
+
+        $this->assertSame([
+            'Typography', 'Tampilan', 'Platform', 'Jumlah data', 'Size', 'Header align', 'Align', 'Max width',
+            'Striped', 'Selectable', 'Search', 'Filter', 'Actions', 'Kolom aksi', 'Icon size', 'Preview',
+            'Kolom bertingkat', 'Pagination', 'Theme pagination',
+        ], $labels);
+
+        // Icon size dan Theme pagination hanya tampil bila induknya aktif.
+        $tanpa = $this->domOf(Livewire::test('playground.table')->set('rowActions', false)->set('paginate', false));
+        $this->assertNull($tanpa->querySelector('[aria-label="Pilih icon size tombol aksi"]'));
+        $this->assertNull($tanpa->querySelector('[aria-label="Pilih theme pagination"]'));
+    }
+
+    public function test_table_align_dan_max_width_catatan_ikut_kode(): void
+    {
+        $component = Livewire::test('playground.table');
+        $dom = $this->domOf($component);
+
+        // Bawaan: isi kiri, Catatan dibatasi 16rem, dan kodenya menuliskannya.
+        $this->assertNotNull($dom->querySelector('tbody td.text-left div.line-clamp-2[style="max-width: 16rem"]'));
+        $this->assertStringContainsString("['key' => 'catatan', 'header' => 'Catatan', 'align' => 'left', 'max-width' => '16rem'],", $this->code($dom));
+
+        $dom = $this->domOf($component->set('align', 'center')->set('maxWidth', false));
+        $this->assertNull($dom->querySelector('tbody .line-clamp-2'));
+        $this->assertNotNull($dom->querySelector('tbody td.text-center'));
+        $this->assertNull($dom->querySelector('tbody td.text-left'));
+        $this->assertStringContainsString("['key' => 'catatan', 'header' => 'Catatan', 'align' => 'center'],", $this->code($dom));
+    }
+
+    public function test_contoh_server_tunda_pencarian_dan_hitung_request(): void
+    {
+        $component = Livewire::test('playground.table-demo', ['example' => 'server']);
+        $dom = $this->domOf($component);
+
+        // Bawaan On: pencarian ditunda 300ms, dan request pertama sudah terhitung.
+        $this->assertTrue($this->find($dom, 'input[type="search"]')->hasAttribute('wire:model.live.debounce.300ms'));
+        $this->assertSame('On', trim($this->find($dom, '[aria-label="Tunda pencarian"] [aria-pressed="true"]')->textContent));
+        $this->assertStringContainsString('Request terkirim: 1', preg_replace('/\s+/', ' ', $dom->body->textContent));
+
+        // Pencarian, halaman, dan urutan masing-masing satu request; pencarian kembali ke halaman 1.
+        $component->set('page', 3)->assertSet('sent', 2)
+            ->set('q', 'record 12')->assertSet('sent', 3)->assertSet('page', 1)
+            ->call('sortBy', ['key' => 'field1', 'direction' => 'asc'])->assertSet('sent', 4);
+
+        // Off: setiap huruf langsung dikirim. Mengganti pilihannya sendiri bukan request data.
+        $dom = $this->domOf($component->set('debounce', false)->assertSet('sent', 4));
+        $input = $this->find($dom, 'input[type="search"]');
+        $this->assertTrue($input->hasAttribute('wire:model.live'));
+        $this->assertFalse($input->hasAttribute('wire:model.live.debounce.300ms'));
+    }
+
+    public function test_contoh_compact_bercheckbox_dan_hapus_lewat_modal(): void
+    {
+        $component = Livewire::test('playground.table-demo', ['example' => 'compact']);
+        $dom = $this->domOf($component);
+
+        // Checkbox baris ada; "Hapus Data" redup sampai ada yang dicentang.
+        $this->assertNotNull($dom->querySelector('tbody input[type="checkbox"]'));
+        $trigger = $this->find($dom, 'button[aria-haspopup="dialog"]');
+        $this->assertTrue($trigger->hasAttribute('disabled'));
+
+        $dom = $this->domOf($component->set('selected', [1]));
+        $this->assertFalse($this->find($dom, 'button[aria-haspopup="dialog"]')->hasAttribute('disabled'));
+        $this->assertStringContainsString('menghapus 1 data terpilih?', $this->find($dom, 'dialog[aria-label="Konfirmasi hapus data"]')->textContent);
+
+        $component->call('deleteSelected')->assertSet('deleted', [1])->assertSet('selected', []);
+        $this->assertNull($this->domOf($component)->querySelector('tbody tr input[aria-label="Pilih baris 1"][checked]'));
+    }
+
+    public function test_table_hapus_baris_menunggu_konfirmasi_modal(): void
+    {
+        $component = Livewire::test('playground.table')
+            ->call('askDeleteRow', 3)
+            ->assertSet('confirmingDelete', true)
+            ->assertSet('deleted', []);
+
+        // Modal popup terkontrol menyebut nama barisnya; belum ada yang terhapus.
+        $nama = $component->instance()->pendingDeleteName();
+        $this->assertNotSame('', $nama);
+        $dom = $this->domOf($component);
+        $dialog = $this->find($dom, 'dialog[aria-label="Konfirmasi hapus data"][data-open], [wire\\:model="confirmingDelete"] dialog');
+        $this->assertStringContainsString("menghapus data {$nama}?", $dialog->textContent);
+        $this->assertStringContainsString('Ya, hapus data ini', $dialog->textContent);
+        $this->assertNull($dom->querySelector('[wire\\:confirm]'));
+
+        $component->call('confirmDeleteRow')
+            ->assertSet('deleted', [3])
+            ->assertSet('confirmingDelete', false)
+            ->assertSet('deleteId', null);
+    }
+
+    public function test_table_hapus_data_terpilih_lewat_modal_toolbar(): void
+    {
+        $dom = $this->domOf(Livewire::test('playground.table')->set('toolbarActions', true)->set('selectable', true)->set('selected', [1, 2]));
+        $toolbar = $this->find($dom, '[x-data="ceplokTable"] > div:first-child');
+        $trigger = $this->find($toolbar, 'button[aria-haspopup="dialog"]');
+        $dialog = $this->find($toolbar, 'dialog[aria-label="Konfirmasi hapus data"]');
+
+        $this->assertStringContainsString('Hapus Data', $trigger->textContent);
+        $this->assertFalse($trigger->hasAttribute('disabled'));
+        $this->assertStringContainsString('menghapus 2 data terpilih?', $dialog->textContent);
+        $this->assertSame('deleteSelected', $this->find($dialog, 'button[wire\\:click]')->getAttribute('wire:click'));
+        $this->assertNull($dom->querySelector('[wire\\:confirm]'));
+    }
+
     public function test_contoh_table_gelap_empat_baris_per_halaman_dan_badge_ikut_gelap(): void
     {
         $dom = $this->domOf(Livewire::test('playground.table-demo', ['example' => 'dark']));

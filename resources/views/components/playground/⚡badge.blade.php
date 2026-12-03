@@ -76,15 +76,15 @@ new class extends Component
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Ukuran">
-                <x-docs.segmented label="Pilih ukuran" model="size" :value="$size" :options="[
-                    ['value' => 'sm', 'label' => 'Small'],
-                    ['value' => 'lg', 'label' => 'Large'],
+            <x-docs.control label="Size">
+                <x-docs.segmented label="Pilih size" model="size" :value="$size" :options="[
+                    ['value' => 'sm', 'label' => 'S'],
+                    ['value' => 'lg', 'label' => 'L'],
                 ]" />
             </x-docs.control>
 
-            <x-docs.control label="Icon kiri">
-                <x-docs.segmented label="Tampilkan icon kiri" model="icon" :value="$icon" :options="[
+            <x-docs.control label="Ikon kiri">
+                <x-docs.segmented label="Tampilkan ikon kiri" model="icon" :value="$icon" :options="[
                     ['value' => true, 'label' => 'Ada'],
                     ['value' => false, 'label' => 'Tidak ada'],
                 ]" />
