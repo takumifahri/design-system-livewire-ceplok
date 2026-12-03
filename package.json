@@ -4,7 +4,13 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "fonts:check": "node scripts/sync-fonts.mjs --check",
+        "fonts:sync": "node scripts/sync-fonts.mjs",
+        "icons:check": "node scripts/sync-icons.mjs --check",
+        "icons:sync": "node scripts/sync-icons.mjs",
+        "tokens:check": "node scripts/sync-tokens.mjs --check",
+        "tokens:sync": "node scripts/sync-tokens.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",

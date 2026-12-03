@@ -1,9 +1,18 @@
-@import 'tailwindcss';
+/*
+ * styles.css kit sudah memanggil `@import 'tailwindcss'`, memuat token, font,
+ * dan base layer, jadi Tailwind tidak diimpor lagi di sini.
+ */
+@import '../../vendor/ceplok-ui/design-kit-livewire/resources/css/styles.css';
 
+/* Gaya khusus situs dokumentasi; dimuat setelah kit supaya bisa menimpa bila perlu. */
+@import './docs.css';
+
+/*
+ * Tailwind v4 tidak memindai vendor/ secara otomatis. Tanpa @source untuk
+ * komponen kit, komponennya tetap ter-render, tetapi tanpa class utility-nya.
+ */
+@source '../../vendor/ceplok-ui/design-kit-livewire/resources/views/**/*.blade.php';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-}
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
