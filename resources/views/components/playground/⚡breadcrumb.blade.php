@@ -1,5 +1,6 @@
 <?php
 
+use App\Docs\PlaygroundOptions;
 use CeplokUi\DesignKit\Enums\BreadcrumbSize;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -80,20 +81,17 @@ new class extends Component
             </x-docs.control>
             <x-docs.control label="Size">
                 <x-docs.segmented label="Pilih ukuran" model="size" :value="$size" :options="[
-                    ['value' => 'sm', 'label' => '12px'],
-                    ['value' => 'base', 'label' => '14px'],
+                    ['value' => 'sm', 'label' => 'S'],
+                    ['value' => 'base', 'label' => 'Base'],
                 ]" />
             </x-docs.control>
 
             <x-docs.control label="Background">
-                <x-docs.segmented label="Pilih background" model="background" :value="$background" :options="[
-                    ['value' => true, 'label' => 'Ada'],
-                    ['value' => false, 'label' => 'Tidak ada'],
-                ]" />
+                <x-docs.segmented label="Tampilkan background" model="background" :value="$background" :options="PlaygroundOptions::presence()" />
             </x-docs.control>
 
 
-            <x-docs.control label="Jumlah Menu">
+            <x-docs.control label="Jumlah menu">
                 <x-docs.segmented label="Pilih jumlah menu" model="count" :value="$count" :options="[
                     ['value' => 2, 'label' => '1'],
                     ['value' => 3, 'label' => '2'],
