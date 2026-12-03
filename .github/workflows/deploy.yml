@@ -170,9 +170,15 @@ jobs:
         steps:
             # subtree split membaca seluruh riwayat folder paket, jadi checkout
             # tidak boleh dangkal.
+            #
+            # persist-credentials: false, karena step push memasang token repo
+            # paket sendiri lewat http.extraheader. Tanpa ini, header
+            # Authorization milik GITHUB_TOKEN dari checkout ikut terkirim, dan
+            # GitHub menolak request dengan header ganda (400 Duplicate header).
             - uses: actions/checkout@v4
               with:
                   fetch-depth: 0
+                  persist-credentials: false
 
             - run: composer validate --strict --no-check-publish
               working-directory: ${{ env.PACKAGE_PREFIX }}
